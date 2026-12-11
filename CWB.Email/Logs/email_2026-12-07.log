@@ -1,0 +1,30 @@
+2026-12-07 05:06:12.5429 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-07 05:06:13.1131 INFO Application started. Press Ctrl+C to shut down.
+2026-12-07 05:06:13.4832 INFO Hosting environment: Production
+2026-12-07 05:06:13.6633 INFO Content root path: /app
+2026-12-07 05:06:44.7563 ERROR Consume exception
+2026-12-07 11:41:08.1880 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-07 11:41:08.7347 INFO Application started. Press Ctrl+C to shut down.
+2026-12-07 11:41:09.1093 INFO Hosting environment: Production
+2026-12-07 11:41:09.3666 INFO Content root path: /app
+2026-12-07 11:41:43.2608 ERROR Consume exception
+2026-12-07 12:00:48.1463 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-07 12:00:48.4457 INFO Application started. Press Ctrl+C to shut down.
+2026-12-07 12:00:49.3658 INFO Hosting environment: Production
+2026-12-07 12:00:49.9455 INFO Content root path: /app
+2026-12-07 12:00:50.8326 ERROR Consume exception
+2026-12-07 12:21:37.1837 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-07 12:21:38.3071 INFO Application started. Press Ctrl+C to shut down.
+2026-12-07 12:21:40.0631 INFO Hosting environment: Production
+2026-12-07 12:21:40.2910 INFO Content root path: /app
+2026-12-07 12:21:40.6632 ERROR Consume exception
+2026-12-07 12:55:49.1165 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-07 12:55:50.1831 INFO Application started. Press Ctrl+C to shut down.
+2026-12-07 12:55:50.8808 INFO Hosting environment: Production
+2026-12-07 12:55:51.6487 INFO Content root path: /app
+2026-12-07 12:55:52.2994 ERROR Consume exception
+2026-12-07 13:05:22.4223 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-07 13:05:22.7174 INFO Application started. Press Ctrl+C to shut down.
+2026-12-07 13:05:23.2702 INFO Hosting environment: Production
+2026-12-07 13:05:23.3499 INFO Content root path: /app
+2026-12-07 13:05:23.4944 ERROR Consume exception

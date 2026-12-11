@@ -1063,6 +1063,11 @@ $(function () {
         loadDocUploadList();
     });
     $('#ApprovPopup').on('show.bs.modal', function (event) {
+        if (window.isAdmin !== true &&
+            Number(window.approvePermissionId) !== 5) {
+            event.preventDefault();
+            return false;
+        }
         var relatedTarget = $(event.relatedTarget);
         var docid = relatedTarget.data("docid");
         var uploadedon = relatedTarget.data("uploadedon");
@@ -1111,10 +1116,10 @@ $(function () {
         var mkID = parseInt($("#ApprovdDocId").val());
         var prefred = 1;
         if ($("#ApprovdChk").prop("checked") == true) {
-            prefred = 3;
+            prefred = 2;
         }
         if ($("#NotChk").prop("checked") == true) {
-            prefred = 2;
+            prefred = 1;
         }
         var rowData = {
             docListId: mkID,
@@ -1718,7 +1723,10 @@ data-bs-toggle="modal"
         </tr>
     `);
 
-                if (data[i].docCat === 1) {
+                var canShowApproval =
+                    window.isAdmin === true ||
+                    Number(window.approvePermissionId) === 5;
+                if (data[i].docCat === 1 && canShowApproval) {
                     const approveTag = $(`
             <a href="javascript:void(0);" 
                class="dropdown-item open-approve-modal" 

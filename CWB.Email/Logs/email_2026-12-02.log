@@ -1,0 +1,34 @@
+2026-12-02 04:35:53.8962 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-02 04:35:55.1773 INFO Application started. Press Ctrl+C to shut down.
+2026-12-02 04:35:55.7573 INFO Hosting environment: Production
+2026-12-02 04:35:56.3381 INFO Content root path: /app
+2026-12-02 04:36:22.4361 ERROR Consume exception
+2026-12-02 04:39:54.0772 INFO Consumed message at email-events [[0]] @0: {"RecipientEmail":"suchitrahp917@gmail.com","Subject":"Welcome to KGK-Engineers!","Body":"Hi Suhithra HP,\n\nYour Account has been Created successfully!\nYou Username: suchitrahp917@gmail.com\nYou Password: %pGEbc17f*\n\nThanks,\nKGK-Engineers"}
+2026-12-02 04:39:54.7144 INFO Attempt 1 to send email to suchitrahp917@gmail.com
+2026-12-02 04:39:55.7957 INFO Connecting to SMTP server smtp.gmail.com:587 with StartTls
+2026-12-02 04:39:58.1532 INFO Authenticating SMTP user serviceemail803@gmail.com
+2026-12-02 04:39:58.6941 INFO Sending email to suchitrahp917@gmail.com
+2026-12-02 04:39:59.8580 ERROR Send attempt 1 failed for suchitrahp917@gmail.com
+2026-12-02 04:40:01.8721 INFO Attempt 2 to send email to suchitrahp917@gmail.com
+2026-12-02 04:40:01.8832 INFO Connecting to SMTP server smtp.gmail.com:587 with StartTls
+2026-12-02 04:40:03.3683 INFO Authenticating SMTP user serviceemail803@gmail.com
+2026-12-02 04:40:03.8842 INFO Sending email to suchitrahp917@gmail.com
+2026-12-02 04:40:04.7274 ERROR Send attempt 2 failed for suchitrahp917@gmail.com
+2026-12-02 04:40:08.7437 INFO Attempt 3 to send email to suchitrahp917@gmail.com
+2026-12-02 04:40:09.4187 INFO Connecting to SMTP server smtp.gmail.com:587 with StartTls
+2026-12-02 04:40:10.7115 INFO Authenticating SMTP user serviceemail803@gmail.com
+2026-12-02 04:40:11.2488 INFO Sending email to suchitrahp917@gmail.com
+2026-12-02 04:40:12.2119 ERROR Send attempt 3 failed for suchitrahp917@gmail.com
+2026-12-02 04:40:12.2263 ERROR Failed to send email to suchitrahp917@gmail.com after 3 attempts
+2026-12-02 11:18:30.3337 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-02 11:18:30.9003 INFO Application started. Press Ctrl+C to shut down.
+2026-12-02 11:18:30.9690 INFO Hosting environment: Production
+2026-12-02 11:18:31.1591 INFO Content root path: /app
+2026-12-02 12:41:04.0453 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-02 12:41:04.9787 INFO Application started. Press Ctrl+C to shut down.
+2026-12-02 12:41:05.0618 INFO Hosting environment: Production
+2026-12-02 12:41:05.1756 INFO Content root path: /app
+2026-12-02 13:01:23.3178 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-02 13:01:23.7998 INFO Application started. Press Ctrl+C to shut down.
+2026-12-02 13:01:23.8511 INFO Hosting environment: Production
+2026-12-02 13:01:23.8828 INFO Content root path: /app

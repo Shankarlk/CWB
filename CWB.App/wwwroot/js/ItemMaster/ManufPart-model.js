@@ -1287,7 +1287,7 @@ $(document).ready(function () {
         var allowedExtensions = $("#FileExtnName").val().split(',').map(function (ext) {
             return ext.trim().toLowerCase(); // Create an array of allowed extensions (e.g., ['.pdf'])
         });
-        if (!isNaN(file) || file) {
+        if (file) {//!isNaN(file) || 
             var fileName = file.name;
             var fileExtension = '.' + fileName.split('.').pop().toLowerCase(); // Get the file extension and add a dot (e.g., '.pdf')
 
@@ -1347,7 +1347,7 @@ $(document).ready(function () {
                 error: function (xhr, status, error) {
                     // Handle any errors here
                     console.error("An error occurred:", error);
-                    alert("There was an error saving the file and data.");
+                   alert("There was an error saving the file and data.");
                 }
             });
         } else {
@@ -2985,7 +2985,10 @@ data-bs-toggle="modal"
         </tr>
     `);
 
-                if (data[i].docCat === 1) {
+                var canShowApproval =
+                    window.isAdmin === true ||
+                    Number(window.approvePermissionId) === 5;
+                if (data[i].docCat === 1 && canShowApproval) {
                     const approveTag = $(`
             <a href="javascript:void(0);" 
                class="dropdown-item open-approve-modal" 

@@ -159,6 +159,30 @@ namespace CWB.App.Controllers
             return Json(exists);
         }
 
+       
+        [HttpGet]
+        public async Task<IActionResult> CheckDocumentTypeInMachineProc(
+    long documentTypeId, long mcId)
+        {
+            var result = await _machineService.GetMcProcDocList();
+
+            bool exists = true;
+
+            foreach (var item in result)
+            {
+                if (item.DocumentTypeId == documentTypeId &&
+                    item.McId == mcId)
+                {
+                    exists = false;
+                    return Json(exists);
+                }
+            }
+
+            return Json(exists);
+        }
+
+
+
         #region Machine Type        
 
         [HttpPost]

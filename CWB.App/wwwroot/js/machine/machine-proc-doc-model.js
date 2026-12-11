@@ -41,72 +41,116 @@
     }
 };
 
-$(function () {
-    $("#btnMachineProDocSubmit").secureClick(function () {
-        var mctypeid = parseInt($("#MachineMachineId").val());
-        if (mctypeid == 0) {
-            alert("Please Save the Machine Type.");
-            return false;
-        } else {
-        }
-        var docTypeid = parseInt($("#ProcDocTypeId").val());
-        if (docTypeid == 0) {
-            var newNamevalidate = document.getElementById('ProcDocTypeId');
-            newNamevalidate.style.border = '2px solid red';
-            return false;
-        } else {
-            var newNamevalidate = document.getElementById('ProcDocTypeId');
-            newNamevalidate.style.border = '';
-        }
-        var checkbox = $("#ProcManChK");
 
-        if (checkbox.prop("checked")) {
-            $("#ProcMan").val('Y');
-        } else {
-            $("#ProcMan").val('N');
-        }
-        var mandatory = $("#ProcMan").val();
-        var today = new Date();
-        var deletionDate = today.toISOString().split('T')[0];
-        var mcTypeDocId = parseInt($("#ProcSlNoDocId").val());
-        if (isNaN(mcTypeDocId)) {
-            mcTypeDocId = 0;
-        }
-        var rowData = {
-            mcSlNoDocListId: mcTypeDocId,
-            mcId: mctypeid,
-            documentTypeId: docTypeid,
-            mandatory: mandatory,
-            updatedBy: 0,
-            updatedOn: deletionDate
-        };
-        return api.post("/Machine/PostMcProcDoc", rowData).then((data) => {
-            // console.log(data);
+$("#btnMachineProDocSubmit").secureClick(function () {
+
+    var mctypeid = parseInt($("#MachineMachineId").val());
+
+    if (!mctypeid || mctypeid == 0) {
+        alert("Please Save the Machine Type.");
+        return false;
+    }
+
+    var mcTypeDocId = parseInt($("#ProcSlNoDocId").val()) || 0;
+    var isEdit = mcTypeDocId > 0;
+
+    var docTypeid = parseInt($("#ProcDocTypeId").val());
+
+    // Document Type validation only for Add
+    if (!isEdit && (!docTypeid || docTypeid == 0)) {
+        $("#ProcDocTypeId").css("border", "2px solid red");
+        return false;
+    }
+
+    var mandatory = $("#ProcManChK").prop("checked") ? "Y" : "N";
+
+    $("#ProcMan").val(mandatory);
+
+    var today = new Date();
+    var deletionDate = today.toISOString().split('T')[0];
+
+    var rowData = {
+        mcSlNoDocListId: mcTypeDocId,
+        mcId: mctypeid,
+        documentTypeId: docTypeid,
+        mandatory: mandatory,
+        updatedBy: 0,
+        updatedOn: deletionDate
+    };
+
+    // Common Save function
+    function SaveMcProcDocument() {
+
+        api.post("/Machine/PostMcProcDoc", rowData).then((data) => {
+
             MachineProcDocUtil.LoadMachineProcDocList(mctypeid);
+
+            // Clear fields
             $("#ProcManChK").prop("checked", false);
-            $("#ProcDocTypeId").val(0);
             $("#ProcSlNoDocId").val(0);
+            $("#ProcDocTypeId").val(0);
+
+            // Restore Add mode
+            $("#btnMachineProDocSubmit").text("Add");
+            $("#ProcDocTypeId").prop("disabled", false);
+
+            $("#Text-Error").text("");
+
         }).catch((error) => {
+            console.log(error);
         });
-    });
-    $("#tbl-machine-proc-doc-list").on("click", "button.edit", function () {
-        var docid = $(this).data("id");
-        var doctype = $(this).data("doctype");
-        var doctypeId = $(this).data("doctypeid");
-        var docMandatory = $(this).data("mandatory");
-        var docTypeSelect = $("#ProcDocTypeId");
-        //var docTypeoption = $(docTypeSelect).find("option[value='" + doctypeId + "'");
-        //if (docTypeoption.length === 0) {
-        //    $(docTypeSelect).append('<option value="' + doctypeId + '">' + doctype + '</option>');
-        //}
-        $(docTypeSelect).val(doctypeId);
-        if (docMandatory == "Y") {
-            $("#ProcManChK").prop("checked", true);
-        } else {
-            $("#ProcManChK").prop("checked", false);
-        }
-        $("#ProcSlNoDocId").val(docid);
-    });
+    }
+
+    if (isEdit) {
+
+        // Edit Mandatory only
+        SaveMcProcDocument();
+
+    } else {
+
+        // Check duplicate only when adding
+        api.getbulk(
+            "/Machine/CheckDocumentTypeInMachineProc?documentTypeId="
+            + docTypeid + "&mcId=" + mctypeid
+        ).then((data) => {
+
+            if (data == true) {
+                SaveMcProcDocument();
+            } else {
+                $("#Error")
+                    .text("This Entry Is Already in The List")
+                    .css("color", "red");
+            }
+
+        }).catch((error) => {
+            console.log(error);
+        });
+    }
+
+});
+
+
+$("#tbl-machine-proc-doc-list").on("click", "button.edit", function () {
+
+    var docid = $(this).data("id");
+    var doctypeId = $(this).data("doctypeid");
+    var docMandatory = $(this).data("mandatory");
+
+    $("#ProcDocTypeId").val(doctypeId);
+
+    // Disable Document Type during editing
+    $("#ProcDocTypeId").prop("disabled", true);
+
+    if (docMandatory == "Y") {
+        $("#ProcManChK").prop("checked", true);
+    } else {
+        $("#ProcManChK").prop("checked", false);
+    }
+
+    $("#ProcSlNoDocId").val(docid);
+
+    // Change Add button to Save
+    $("#btnMachineProDocSubmit").text("Save");
 
 });
 function DeleteMcProcDoc(element) {

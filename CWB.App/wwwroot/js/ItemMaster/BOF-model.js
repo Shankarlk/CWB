@@ -1,4 +1,9 @@
 ﻿let archive = 0;
+$(document).ready(function () {
+
+   
+
+ });
 var BOFFormUtil = {
 
     UpdateFormIDs: (data) => {
@@ -703,6 +708,15 @@ $(function () {
         loadDocUploadList();
     });
     $('#ApprovPopup').on('show.bs.modal', function (event) {
+        //if (Number(window.approvePermissionId) !== 5) {
+        //    event.preventDefault();
+        //    return false;
+        //}
+        if (window.isAdmin !== true &&
+            Number(window.approvePermissionId) !== 5) {
+            event.preventDefault();
+            return false;
+        }
         var relatedTarget = $(event.relatedTarget);
         var docid = relatedTarget.data("docid");
         var uploadedon = relatedTarget.data("uploadedon");
@@ -748,15 +762,20 @@ $(function () {
         //checkboxFinalPart();
     });
     $("#ApprovSave").click(function (event) {
+        
+        
+
+        
         var mkID = parseInt($("#ApprovdDocId").val());
         var prefred = 1;
         if ($("#ApprovdChk").prop("checked") == true) {
-            prefred = 3;
-        }
-        if ($("#NotChk").prop("checked") == true) {
             prefred = 2;
         }
+        if ($("#NotChk").prop("checked") == true) {
+            prefred = 1;
+        }
         var rowData = {
+            docListId: mkID,
             docListId: mkID,
             appvStatus: prefred
         };
@@ -1132,9 +1151,13 @@ data-bs-toggle="modal"
             </td>
         </tr>
     `);
-
-                if (data[i].docCat === 1) {
+                
+                var canShowApproval =
+                    window.isAdmin === true ||
+                    Number(window.approvePermissionId) === 5;
+                    if (data[i].docCat === 1 && canShowApproval) {
                     const approveTag = $(`
+                    
             <a href="javascript:void(0);" 
                class="dropdown-item open-approve-modal" 
                data-bs-toggle="modal" 
@@ -1145,6 +1168,7 @@ data-bs-toggle="modal"
                data-uploadedon="${data[i].updatedOnStr}">
                 ${data[i].docStatus || ''}
             </a>`);
+                
                     rowHtml.find('td').eq(3).html(approveTag); // Replace {docStatus} placeholder
                 } else {
                     rowHtml.find('td').eq(3).html(''); // Clear {docStatus} if not applicable
@@ -1186,6 +1210,7 @@ function DeleteDocList(element) {
             });
         }
     } else {
+       
         alert("This Document Type Do Not Have Document.");
     }
 }

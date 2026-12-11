@@ -14,6 +14,10 @@
         }
         $("#MachineMachineTypeId").val(data.machineTypeTypeId);
         $("#MachineTypeTypeId").val(data.machineTypeTypeId);
+        // Enable Document Type association after Machine Type is saved
+        $("#McTypeDocumentTypeId").prop("disabled", false);
+        $("#McTypeMandatory").prop("disabled", false);
+        $("#btnMcTypeDocSave").prop("disabled", false);
         //MachineTypeFormUtil.ClearForm();
         //$('#machine-type-dialog').modal('hide');
     },
@@ -23,73 +27,111 @@
             MachineTypeFormUtil.ClearForm();
             var tablebody = $("#McTypeAssocDocGrid tbody");
             $(tablebody).html("");//empty tbody
+            // Disable association controls
+            $("#McTypeDocumentTypeId").prop("disabled", true);
+            $("#McTypeMandatory").prop("disabled", true);
+            $("#btnMcTypeDocSave").prop("disabled", true);
             return;
         }
         $("#MachineTypeName").val($(machineTypeSelect).find("option:selected").text());
         $("#MachineTypeTypeId").val($(machineTypeSelect).val());
+        // Enable association controls
+        $("#McTypeDocumentTypeId").prop("disabled", false);
+        $("#McTypeMandatory").prop("disabled", false);
+        $("#btnMcTypeDocSave").prop("disabled", false);
         LoadMcTypeDocList($(machineTypeSelect).val());
     }
 };
-$(function () {
-    $("#btnMcTypeDocSave").click(function () {
-        var mctypeid = parseInt($("#MachineTypeTypeId").val());
-        if (mctypeid == 0) {
-            var newNamevalidate = document.getElementById('MachineTypeName');
-            newNamevalidate.style.border = '2px solid red';
-            alert("Please Save the Machine Type."); 
-            return false;
-        } else {
-            var newNamevalidate = document.getElementById('MachineTypeName');
-            newNamevalidate.style.border = '';
-        }
-        var docTypeid = parseInt($("#McTypeDocumentTypeId").val());
-        if (docTypeid == 0) {
-            var newNamevalidate = document.getElementById('McTypeDocumentTypeId');
-            newNamevalidate.style.border = '2px solid red';
-            return false;
-        } else {
-            var newNamevalidate = document.getElementById('McTypeDocumentTypeId');
-            newNamevalidate.style.border = '';
-        }
-        var checkbox = $("#McTypeMandatory");
 
-        if (checkbox.prop("checked")) {
-            $("#McTMandatory").val('Y');
-        } else {
-            $("#McTMandatory").val('N');
-        }
-        var mandatory = $("#McTMandatory").val();
-        var today = new Date();
-        var deletionDate = today.toISOString().split('T')[0];
-        var mcTypeDocId = parseInt($("#McTMcTypeDocListId").val());
-        if (isNaN(mcTypeDocId)) {
-            mcTypeDocId = 0;
-        }
-        var rowData = {
-            mcTypeDocListId: mcTypeDocId,
-            mcTypeId: mctypeid,
-            documentTypeId: docTypeid,
-            mandatory: mandatory,
-            updatedBy: 0,
-            updatedOn: deletionDate
-        };
-        api.getbulk("/Machine/CheckDocumentTypeInItemMaster?documentTypeId=" + docTypeid + "&mcTypeId=" + mctypeid).then((data) => {
-            if (data) {
-                api.post("/Machine/PostMcTypeDoc", rowData).then((data) => {
-                    // console.log(data);
-                    LoadMcTypeDocList(mctypeid);
-                    $("#McTypeMandatory").prop("checked", false);
-                    $("#McTMcTypeDocListId").val(0);
-                    $("#McTypeDocumentTypeId").val(0);
-                }).catch((error) => {
-                });
 
-            } else {
-                $("#Text-Error").text("This Entry Is Already in The List").css('color', 'red');
-            }
+$("#btnMcTypeDocSave").click(function () {
+
+    var mctypeid = parseInt($("#MachineTypeTypeId").val());
+
+    if (!mctypeid || mctypeid == 0) {
+        $("#MachineTypeName").css("border", "2px solid red");
+        alert("Please Save the Machine Type.");
+        return false;
+    }
+
+    var mcTypeDocId = parseInt($("#McTMcTypeDocListId").val()) || 0;
+    var isEdit = mcTypeDocId > 0;
+
+    var docTypeid = parseInt($("#McTypeDocumentTypeId").val());
+
+    // Document Type validation only for Add
+    if (!isEdit && (!docTypeid || docTypeid == 0)) {
+        $("#McTypeDocumentTypeId").css("border", "2px solid red");
+        return false;
+    }
+
+    var mandatory = $("#McTypeMandatory").prop("checked") ? "Y" : "N";
+
+    $("#McTMandatory").val(mandatory);
+
+    var today = new Date();
+    var deletionDate = today.toISOString().split('T')[0];
+
+    var rowData = {
+        mcTypeDocListId: mcTypeDocId,
+        mcTypeId: mctypeid,
+        documentTypeId: docTypeid,
+        mandatory: mandatory,
+        updatedBy: 0,
+        updatedOn: deletionDate
+    };
+
+    // Common Save function
+    function SaveMcTypeDocument() {
+
+        api.post("/Machine/PostMcTypeDoc", rowData).then((data) => {
+
+            LoadMcTypeDocList(mctypeid);
+
+            // Clear fields
+            $("#McTypeMandatory").prop("checked", false);
+            $("#McTMcTypeDocListId").val(0);
+            $("#McTypeDocumentTypeId").val(0);
+
+            // Restore Add mode
+            $("#btnMcTypeDocSave").text("Add");
+            $("#McTypeDocumentTypeId").prop("disabled", false);
+
+            $("#Text-Error").text("");
+
         }).catch((error) => {
+            console.log(error);
         });
-    });
+    }
+
+    if (isEdit) {
+
+        // Edit Mandatory only
+        SaveMcTypeDocument();
+
+    } else {
+
+        // Check duplicate only when adding
+        api.getbulk(
+            "/Machine/CheckDocumentTypeInItemMaster?documentTypeId="
+            + docTypeid + "&mcTypeId=" + mctypeid
+        ).then((data) => {
+
+            if (data) {
+                SaveMcTypeDocument();
+            } else {
+                $("#Text-Error")
+                    .text("This Entry Is Already in The List")
+                    .css("color", "red");
+            }
+
+        }).catch((error) => {
+            console.log(error);
+        });
+    }
+
+});
+
     $("#btnMachineTypeSubmit").click(function () {
         if ($("#frmMachineType").valid()) {
             var formData = AppUtil.GetFormData("frmMachineType");
@@ -111,32 +153,44 @@ $(function () {
         McTypeDocumentTypeId.style.border = '';
     });
 
-    $('#machine-type-dialog').on('hide.bs.modal', function (event) {
+$('#machine-type-dialog').on('hide.bs.modal', function (event) {
+        $("#btnMcTypeDocSave").text("Add");
+        $("#McTypeDocumentTypeId").prop("disabled", false);
+        $("#McTypeMandatory").prop("disabled", false);
         $("#Text-Error").text(" ");
         MachineTypeFormUtil.ClearForm();
         $("#McTypeMandatory").prop("checked", false);
         $("#McTMcTypeDocListId").val(0);
         $("#McTypeDocumentTypeId").val(0);
     });
-    $("#McTypeAssocDocGrid").on("click", "button.edit", function () {
-        var docid = $(this).data("id");
-        var doctype = $(this).data("doctype");
-        var doctypeId = $(this).data("doctypeid");
-        var docMandatory = $(this).data("mandatory");
-        var docTypeSelect = $("#McTypeDocumentTypeId");
-        //var docTypeoption = $(docTypeSelect).find("option[value='" + doctypeId + "'");
-        //if (docTypeoption.length === 0) {
-        //    $(docTypeSelect).append('<option value="' + doctypeId + '">' + doctype + '</option>');
-        //}
-        $(docTypeSelect).val(doctypeId);
-        if (docMandatory == "Y") {
-            $("#McTypeMandatory").prop("checked", true);
-        } else {
-            $("#McTypeMandatory").prop("checked", false);
-        }
-        $("#McTMcTypeDocListId").val(docid);
-    });
+
+$("#McTypeAssocDocGrid").on("click", "button.edit", function () {
+
+    var docid = $(this).data("id");
+    var doctypeId = $(this).data("doctypeid");
+    var docMandatory = $(this).data("mandatory");
+
+    // Show selected Document Type
+    $("#McTypeDocumentTypeId").val(doctypeId);
+
+    // Disable Document Type during editing
+    $("#McTypeDocumentTypeId").prop("disabled", true);
+
+    // Show existing Mandatory value
+    if (docMandatory == "Y") {
+        $("#McTypeMandatory").prop("checked", true);
+    } else {
+        $("#McTypeMandatory").prop("checked", false);
+    }
+
+    // Store selected association ID
+    $("#McTMcTypeDocListId").val(docid);
+
+    // Change Add button to Save
+    $("#btnMcTypeDocSave").text("Save");
+
 });
+
 
 function LoadDocTypeName() {
     api.get("/masters/DocTypes/").then((data) => {
@@ -162,6 +216,8 @@ function LoadMcTypeDocList(mcTypeId) {
 
     });
 }
+
+
 
 function DeleteMcTypeDoc(element) {
 
@@ -191,3 +247,4 @@ function DeleteMcTypeDoc(element) {
 
     });
 }
+

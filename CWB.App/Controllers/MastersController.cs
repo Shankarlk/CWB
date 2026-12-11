@@ -2935,6 +2935,7 @@ namespace CWB.App.Controllers
             }
         }
 
+
         [HttpPost]
         public async Task<IActionResult> PostRefDocLog([FromBody] RefDocLogVM refDocLogVM)
         {
@@ -2970,7 +2971,7 @@ namespace CWB.App.Controllers
         }
 
         [HttpPost]
-       
+        [RequestSizeLimit(52_428_800)]
         public async Task<IActionResult> PostDocList(IFormFile uploadedFile, DocListVM docListVM)
         {
             string activeFolder = "/filestorage/Active/";
@@ -2986,6 +2987,7 @@ namespace CWB.App.Controllers
                 {
                     oldFileName = oldDoc.FileName;
                     oldStatus = oldDoc.AppvStatus;
+                   
                 }
             }
 
@@ -3044,10 +3046,24 @@ namespace CWB.App.Controllers
                             Directory.CreateDirectory(archiveFolder);
                             string archivePath = Path.Combine(archiveFolder, oldName);
                             if (System.IO.File.Exists(archivePath))
+                            {
                                 archivePath = Path.Combine(archiveFolder,
                                     Path.GetFileNameWithoutExtension(oldName) + "_" + timestamp + Path.GetExtension(oldName));
+                            }
                             System.IO.File.Move(oldPath, archivePath);
+                            //var viewLog = new viewLog
+                            //{
+                            //    DocumentTypeId = docListVM.DocumentTypeId,
+                            //    PartId = docListVM.PartId,
+                            //    Date = DateTime.Now,
+                            //    Action = "Archived",
+                            //    Reason = "New version uploaded",
+                            //    Comment = "Previous approved document moved to Archive"
+                            //};
+                            //await _docMangService.PostViewLog(viewLog);
+
                         }
+
                         else                           // w/f Approval -> delete
                         {
                             System.IO.File.Delete(oldPath);
@@ -3062,6 +3078,7 @@ namespace CWB.App.Controllers
 
             return Ok(result);
         }
+        
         //public async Task<IActionResult> PostDocList(IFormFile uploadedFile, DocListVM docListVM)
         //{
 

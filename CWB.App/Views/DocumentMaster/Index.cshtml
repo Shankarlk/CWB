@@ -1,0 +1,417 @@
+﻿<div class="content">
+        <div class="row" id="myRadioGroup">
+            <div class="col-xl-12 col-md-12 col-sm-12 col-xs-12">
+                <!-- ================= -->
+
+                <div class="card">
+                    <div class="card-body">
+
+                        <h3 class="mb-4">Document Master Control</h3>
+
+
+
+
+                        @*<div class="col-md-12">
+        <h5 class="mb-3">Item Master</h5>
+        <div class="row">
+
+                <label class="mb=1 mr-2" for="itemEnableUpload">Enable Upload</label>
+                <input type="checkbox" id="itemEnableUpload">
+
+
+            </div>
+            <div class="row">
+                <label class="mr-2" for="itemEnableApproval">Enable Approval</label>
+                <input type="checkbox" id="itemEnableApproval">
+
+
+
+
+            </div>*@
+                    <div class="row">
+
+                        <!-- Left side: Item Master -->
+                        <div class="col-md-6">
+                            <h5>Item Master</h5>
+
+                            <div class="row mb-2">
+                                <div class="col-4">
+                                    <label for="itemEnableUpload">
+                                        Enable Upload
+                                    </label>
+                                </div>
+                                <div class="col-2">
+                                    <input type="checkbox" id="itemEnableUpload">
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-4">
+                                    <label for="itemEnableApproval">
+                                        Enable Approval
+                                    </label>
+                                </div>
+                                <div class="col-2">
+                                    <input type="checkbox" id="itemEnableApproval">
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-md-12">
+        <h5 class="mb-3">Routing</h5>
+        <div class="row">
+
+            <label class="mr-2" for="itemEnableUpload">Enable Upload</label>
+            <input type="checkbox" id="itemEnableUpload">
+
+        </div>
+        <div class="row">
+            <label class="mr-2" for="itemEnableApproval">Enable Approval</label>
+            <input type="checkbox" id="itemEnableApproval">*@
+
+                        <!-- Right side: Routing -->
+                        <div class="col-md-6">
+                            <h5>Routing</h5>
+
+                            <div class="row mb-2">
+                                <div class="col-4">
+                                    <label for="routingEnableUpload">Enable Upload</label>
+                                </div>
+                                <div class="col-2">
+                                    <input type="checkbox" id="routingEnableUpload">
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-4">
+                                    <label for="routingEnableApproval">Enable Approval</label>
+                                </div>
+                                <div class="col-2">
+                                    <input type="checkbox" id="routingEnableApproval">
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-md-5">
+                        </div>
+                        <div class="col-md-5">
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-6 text-end">
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        onclick="saveSetting()">
+                                    Save
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                        <!-- Item Master and Routing -->
+                        <!--<div class="row">-->
+                        <!-- Item Master -->
+                        <!--<div class="col-md-6">
+        <h5 class="mb-3">Item Master</h5>
+
+        <div class="control-row">
+
+        </div>
+
+        <div class="control-row">
+
+        </div>
+    </div>-->
+                        <!-- Routing -->
+                        <!--<div class="col-md-6">
+            <h5 class="mb-3">Routing</h5>
+
+            <div class="control-row">
+                <label for="routingEnableUpload">Enable Upload</label>
+                <input type="checkbox" id="routingEnableUpload">
+            </div>
+
+            <div class="control-row">
+                <label for="routingEnableApproval">Enable Approval</label>
+                <input type="checkbox" id="routingEnableApproval">
+            </div>
+        </div>
+
+    </div>-->
+                        <!-- SAVE BUTTON -->
+                        @*<div class="row mt-3">
+                            <div class="col-md-12 d-flex justify-content-end">
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        onclick="saveSetting()">
+                                    Save
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">*@
+
+                        <!-- Approval Buttons -->
+                        <div class="row mt-3">
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-primary"
+                                            data-bs-toggle="modal" data-bs-target="#approveItemDataModal">
+                                        Approve all Item Master Data
+                                    </button>
+                                </div>
+
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-primary"
+                                            data-bs-toggle="modal" data-bs-target="#approveItemDocumentsModal">
+                                        Approve all Item Master Docs
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-primary"
+                                            data-bs-toggle="modal" data-bs-target="#approveRoutingDataModal">
+                                        Approve all Routing/Mc Data
+                                    </button>
+                                </div>
+
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-primary"
+                                            data-bs-toggle="modal" data-bs-target="#approveRoutingDocumentsModal">
+                                        Approve all Routing/Mc Docs
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                        </div>
+
+                        <!-- Approve Item Master Data Popup -->
+                        <div class="modal fade" id="approveItemDataModal"
+                             data-bs-backdrop="static"
+                             data-bs-keyboard="false" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                <div class="modal-content">
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Approve All Item Master Data</h5>
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+
+                                        <p>This will approve all Item Master Data Entered.</p>
+
+                                        <div class="d-flex align-items-center gap-3 mb-3">
+                                            <span>Do you wish to Continue?</span>
+
+                                            <button type="button" class="btn btn-primary"
+                                                    onclick="continueApproveItemData()">
+                                                Continue
+                                            </button>
+                                        </div>
+
+                                        <p>No of Part Numbers Data Approved</p>
+
+                                        <div class="row">
+                                            <div class="col-6">Assembly : xxx</div>
+                                            <div class="col-6">Child Manufactured Part : xx</div>
+                                            <div class="col-6">Raw Material : xx</div>
+                                            <div class="col-6">BOF Parts : xx</div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Approve Item Master Documents Popup -->
+                        <div class="modal fade" id="approveItemDocumentsModal"
+                             data-bs-backdrop="static"
+                             data-bs-keyboard="false"
+                             tabindex="-1"
+                             aria-hidden="true">
+
+                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                <div class="modal-content">
+
+                                    <!-- Header -->
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            Approve All Item Master Documents
+                                        </h5>
+
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal"
+                                                aria-label="Close">
+                                        </button>
+                                    </div>
+
+                                    <!-- Body -->
+                                    <div class="modal-body">
+
+                                        <p>This will approve all Item Master Documents Entered.</p>
+
+                                        <div class="d-flex align-items-center gap-3 mb-3">
+                                            <span>Do you wish to Continue?</span>
+
+                                            <button type="button" class="btn btn-primary">
+                                                Continue
+                                            </button>
+                                        </div>
+
+                                        <hr>
+
+                                        <p><strong>No of Item Master Documents Approved</strong></p>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                Assembly : xxx
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                Child Manufactured Part : xx
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                Raw Material : xx
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                BOF Parts : xx
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Approve All Routing & Machine Data Popup -->
+                        <div class="modal fade" id="approveRoutingDataModal"
+                             data-bs-backdrop="static"
+                             data-bs-keyboard="false"
+                             tabindex="-1"
+                             aria-hidden="true">
+
+                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                <div class="modal-content">
+
+                                    <!-- Header -->
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            Approve All Routing & Machine Data
+                                        </h5>
+
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal"
+                                                aria-label="Close">
+                                        </button>
+                                    </div>
+
+                                    <!-- Body -->
+                                    <div class="modal-body">
+
+                                        <p>
+                                            This will approve all Routing / Mc Data Entered.
+                                        </p>
+
+                                        <div class="d-flex align-items-center gap-3 mb-3">
+                                            <span>Do you wish to Continue?</span>
+
+                                            <button type="button" class="btn btn-primary">
+                                                Continue
+                                            </button>
+                                        </div>
+
+                                        <hr>
+
+                                        <p><strong>No of Part Numbers Data Approved</strong></p>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                Assembly : xxx
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                Child Manufactured Part : xx
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Approve All Routing & Machine Documents Popup -->
+                        <div class="modal fade" id="approveRoutingDocumentsModal"
+                             data-bs-backdrop="static"
+                             data-bs-keyboard="false"
+                             tabindex="-1"
+                             aria-hidden="true">
+
+                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                <div class="modal-content">
+
+                                    <!-- Header -->
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            Approve All Routing & Machine Documents
+                                        </h5>
+
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal"
+                                                aria-label="Close">
+                                        </button>
+                                    </div>
+
+                                    <!-- Body -->
+                                    <div class="modal-body">
+
+                                        <p>
+                                            This will approve all Routing / Mc Documents Entered.
+                                        </p>
+
+                                        <div class="d-flex align-items-center gap-3 mb-3">
+                                            <span>Do you wish to Continue?</span>
+
+                                            <button type="button" class="btn btn-primary">
+                                                Continue
+                                            </button>
+                                        </div>
+
+                                        <hr>
+
+                                        <p><strong>No of Routing / Machine Documents Approved</strong></p>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                Assembly : xxx
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                Child Manufactured Part : xx
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    </div>
+        </div>
+    </div>
+
+
+

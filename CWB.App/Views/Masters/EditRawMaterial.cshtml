@@ -1,22 +1,47 @@
-﻿@{
+﻿@using CWB.App.Models.EmployeeMaster
+@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    List<CWB.App.Models.EmployeeMaster.Role_UI_ListVM> permissionResult = null;
+    var permissionsJson = HttpContextAccessor.HttpContext.Session.GetString("Permissions");
+    if (permissionsJson != null)
+    {
+        permissionResult = Newtonsoft.Json.JsonConvert.DeserializeObject<List<CWB.App.Models.EmployeeMaster.Role_UI_ListVM>>(permissionsJson);
+
+    }
+}
+
+@{
     ViewData["Title"] = "Item Master - Raw Material";
     bool isViewMode = ViewBag.ReadOnly == true;
 }
 @model CWB.App.Models.ItemMaster.RawMaterialDetailVM
-<partial name="RawMaterial" model=@Model/>
+<partial name="RawMaterial" model=@Model />
 
-@section scripts {
+
+
+
+
+
+
+    @section scripts {
+        <script>
+ window.isAdmin = @(permissionResult == null ? "true" : "false");
+
+            window.approvePermissionId = @(permissionResult?
+        .FirstOrDefault(r => r.Menu3 == "Item Master Approve")?.PermissionId ?? 0);
+            </script>
     <script src="~/js/addfunctions.js"></script>
-    <script src="~/js/ItemMaster/supplier.js"></script>
-    <script src="~/js/ItemMaster/rmselects.js"></script>
-    <script src="~/js/contact-model.js"></script>
-    <script src="~/js/ItemMaster/RawMaterial-model.js"></script>
-    <script src="~/js/ItemMaster/purchasedetails.js"></script>
-    <script src="~/js/contacts.js"></script>
-    <script>
+        <script src="~/js/ItemMaster/supplier.js"></script>
+        <script src="~/js/ItemMaster/rmselects.js"></script>
+        <script src="~/js/contact-model.js"></script>
+        <script src="~/js/ItemMaster/RawMaterial-model.js"></script>
+        <script src="~/js/ItemMaster/purchasedetails.js"></script>
+        <script src="~/js/contacts.js"></script>
+        <script>
         var modelObj = @Html.Raw(Json.Serialize(Model));
         modelObj["Edit"] = true;
         //$('#RawMetform').validate();
          var isViewMode = @(isViewMode ? "true" : "false");
-    </script>
-}
+        </script>
+    }
