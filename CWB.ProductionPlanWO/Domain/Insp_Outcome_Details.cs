@@ -40,6 +40,9 @@ namespace CWB.ProductionPlanWO.Domain
         public long Verified_Cutoff_Comment { get; set; }
         public long Cust_comment { get; set; }
         public long Verified_by { get; set; }
+        public string Containment_Action { get; set; }
+        public string Team_members { get; set; }
+        public string Input_Finish { get; set; }
         public long TenantId { get; set; }
     }
 }

@@ -1010,7 +1010,24 @@ namespace CWB.BusinessAquisition.Services
 
             return false;
         }
+        public async Task<bool> RemoveSOallocation(long tenantId, long soallocid)
+        {
+            var custDispList =
+                await _SO_AllocationRepository.SingleOrDefaultAsync(
+                    x => x.Id == soallocid
+                         && x.TenantId == tenantId);
 
+            if (custDispList != null)
+            {
+                _SO_AllocationRepository.Remove(custDispList);
+
+                await _unitOfWork.CommitAsync();
+
+                return true;
+            }
+
+            return false;
+        }
 
 
 

@@ -48,7 +48,7 @@ namespace CWB.BusinessAquisition.Services
         Task<IEnumerable<Invoice_Disp_ListVM>> GetAllInvoiceDispatchList(long tenantId);
         Task<Invoice_Disp_ListVM> PostInvoiceDispList(Invoice_Disp_ListVM custDispListVM);
         Task<bool> RemoveInvoiceDispList(long tenantId, long custDispListId);
-
+        Task<bool> RemoveSOallocation(long tenantId, long soallocid);
 
 
 

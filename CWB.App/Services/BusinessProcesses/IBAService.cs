@@ -50,6 +50,7 @@ namespace CWB.App.Services.BusinessProcesses
         Task<Invoice_Disp_ListVM> PostInvoicedDispatchList(Invoice_Disp_ListVM soallocvm);
         Task<IEnumerable<Invoice_Disp_ListVM>> AllInvoiceDispatchlist();
         Task<bool> DeleteInvoiceDispatch(long invoicedispatchlistid);
+        Task<bool> DeleteSoAllocation(long invoicedispatchlistid);
 
 
     }

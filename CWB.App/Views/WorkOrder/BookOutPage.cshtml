@@ -630,6 +630,7 @@
                     Non Conformance Data Entry <br>
                     Part No / Desc : <span id="P7PartNoSpan"></span> <br>
                     <span id="P7RoutingDiv" hidden=""> Routing : <span id="P7RoutingSpan"></span> Opr No : <span id="P7OprNoSpan"></span></span>
+                    <span id="P7ShopDiv" hidden=""> Shop : <span id="P7shopSpan"></span> Machine : <span id="P7MachineSpan"></span></span>
                 </h4>
                 <button type="button" class="btn-close" id="P7BtnClose"></button>
             </div>
@@ -700,8 +701,28 @@
                                         title="" data-plugin="tippy" data-tippy-placement="top" id="P7NcLocation">
                                     @*<option value="0">Choose Location</option>*@
                                     @*<option value="1">Stores</option>
-                                    <option value="2">Shop</option>*@
+                <option value="2">Shop</option>*@
                                 </select>
+                            </div>
+                            <label class="col-md-12 form-label mb-2">
+                                Containment Action taken & outcome (Mention quantity Checked) *
+                            </label>
+                            <div class="col-md-12" data-plugin="tippy" data-tippy-placement="top">
+                                <textarea class="form-control form-control-sm w-75"
+                                          id="P7ContainmentAction"
+                                          placeholder="Enter Containment Actions taken"
+                                          rows="3" style="height: 55px;"></textarea>
+                            </div>
+
+
+                            <label class="col-md-12 form-label mb-2">
+                                Enter Team Members Involved (Mgt / Opr) *
+                            </label>
+                            <div lass="col-md-12" data-plugin="tippy" data-tippy-placement="top">
+                                <input type="text"
+                                       placeholder="Enter Team Members involved"
+                                       class="form-control form-control-sm w-75"
+                                       id="P7TeamMembers">
                             </div>
                             <div class="col text-end">
                                 <input type="text" class="form-control form-control-sm w-25" id="P7NcId" hidden>
@@ -713,18 +734,18 @@
                             </div>
                             <hr class="mt-1">
 
-                            <div class="col-md-8">
-                                <button class="btn btn-primary btn-sm w-50" id="P7PrintLbl">Print :Label</button>
+                            <div class="col-md-8" style="display:none;">
+                                <button class="btn btn-primary btn-sm w-50" id="P7PrintLbl" disabled>Print :Label</button>
                             </div>
-                            <div class="col-md-4 text-end">
+                            <div class="col-md-4 text-end" style="display:none;">
                                 <div class="d-flex align-items-center justify-content-fornt">
                                     <h6 class="me-2 mb-0">Confirm NC Label(s) fixed to Bin(s) / Part(s)</h6>
                                     <input class="form-check-input mt-1" type="checkbox" title=""
-                                           data-plugin="tippy" data-tippy-placement="top" placeholder=""
+                                           data-plugin="tippy" data-tippy-placement="top" placeholder="" disabled
                                            id="P7CnfNcChk">
                                 </div>
                             </div>
-                            <div class="col text-end mt-2">
+                            <div class="col text-end mt-2" style="display:none;">
                                 <button class="btn btn-sm btn-primary" id="P7Exit" disabled>Exit</button>
                             </div>
                         </div>
@@ -744,6 +765,7 @@
                     Non Conformance Data Entry <br>
                     Part No / Desc : <span id="P20PartNoSpan"></span> <br>
                     <span id="P20RoutingDiv" hidden=""> Routing : <span id="P20RoutingSpan"></span> Opr No : <span id="P20OprNoSpan"></span></span>
+                    <span id="P20ShopDiv" hidden=""> Shop : <span id="P20shopSpan"></span> Machine : <span id="P20MachineSpan"></span></span>
                 </h4>
                 <button type="button" class="btn-close" id="P20BtnClose"></button>
             </div>
@@ -814,8 +836,28 @@
                                         title="" data-plugin="tippy" data-tippy-placement="top" id="P20NcLocation">
                                     @*<option value="0">Choose Location</option>*@
                                     @*<option value="1">Stores</option>
-                                    <option value="2">Shop</option>*@
+                <option value="2">Shop</option>*@
                                 </select>
+                            </div>
+                            <label class="col-md-12 form-label mb-2">
+                                Containment Action taken & outcome (Mention quantity Checked) *
+                            </label>
+                            <div class="col-md-12" data-plugin="tippy" data-tippy-placement="top">
+                                <textarea class="form-control form-control-sm w-75"
+                                          id="P20ContainmentAction"
+                                          placeholder="Enter Containment Actions taken"
+                                          rows="3" style="height: 55px;"></textarea>
+                            </div>
+
+
+                            <label class="col-md-12 form-label mb-2">
+                                Enter Team Members Involved (Mgt / Opr) *
+                            </label>
+                            <div lass="col-md-12" data-plugin="tippy" data-tippy-placement="top">
+                                <input type="text"
+                                       placeholder="Enter Team Members involved"
+                                       class="form-control form-control-sm w-75"
+                                       id="P20TeamMembers">
                             </div>
                             <div class="col text-end">
                                 <input type="text" class="form-control form-control-sm w-25" id="P20NcId" hidden>
@@ -827,18 +869,18 @@
                             </div>
                             <hr class="mt-1">
 
-                            <div class="col-md-8">
-                                <button class="btn btn-primary btn-sm w-50" id="P20PrintLbl">Print :Label</button>
+                            <div class="col-md-8" style="display:none;">
+                                <button class="btn btn-primary btn-sm w-50" id="P20PrintLbl" disabled>Print :Label</button>
                             </div>
-                            <div class="col-md-4 text-end">
+                            <div class="col-md-4 text-end" style="display:none;">
                                 <div class="d-flex align-items-center justify-content-fornt">
                                     <h6 class="me-2 mb-0">Confirm NC Label(s) fixed to Bin(s) / Part(s)</h6>
                                     <input class="form-check-input mt-1" type="checkbox" title=""
-                                           data-plugin="tippy" data-tippy-placement="top" placeholder=""
+                                           data-plugin="tippy" data-tippy-placement="top" placeholder="" disabled
                                            id="P20CnfNcChk">
                                 </div>
                             </div>
-                            <div class="col text-end mt-2">
+                            <div class="col text-end mt-2" style="display:none;">
                                 <button class="btn btn-sm btn-primary" id="P20Exit" disabled>Exit</button>
                             </div>
                         </div>
@@ -1403,6 +1445,7 @@
                        data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
                        data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
                        data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
+                       data-containment="{containment_Action}"  data-team="{team_members}"
                        data-bs-toggle="modal"
                        data-bs-target="#popup7">Edit</a>
                     <a href="javascript:void(0);"

@@ -1034,8 +1034,21 @@ namespace CWB.ProductionPlanWO.Services
                         upp.RoutingId = pp.RoutingId;
                         upp.StartingOpNo = pp.StartingOpNo;
                         upp.EndingOpNo = pp.EndingOpNo;
+                        upp.Input_Part_No = pp.Input_Part_No;
                         upp.ReloadOption = pp.ReloadOption;
+                        upp.AddnOtyUser = pp.AddnOtyUser;
                         upp.Active = pp.Active;
+                        bool routingChanged = upp.RoutingId != pp.RoutingId;
+                        bool inputPartChanged = upp.Input_Part_No != pp.Input_Part_No;
+
+                        if (pp.AddnOtyUser > 0 || (routingChanged && inputPartChanged))
+                        {
+                            upp.RedoDetailedPlanning = 1;
+                        }
+                        else
+                        {
+                            upp.RedoDetailedPlanning = 0;
+                        }
                         if (pp.ActStartDate > DateTime.MinValue)
                         {
                             upp.ActStartDate = pp.ActStartDate;
@@ -1505,7 +1518,11 @@ namespace CWB.ProductionPlanWO.Services
             var allpp = _poDetailsRepository.GetRangeAsync(d => d.TenantId == tenantId);
             return _mapper.Map<IEnumerable<PODetailsVM>>(allpp);
         }
-
+        public async Task<IEnumerable<POHeaderVM>> GetAllPoHeaders(long tenantId)
+        {
+            var allpp = _poHeaderRepository.GetRangeAsync(d => d.TenantId == tenantId);
+            return _mapper.Map<IEnumerable<POHeaderVM>>(allpp);
+        }
 
         public async Task<POStatusVM> GetPOStatus(long Id)
         {
@@ -1731,7 +1748,8 @@ namespace CWB.ProductionPlanWO.Services
             {
                 try
                 {
-                    var dt = DateTime.Now;
+                    var dt = DateTime.UtcNow.AddHours(5).AddMinutes(30);
+                    wo.NC_Entry_date = dt;
                     wo.NC_Tracking_No = "NC_" + dt.ToString("yyyyMMddHHmmssffff");
                     await _iInsp_Outcome_DetailsRepository.AddAsync(wo);
                 }
@@ -5511,7 +5529,7 @@ namespace CWB.ProductionPlanWO.Services
 
                 // C. Actual Start Date Calculation (Earliest Timeslot)
                 DateTime? earliestStartTime = null;
-                if (oprDict.TryGetValue(item.ProductionPlanId, out var operations))
+                if (oprDict.TryGetValue(item.WoId, out var operations))
                 {
                     foreach (var opr in operations)
                     {

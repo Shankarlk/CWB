@@ -1015,8 +1015,49 @@ namespace CWB.App.Controllers
             return Ok();
 
         }
+        [HttpPost]
+        public async Task<IActionResult> WOManualMultiplepost(WorkOrdersVM workOrdersVM)
+        {
+            var workorders = await _baService.AllWorkOrders();
+            WorkOrdersVM manualmultiplepost = null;
+            var getparent = workorders.Where(x => x.WOID == workOrdersVM.ParentWoId).FirstOrDefault();
+            if(getparent!=null)
+            {
+                workOrdersVM.SalesOrderId = getparent.SalesOrderId;
+                workOrdersVM.PartType = getparent.PartType;
+                workOrdersVM.Parentlevel = getparent.Parentlevel;
+                workOrdersVM.PartId = getparent.PartId;
+                workOrdersVM.BuildToStock = getparent.BuildToStock;
+                workOrdersVM.TestData = getparent.TestData;
+                workOrdersVM.Status = 1;
+                workOrdersVM.SoComplDate = getparent.SoComplDate;
+                workOrdersVM.RoutingId = getparent.RoutingId;
+                workOrdersVM.StartingOpNo = getparent.StartingOpNo;
+                workOrdersVM.EndingOpNo = getparent.EndingOpNo;
+                workOrdersVM.ReloadOption = "Manual";
+                workOrdersVM.Active = 1;
+                workOrdersVM.Input_Part_No = getparent.Input_Part_No;
+                workOrdersVM.IsSplit = 1;
+                workOrdersVM.PlanWOQnty = workOrdersVM.CalcWOQty;
+                workOrdersVM.Calc_Capacity_Reqd = (long)Math.Ceiling(     (double)getparent.Calc_Capacity_Reqd * workOrdersVM.PlanWOQnty / getparent.PlanWOQnty    );
+                
+                 manualmultiplepost = await _baService.PostWO(workOrdersVM);
 
+               
 
+            }
+            getparent.Active = 2;
+            var updateparent = await _baService.PostWO(getparent);
+             return Ok(manualmultiplepost);
+
+        }
+        [HttpGet]
+        public async Task<IActionResult> GetManualSplitWOs(long parentWoId)
+        {
+            var workorders = await _baService.AllWorkOrders();
+            var splittedworkorders = workorders.Where(x => x.ParentWoId == parentWoId).OrderBy(x=>x.PlanCompletionDate).ToList();
+              return Ok(splittedworkorders);
+        }
         [HttpPost]
         public async Task<IActionResult> GetSOWorkOrderDetails([FromBody] List<long> salesOrderIds)
         {
@@ -1055,7 +1096,7 @@ namespace CWB.App.Controllers
                 var parentwo = workorders.Where(x => x.WOID == workOrdersVM.ParentWoId).FirstOrDefault();
                 workOrdersVM.Calc_Capacity_Reqd =(long)Math.Round((double)parentwo.Calc_Capacity_Reqd / listworkOrdersVM.Count());
                 workOrdersVM.IsSplit = 1;
-
+                workOrdersVM.PlanWOQnty = workOrdersVM.CalcWOQty;
                 ManufacturedPartNoDetailVM manuf = await _masterService.GetManufPart((int)workOrdersVM.PartId);
                 if (manuf.ManufacturedPartType == 1)
                 {
@@ -1094,7 +1135,7 @@ namespace CWB.App.Controllers
                     : 0);
                 if (workOrdersVM.PartType == 1)
                 {
-                    workOrdersVM.Parentlevel = 'N';
+                    workOrdersVM.Parentlevel = 'Y';
                 }
                 else
                 {
@@ -1111,7 +1152,7 @@ namespace CWB.App.Controllers
                             }
                             else
                             {
-                                workOrdersVM.Parentlevel = 'N';
+                                workOrdersVM.Parentlevel = 'Y';
                             }
                         }
                     }
@@ -1136,82 +1177,176 @@ namespace CWB.App.Controllers
         [HttpPost]
         public async Task<IActionResult> WOpostUpdate(WorkOrdersVM workOrdersVM)
         {
-            List<WorkOrdersVM> workOrdersVMs = new List<WorkOrdersVM>();
-            WorkOrdersVM postWO = null;
-            
-            
-                ManufacturedPartNoDetailVM manuf = await _masterService.GetManufPart((int)workOrdersVM.PartId);
-                if (manuf.ManufacturedPartType == 1)
-                {
-                    var mpmakefromlist = await _masterService.GetMPMakeFromListByPartId(manuf.ManufacturedPartNoDetailId.ToString());
+            var workOrders = await _baService.AllWorkOrders();
+            var getrecord = workOrders.Where(x => x.WOID == workOrdersVM.WOID).FirstOrDefault();
 
-                    var selectedMakeFrom = mpmakefromlist.OrderByDescending(x => x.PreferedRawMaterial).FirstOrDefault();
-                    workOrdersVM.Input_Part_No = selectedMakeFrom.MPPartId;
-
-                }
-                else
+            if (getrecord != null)
+            {
+                if(workOrdersVM.Active!=2)
                 {
-                    workOrdersVM.Input_Part_No = 0;
-                }
-                workOrdersVM.PartType = (int)manuf.ManufacturedPartType;
-                RoutingVM rout = new RoutingVM();
-                var resultList = await _routingService.Routings((int)manuf.ManufacturedPartNoDetailId);
-                foreach (var item in resultList)
-                {
-                    if (item.PreferredRouting == 1)
+                    if (getrecord.PartType == 2)
                     {
-                        rout = item;
-                    }
-                    else
-                    {
-                        rout = (resultList).Take(1).FirstOrDefault();
-                    }
-                }
-                if (workOrdersVM.WOID == 0)
-                {
-                    var result = (await _routingService.RoutingSteps(rout.RoutingId)).Take(1).FirstOrDefault();
-                    var reverse = (await _routingService.RoutingSteps(rout.RoutingId)).Take(1).LastOrDefault();
-                    workOrdersVM.RoutingId = rout.RoutingId;
-                    workOrdersVM.StartingOpNo = result?.StepId != null
-                                                ? int.TryParse(result.StepId.ToString(), out int opNo) ? opNo : 0
-                                                : 0;
-                    workOrdersVM.EndingOpNo = reverse?.StepId != null
-                                                ? int.TryParse(reverse.StepId.ToString(), out int eopNo) ? eopNo : 0
-                                                : 0;
-                }
-                if (workOrdersVM.PartType == 1)
-                {
-                    workOrdersVM.Parentlevel = 'Y';
-
-                }
-                else
-                {
-                    var mpBOM = await _masterService.BOMS(workOrdersVM.PartId.ToString());
-                    if (mpBOM != null && mpBOM.Any())
-                    {
-                        foreach (var bom in mpBOM)
+                        getrecord.PlanCompletionDate = workOrdersVM.PlanCompletionDate;
+                        if (getrecord.PlanWOQnty < workOrdersVM.PlanWOQnty)
                         {
-                            var assy = await _masterService.GetManufPart((int)bom.BOMPartId);
-                            if (assy != null)
-                            {
-                                workOrdersVM.Parentlevel = 'Y';
-                            }
-                            else
-                            {
-                                workOrdersVM.Parentlevel = 'Y';
-                            }
+                            getrecord.AddnOtyUser = workOrdersVM.PlanWOQnty - getrecord.PlanWOQnty;
                         }
+                        else if (getrecord.PlanWOQnty == workOrdersVM.PlanWOQnty)
+                        {
+                            getrecord.AddnOtyUser = 0;
+                        }
+                        var result = await _baService.PostWO(getrecord);
                     }
-                    else
+                    else if (getrecord.PartType == 1)
                     {
-                        workOrdersVM.Parentlevel = 'Y';
+                        getrecord.PlanCompletionDate = workOrdersVM.PlanCompletionDate;
+                        if (getrecord.PlanWOQnty < workOrdersVM.PlanWOQnty)
+                        {
+                            getrecord.AddnOtyUser = workOrdersVM.PlanWOQnty - getrecord.PlanWOQnty;
+                        }
+                        else if (getrecord.PlanWOQnty == workOrdersVM.PlanWOQnty)
+                        {
+                            getrecord.AddnOtyUser = 0;
+                        }
+                        getrecord.RoutingId = workOrdersVM.RoutingId;
+                        getrecord.Input_Part_No = workOrdersVM.Input_Part_No;
+
+                        var result = await _baService.PostWO(getrecord);
                     }
                 }
-                postWO = await _baService.PostWO(workOrdersVM);
-    
-                return Ok(postWO);
+                else if(workOrdersVM.Active==2)
+                {
+                    getrecord.Active = 2;
+                    var result = await _baService.PostWO(getrecord);
+
+                }
+               
+
+            }
+            return Ok();
+            //List<WorkOrdersVM> workOrdersVMs = new List<WorkOrdersVM>();
+            //WorkOrdersVM postWO = null;
+
+
+            //    ManufacturedPartNoDetailVM manuf = await _masterService.GetManufPart((int)workOrdersVM.PartId);
+            //    if (manuf.ManufacturedPartType == 1)
+            //    {
+            //        var mpmakefromlist = await _masterService.GetMPMakeFromListByPartId(manuf.ManufacturedPartNoDetailId.ToString());
+
+            //        var selectedMakeFrom = mpmakefromlist.OrderByDescending(x => x.PreferedRawMaterial).FirstOrDefault();
+            //        workOrdersVM.Input_Part_No = selectedMakeFrom.MPPartId;
+
+            //    }
+            //    else
+            //    {
+            //        workOrdersVM.Input_Part_No = 0;
+            //    }
+            //    workOrdersVM.PartType = (int)manuf.ManufacturedPartType;
+            //    RoutingVM rout = new RoutingVM();
+            //    var resultList = await _routingService.Routings((int)manuf.ManufacturedPartNoDetailId);
+            //    foreach (var item in resultList)
+            //    {
+            //        if (item.PreferredRouting == 1)
+            //        {
+            //            rout = item;
+            //        }
+            //        else
+            //        {
+            //            rout = (resultList).Take(1).FirstOrDefault();
+            //        }
+            //    }
+            //    if (workOrdersVM.WOID == 0)
+            //    {
+            //        var result = (await _routingService.RoutingSteps(rout.RoutingId)).Take(1).FirstOrDefault();
+            //        var reverse = (await _routingService.RoutingSteps(rout.RoutingId)).Take(1).LastOrDefault();
+            //        workOrdersVM.RoutingId = rout.RoutingId;
+            //        workOrdersVM.StartingOpNo = result?.StepId != null
+            //                                    ? int.TryParse(result.StepId.ToString(), out int opNo) ? opNo : 0
+            //                                    : 0;
+            //        workOrdersVM.EndingOpNo = reverse?.StepId != null
+            //                                    ? int.TryParse(reverse.StepId.ToString(), out int eopNo) ? eopNo : 0
+            //                                    : 0;
+            //    }
+            //    if (workOrdersVM.PartType == 1)
+            //    {
+            //        workOrdersVM.Parentlevel = 'Y';
+
+            //    }
+            //    else
+            //    {
+            //        var mpBOM = await _masterService.BOMS(workOrdersVM.PartId.ToString());
+            //        if (mpBOM != null && mpBOM.Any())
+            //        {
+            //            foreach (var bom in mpBOM)
+            //            {
+            //                var assy = await _masterService.GetManufPart((int)bom.BOMPartId);
+            //                if (assy != null)
+            //                {
+            //                    workOrdersVM.Parentlevel = 'Y';
+            //                }
+            //                else
+            //                {
+            //                    workOrdersVM.Parentlevel = 'Y';
+            //                }
+            //            }
+            //        }
+            //        else
+            //        {
+            //            workOrdersVM.Parentlevel = 'Y';
+            //        }
+            //    }
+            //    postWO = await _baService.PostWO(workOrdersVM);
+
+            //    return Ok(postWO);
 
         }
+        [HttpPost]
+        public async Task<IActionResult> WOsplitUpdate(WorkOrdersVM workOrdersVM)
+        {
+            var workOrders = await _baService.AllWorkOrders();
+            var getrecord = workOrders.Where(x => x.WOID == workOrdersVM.WOID).FirstOrDefault();
+
+            if (getrecord != null)
+            {
+                if (workOrdersVM.Active != 2)
+                {
+                    if (getrecord.PartType == 2)
+                    {
+                        getrecord.PlanCompletionDate = workOrdersVM.PlanCompletionDate;
+                        getrecord.PlanWOQnty = workOrdersVM.PlanWOQnty;
+                        getrecord.CalcWOQty = workOrdersVM.CalcWOQty;
+                        var result = await _baService.PostWO(getrecord);
+                    }
+                    else if (getrecord.PartType == 1)
+                    {
+                        getrecord.PlanCompletionDate = workOrdersVM.PlanCompletionDate;
+                        getrecord.PlanWOQnty = workOrdersVM.PlanWOQnty;
+                        getrecord.CalcWOQty = workOrdersVM.CalcWOQty;
+                        getrecord.RoutingId = workOrdersVM.RoutingId;
+                        getrecord.Input_Part_No = workOrdersVM.Input_Part_No;
+
+
+                        var result = await _baService.PostWO(getrecord);
+                    }
+                }
+                else if (workOrdersVM.Active == 2)
+                {
+                    getrecord.Active = 2;
+                    var result = await _baService.PostWO(getrecord);
+
+                }
+
+
+            }
+            return Ok();
+           
+
+        }
+
+
+
+
+
         [HttpPost]
         public async Task<IActionResult> RecombineWO(long parentWoId)
         {
@@ -1225,9 +1360,9 @@ namespace CWB.App.Controllers
                     return Json(false);
                 }
                 var firstchildwo = childWos.First();
-                // ==========================================
+                 
                 // REACTIVATE PARENT WO
-                // ==========================================
+               
 
                 var parentWo = (await _baService.AllWorkOrders()).Where(x=>x.WOID==parentWoId).FirstOrDefault();
 
@@ -1236,24 +1371,31 @@ namespace CWB.App.Controllers
                 parentWo.RoutingId = firstchildwo.RoutingId;
                 parentWo.StartingOpNo = firstchildwo.StartingOpNo;
                 parentWo.EndingOpNo = firstchildwo.EndingOpNo;
-
+                parentWo.Input_Part_No = firstchildwo.Input_Part_No;
                 var postWO = await _baService.PostWO(parentWo); 
 
-                // ==========================================
+                 
                 // DEACTIVATE CHILD WOs
-                // ==========================================
+                 
                 
                 foreach (var child in childWos)
                 {
-                    var resultList = await _woService.GetSoWoRel(child.WOID);
-                    var first = resultList.FirstOrDefault();
-                    var deletesowo = await _woService.DeleteWoSoRel(first.WOSOId);
-                    var deletesplitwo= await _woService.DeleteWo(child.WOID);
+                    if(child.ReloadOption!="Manual")
+                    {
+                        var resultList = await _woService.GetSoWoRel(child.WOID);
+                        var first = resultList.FirstOrDefault();
+                        var deletesowo = await _woService.DeleteWoSoRel(first.WOSOId);
+                        var deletesplitwo = await _woService.DeleteWo(child.WOID);
+                    }
+                    else
+                    {
+                        var deletesplitwo = await _woService.DeleteWo(child.WOID);
+                    }
+                   
                 }
 
-                // ==========================================
-                // REMOVE SPLIT RELATIONS IF NEEDED
-                // ==========================================
+               
+               
 
               
 
@@ -1717,18 +1859,24 @@ namespace CWB.App.Controllers
         {
             var wo = await _baService.AllWorkOrders();
             var prodnwo = await _woService.AllProductionPlan_Wo();
-            var findwo = wo.FirstOrDefault(w => w.SalesOrderId == pOLogVM.SalesOrderId);
-            var findprodwo = prodnwo.FirstOrDefault(w => w.SalesOrderId == pOLogVM.SalesOrderId);
-            if (findwo != null)
+            var wosorel = await _woService.GetAllSoWoRel();
+            var relation = wosorel.Where(x => x.SalesOrderId == pOLogVM.SalesOrderId).FirstOrDefault();
+            if(relation!=null)
             {
-                string msg = "This SaleOrder is already used in the WO: "+ findwo.WONumber;
-                return Ok(msg);
+                var findwo = wo.FirstOrDefault(w => w.WOID == relation.WorkOrderId);
+                var findprodwo = prodnwo.FirstOrDefault(w => w.WoId == relation.WorkOrderId);
+                if (findwo != null)
+                {
+                    string msg = "This SaleOrder is already used in the WO: " + findwo.WONumber;
+                    return Ok(msg);
+                }
+                if (findprodwo != null)
+                {
+                    string msg = "This SaleOrder is already used in the WO: " + findprodwo.WONumber;
+                    return Ok(msg);
+                }
             }
-            if (findprodwo != null)
-            {
-                string msg = "This SaleOrder is already used in the WO: "+ findprodwo.WONumber;
-                return Ok(msg);
-            }
+           
             var salesOrder = await _baService.PostSOLog(pOLogVM);
             return Ok(salesOrder);
         }

@@ -323,6 +323,8 @@ $(document).ready(function () {
         var declsup = relatedTarget.data("declsup");
         var qnty = relatedTarget.data("qnty");
         var nctrack = relatedTarget.data("nctrack");
+        var containment = relatedTarget.data("containment");
+        var team = relatedTarget.data("team");
         var loc = relatedTarget.data("loc");
         var parttype = $("#P6Ncparttype").val();
         if (declsup === "Y") {
@@ -341,6 +343,8 @@ $(document).ready(function () {
         $("#P7NcQnty").val(qnty);
         $("#P7NcTrackNo").val(nctrack);
         $("#P7NcId").val(id);
+        $("#P7ContainmentAction").val(containment);
+        $("#P7TeamMembers").val(team);
     });
     $('#ErrorMessage4').on('show.bs.modal', function (event) {
         document.getElementById('popupInspect6').style.filter = 'blur(5px)';
@@ -500,14 +504,33 @@ $(document).ready(function () {
     });
     $("#P7Save").secureClick( function () {
         var P7BallonNo = $("#P7BallonNo").val();
+        var P7FinOrIn = $("#P7FinOrInSpan").text().trim();
         var P7NcBallonDesc = $("#P7NcBallonDesc").val();
         var P7NcDesc = $("#P7NcDesc").val();
+        var P7ContainmentAction = $("#P7ContainmentAction").val();
+        var P7TeamMembers = $("#P7TeamMembers").val();
         var P7NcQnty = parseInt($("#P7NcQnty").val());
         var P7InwHeaderId = parseInt($("#P7InwHeaderId").val());
         var P7PartId = parseInt($("#P7PartId").val());
         var P7NcId = parseInt($("#P7NcId").val());
         var P7NcLocation = $("#P7NcLocation").val();
         var checkbox = document.getElementById("P7NcDesclaredBySup");
+        if (P7TeamMembers.length === 0) {
+            var newNamevalidate = document.getElementById('P7TeamMembers');
+            newNamevalidate.style.border = '2px solid red';
+            return false;
+        } else {
+            var newNamevalidate = document.getElementById('P7TeamMembers');
+            newNamevalidate.style.border = '';
+        }
+        if (P7ContainmentAction.length === 0) {
+            var newNamevalidate = document.getElementById('P7ContainmentAction');
+            newNamevalidate.style.border = '2px solid red';
+            return false;
+        } else {
+            var newNamevalidate = document.getElementById('P7ContainmentAction');
+            newNamevalidate.style.border = '';
+        }
         if (P7NcBallonDesc.length === 0) {
             var newNamevalidate = document.getElementById('P7NcBallonDesc');
             newNamevalidate.style.border = '2px solid red';
@@ -544,10 +567,13 @@ $(document).ready(function () {
             inw_Recpt_Header_Id: P7InwHeaderId,
             inw_Recpt_Part_No_Id: P7PartId,
             balloon_No: P7BallonNo,
+            input_Finish: P7FinOrIn,
             balloon_No_Dir: P7NcBallonDesc,
             feature_Descrip: P7NcDesc,
             nC_Descrip: P7NcDesc,
             nC_Qnty: P7NcQnty,
+            containment_Action: P7ContainmentAction,
+            team_members: P7TeamMembers,
             decl_by_Supplier: decl,
             storage_Location: P7NcLocation,
             nC_Log_status_Id: 1

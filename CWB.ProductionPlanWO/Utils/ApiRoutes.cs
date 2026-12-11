@@ -80,6 +80,7 @@ namespace CWB.ProductionPlanWO.Utils
             public const string PostMcTimeList = Base + "/postmctimelist";
             public const string GetAllMctimeList = Base + "/allmctimelist/{tenantId}";
             public const string GetAllPodetails = Base + "/allpodetails/{tenantId}";
+            public const string GetAllPoHeaders = Base + "/allpoheaders/{tenantId}";
             public const string GetPoStatus = Base + "/getpostatus/{Id}";
             public const string GetInvTransDescName = Base + "/getinventorytransdescname/{Id}";
             public const string PostMultiplePODetails = Base + "/multiplepodetails";

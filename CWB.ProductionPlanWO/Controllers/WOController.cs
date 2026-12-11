@@ -421,6 +421,17 @@ namespace CWB.ProductionPlanWO.Controllers
             return Ok(mctime);
         }
 
+        [HttpGet]
+        [Route(ApiRoutes.WO.GetAllPoHeaders)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(List<POHeaderVM>))]
+        [Authorize(Roles = Roles.ADMIN)]
+        public async Task<IActionResult> GetAllPoHeaders(long tenantId)
+        {
+            var mctime = await _woSerivce.GetAllPoHeaders(tenantId);
+            return Ok(mctime);
+        }
+
+
 
         [HttpPost]
         [Route(ApiRoutes.WO.PostMultiplePODetails)]

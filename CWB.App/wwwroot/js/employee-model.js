@@ -3871,6 +3871,7 @@ function LoadEmplUiById() {
     var tablebody = $("#EmpUiGrid tbody");
     $(tablebody).html("");//empty tbody
     var ARPId = $("#EPEmpId").val();
+    console.log(ARPId);
     //if (isNaN(ARPId) || ARPId == 0) {
     //    ARPId = $("#EPEmpId").val();
     //} 

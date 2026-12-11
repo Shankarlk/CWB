@@ -1421,6 +1421,8 @@ function loadPartDocNC(nclogId) {
     });
 }
 function loadNCLog() {
+
+    $("#preloaderblurred").show();
     var tablebody = $("#NcGrid tbody");
     $(tablebody).html("");//empty tbody
     api.getbulk("/workOrder/GetAllNcLog").then((data) => {
@@ -1436,151 +1438,157 @@ function loadNCLog() {
                 </tr>`;
             $(tablebody).append(noRecordsRow);
         }
+        for (i = 0; i < data.length; i++) {
+            
+            $(tablebody).append(AppUtil.ProcessTemplateData("NcGridRow", data[i]));
+             
+        }
+        //data.forEach((ncItem) => {
+        //    const nclogId = ncItem.insp_Outcome_Details_Id;
 
-        data.forEach((ncItem) => {
-            const nclogId = ncItem.insp_Outcome_Details_Id;
+        //    Promise.all([
+        //        api.getbulk("/workOrder/GetAllCont_RCA_CA_log"),
+        //        api.getbulk("/workOrder/GetAllNC_Decision_Log")
+        //    ]).then(([rcaData, decisionData]) => {//rcaData
+        //        let dropdownHtml = '';
 
-            Promise.all([
-                api.getbulk("/workOrder/GetAllCont_RCA_CA_log"),
-                api.getbulk("/workOrder/GetAllNC_Decision_Log")
-            ]).then(([rcaData, decisionData]) => {
-                let dropdownHtml = '';
+        //        const rcdata = rcaData.filter(item => item.ncLogId === parseInt(nclogId));
+        //        const containmentActionLength = rcdata[0]?.containment_Action?.length || 0;
+        //        const statusId = rcdata[0]?.cont_RCA_CA_Status_Id;
 
-                const rcdata = rcaData.filter(item => item.ncLogId === parseInt(nclogId));
-                const containmentActionLength = rcdata[0]?.containment_Action?.length || 0;
-                const statusId = rcdata[0]?.cont_RCA_CA_Status_Id;
+        //        const decData = decisionData.filter(item => item.ncLogId === parseInt(nclogId));
+        //        const lvl1Decision = decData[0]?.nC_Disp_Deci_Lvl1_Id;
 
-                const decData = decisionData.filter(item => item.ncLogId === parseInt(nclogId));
-                const lvl1Decision = decData[0]?.nC_Disp_Deci_Lvl1_Id;
+        //        // Main conditional logic
+        //        if (containmentActionLength > 0 && statusId === 3) {
+        //            dropdownHtml += `
+        //            <a href="javascript:void(0);" class="dropdown-item"
+        //               data-bs-toggle="modal"
+        //               data-divhide="N"
+        //               data-showcnfdiv="Y"
+        //               data-balno="${ncItem.balloon_No}"
+        //               data-partid="${ncItem.inw_Recpt_Part_No_Id}"
+        //               data-parttype="${ncItem.partType}"
+        //               data-baldesc="${ncItem.balloon_No_Dir}"
+        //               data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
+        //               data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
+        //               data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
+        //               data-bs-target="#popup14">Confirmation RCA / CA</a>`;
+        //            dropdownHtml += `
+        //            <a href="javascript:void(0);" class="dropdown-item descision-level"
+        //               data-bs-toggle="modal"
+        //               data-balno="${ncItem.balloon_No}"
+        //               data-partno="${ncItem.inw_Recpt_Part_No_Name}"
+        //               data-partid="${ncItem.inw_Recpt_Part_No_Id}"
+        //               data-parttype="${ncItem.partType}"
+        //               data-divhide="Y"
+        //               data-locnam="${ncItem.locationName}"
+        //               data-baldesc="${ncItem.balloon_No_Dir}" data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
+        //               data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
+        //               data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
+        //               data-headid="${ncItem.inw_Recpt_Header_Id}" data-inspid="${ncItem.inw_Insp_Log_Id}"
+        //               data-bs-target="#popup10">Decision (Level 1)</a>`;
+        //        } else if (containmentActionLength > 0 && statusId === 4) {
+        //            dropdownHtml += `
+        //            <a href="javascript:void(0);" class="dropdown-item"
+        //               data-bs-toggle="modal"
+        //               data-partno="${ncItem.inw_Recpt_Part_No_Name}"
+        //               data-balno="${ncItem.balloon_No}"
+        //               data-partid="${ncItem.inw_Recpt_Part_No_Id}"
+        //               data-parttype="${ncItem.partType}"
+        //               data-divhide="Y"
+        //               data-locnam="${ncItem.locationName}"
+        //               data-baldesc="${ncItem.balloon_No_Dir}" data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
+        //               data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
+        //               data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
+        //               data-bs-target="#popup14">Upload RCA / CA</a>`;
+        //        } else if (containmentActionLength > 0) {
+        //            dropdownHtml += `
+        //            <a href="javascript:void(0);" class="dropdown-item"
+        //               data-bs-toggle="modal"
+        //               data-divhide="N"
+        //               data-balno="${ncItem.balloon_No}"
+        //               data-partid="${ncItem.inw_Recpt_Part_No_Id}"
+        //               data-parttype="${ncItem.partType}"
+        //               data-baldesc="${ncItem.balloon_No_Dir}"
+        //               data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
+        //               data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
+        //               data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
+        //               data-bs-target="#popup14">Check RCA / CA</a>`;
+        //        } else {
+        //            dropdownHtml += `
+        //            <a href="javascript:void(0);" class="dropdown-item"
+        //               data-bs-toggle="modal"
+        //               data-partno="${ncItem.inw_Recpt_Part_No_Name}"
+        //               data-balno="${ncItem.balloon_No}"
+        //               data-partid="${ncItem.inw_Recpt_Part_No_Id}"
+        //               data-parttype="${ncItem.partType}"
+        //               data-divhide="Y"
+        //               data-locnam="${ncItem.locationName}"
+        //               data-baldesc="${ncItem.balloon_No_Dir}" data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
+        //               data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
+        //               data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
+        //               data-bs-target="#popup14">Upload RCA / CA</a>`;
+        //        }
 
-                // Main conditional logic
-                if (containmentActionLength > 0 && statusId === 3) {
-                    dropdownHtml += `
-                    <a href="javascript:void(0);" class="dropdown-item"
-                       data-bs-toggle="modal"
-                       data-divhide="N"
-                       data-showcnfdiv="Y"
-                       data-balno="${ncItem.balloon_No}"
-                       data-partid="${ncItem.inw_Recpt_Part_No_Id}"
-                       data-parttype="${ncItem.partType}"
-                       data-baldesc="${ncItem.balloon_No_Dir}"
-                       data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
-                       data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
-                       data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
-                       data-bs-target="#popup14">Confirmation RCA / CA</a>`;
-                    dropdownHtml += `
-                    <a href="javascript:void(0);" class="dropdown-item descision-level"
-                       data-bs-toggle="modal"
-                       data-balno="${ncItem.balloon_No}"
-                       data-partno="${ncItem.inw_Recpt_Part_No_Name}"
-                       data-partid="${ncItem.inw_Recpt_Part_No_Id}"
-                       data-parttype="${ncItem.partType}"
-                       data-divhide="Y"
-                       data-locnam="${ncItem.locationName}"
-                       data-baldesc="${ncItem.balloon_No_Dir}" data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
-                       data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
-                       data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
-                       data-headid="${ncItem.inw_Recpt_Header_Id}" data-inspid="${ncItem.inw_Insp_Log_Id}"
-                       data-bs-target="#popup10">Decision (Level 1)</a>`;
-                } else if (containmentActionLength > 0 && statusId === 4) {
-                    dropdownHtml += `
-                    <a href="javascript:void(0);" class="dropdown-item"
-                       data-bs-toggle="modal"
-                       data-partno="${ncItem.inw_Recpt_Part_No_Name}"
-                       data-balno="${ncItem.balloon_No}"
-                       data-partid="${ncItem.inw_Recpt_Part_No_Id}"
-                       data-parttype="${ncItem.partType}"
-                       data-divhide="Y"
-                       data-locnam="${ncItem.locationName}"
-                       data-baldesc="${ncItem.balloon_No_Dir}" data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
-                       data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
-                       data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
-                       data-bs-target="#popup14">Upload RCA / CA</a>`;
-                } else if (containmentActionLength > 0) {
-                    dropdownHtml += `
-                    <a href="javascript:void(0);" class="dropdown-item"
-                       data-bs-toggle="modal"
-                       data-divhide="N"
-                       data-balno="${ncItem.balloon_No}"
-                       data-partid="${ncItem.inw_Recpt_Part_No_Id}"
-                       data-parttype="${ncItem.partType}"
-                       data-baldesc="${ncItem.balloon_No_Dir}"
-                       data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
-                       data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
-                       data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
-                       data-bs-target="#popup14">Check RCA / CA</a>`;
-                } else {
-                    dropdownHtml += `
-                    <a href="javascript:void(0);" class="dropdown-item"
-                       data-bs-toggle="modal"
-                       data-partno="${ncItem.inw_Recpt_Part_No_Name}"
-                       data-balno="${ncItem.balloon_No}"
-                       data-partid="${ncItem.inw_Recpt_Part_No_Id}"
-                       data-parttype="${ncItem.partType}"
-                       data-divhide="Y"
-                       data-locnam="${ncItem.locationName}"
-                       data-baldesc="${ncItem.balloon_No_Dir}" data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
-                       data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
-                       data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
-                       data-bs-target="#popup14">Upload RCA / CA</a>`;
-                }
+        //        // ✅ Show Approval (Level 2) if Lvl1 decision is 3 or 4
+        //        if (lvl1Decision === 3 || lvl1Decision === 4) {
+        //            dropdownHtml += `
+        //            <a href="javascript:void(0);" class="dropdown-item approval-level"
+        //               data-bs-toggle="modal"
+        //               data-balno="${ncItem.balloon_No}"
+        //               data-partno="${ncItem.inw_Recpt_Part_No_Name}"
+        //               data-partid="${ncItem.inw_Recpt_Part_No_Id}"
+        //               data-parttype="${ncItem.partType}"
+        //               data-locnam="${ncItem.locationName}"
+        //               data-baldesc="${ncItem.balloon_No_Dir}" data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
+        //               data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
+        //               data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
+        //               data-headid="${ncItem.inw_Recpt_Header_Id}" data-inspid="${ncItem.inw_Insp_Log_Id}"
+        //               data-bs-target="#popup10">Approval (Level 2)</a>`;
+        //        }
 
-                // ✅ Show Approval (Level 2) if Lvl1 decision is 3 or 4
-                if (lvl1Decision === 3 || lvl1Decision === 4) {
-                    dropdownHtml += `
-                    <a href="javascript:void(0);" class="dropdown-item approval-level"
-                       data-bs-toggle="modal"
-                       data-balno="${ncItem.balloon_No}"
-                       data-partno="${ncItem.inw_Recpt_Part_No_Name}"
-                       data-partid="${ncItem.inw_Recpt_Part_No_Id}"
-                       data-parttype="${ncItem.partType}"
-                       data-locnam="${ncItem.locationName}"
-                       data-baldesc="${ncItem.balloon_No_Dir}" data-ncdes="${ncItem.nC_Descrip}" data-declsup="${ncItem.decl_by_Supplier}"
-                       data-nctrack="${ncItem.nC_Tracking_No}" data-qnty="${ncItem.nC_Qnty}"
-                       data-loc="${ncItem.storage_Location}" data-id="${ncItem.insp_Outcome_Details_Id}"
-                       data-headid="${ncItem.inw_Recpt_Header_Id}" data-inspid="${ncItem.inw_Insp_Log_Id}"
-                       data-bs-target="#popup10">Approval (Level 2)</a>`;
-                }
+        //        const rowHtml = `
+        //        <tr>
+        //            <td>${ncItem.nC_Tracking_No}</td>
+        //            <td>${ncItem.ncDateStr}</td>
+        //            <td>${ncItem.locationName}</td>
+        //            <td>${ncItem.inw_Recpt_Part_No_Name}</td>
+        //            <td>${ncItem.feature_Descrip}</td>
+        //            <td>${ncItem.nC_Descrip}</td>
+        //            <td>${ncItem.partType}</td>
+        //            <td>${ncItem.nC_Qnty}</td>
+        //            <td>${ncItem.unit}</td>
+        //            <td>${ncItem.rcaStatus}</td>
+        //            <td>${ncItem.wfCustFeedBack}</td>
+        //            <td>${ncItem.lvldesc}</td>
+        //            <td>${ncItem.lvlAppro}</td>
+        //            <td>${ncItem.noOfDays}</td>
+        //            <td>
+        //                <div class="dropdown float-center">
+        //                    <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
+        //                        <i class="mdi mdi-dots-vertical"></i>
+        //                    </a>
+        //                    <div class="dropdown-menu dropdown-menu-end">
+        //                        ${dropdownHtml}
+        //                    </div>
+        //                </div>
+        //            </td>
+        //        </tr>
+        //    `;
 
-                const rowHtml = `
-                <tr>
-                    <td>${ncItem.nC_Tracking_No}</td>
-                    <td>${ncItem.ncDateStr}</td>
-                    <td>${ncItem.locationName}</td>
-                    <td>${ncItem.inw_Recpt_Part_No_Name}</td>
-                    <td>${ncItem.feature_Descrip}</td>
-                    <td>${ncItem.nC_Descrip}</td>
-                    <td>${ncItem.partType}</td>
-                    <td>${ncItem.nC_Qnty}</td>
-                    <td>${ncItem.unit}</td>
-                    <td>${ncItem.rcaStatus}</td>
-                    <td>${ncItem.wfCustFeedBack}</td>
-                    <td>${ncItem.lvldesc}</td>
-                    <td>${ncItem.lvlAppro}</td>
-                    <td>${ncItem.noOfDays}</td>
-                    <td>
-                        <div class="dropdown float-center">
-                            <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="mdi mdi-dots-vertical"></i>
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-end">
-                                ${dropdownHtml}
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            `;
+        //        $(tablebody).append(rowHtml);
 
-                $(tablebody).append(rowHtml);
+        //    }).catch((error) => {
+        //        console.error("Bulk data fetch error:", error);
+        //    });
+        //});
 
-            }).catch((error) => {
-                console.error("Bulk data fetch error:", error);
-            });
-        });
-
+        $("#preloaderblurred").hide();
         //loadSelectNCDispDecision();
     }).catch((error) => {
         console.error("NC Log fetch error:", error);
+        $("#preloaderblurred").hide();
     });
 
 
@@ -1933,3 +1941,73 @@ function displayFileName() {
         document.getElementById('fileNameDisplay').value = fileName;
     }
 }
+
+$('#popup7').on('show.bs.modal', function (event) {
+    var relatedTarget = $(event.relatedTarget);
+    
+    
+    var id = relatedTarget.data("id");
+    var balno = relatedTarget.data("balno");
+    var baldesc = relatedTarget.data("baldesc");
+    var ncdes = relatedTarget.data("ncdes");
+    var declsup = relatedTarget.data("declsup");
+    var qnty = relatedTarget.data("qnty");
+    var nctrack = relatedTarget.data("nctrack");
+    var loc = relatedTarget.data("locnam");
+    var partno = relatedTarget.data("partno");
+    var unit = relatedTarget.data("unit");
+    var team = relatedTarget.data("team");
+    var containaction = relatedTarget.data("containaction");
+    var input = relatedTarget.data("input");
+    var supplier = relatedTarget.data("supplier");
+    var user = relatedTarget.data("user");
+    var time = relatedTarget.data("time");
+     
+    var parttype = relatedTarget.data("parttype");
+    
+    var partid = relatedTarget.data("partid");
+    
+    
+    $("#P7NcTrackNo").val(nctrack);
+    $("#P7SuppSpan").text(supplier);
+    $("#P7User").text(user);
+    $("#P7Dt").text(time);
+    
+    $("#P7BallonNo").val(balno);
+    $("#P7TeamMembers").val(team);
+    $("#P7ContainmentAction").val(containaction);
+    if (declsup === 'Y' && (parttype === "SubCon" || parttype === "RawMaterial" || parttype==="BOF")) {
+        $("#P7NcDesclaredBySup").prop('checked', true);
+        $("#divBySupplier").show();
+     
+       
+    } else {
+        $("#P7NcDesclaredBySup").prop('checked', false);
+         $("#divBySupplier").hide();
+        
+    }
+     
+    $("#P7NcQnty").val(qnty);
+    $("#P7UnitVM").text(unit);
+    $("#P7FinOrInSpan").text(input);
+    
+    $("#P7NcLocation").val(loc);
+    $("#P7NcDesc").val(ncdes);
+    $("#P7NcBallonDesc").val(baldesc);
+    $("#P7PartNoSpan").text(partno);
+   // $("#Span14Partnoc").text(partno);
+    $("#P7RoutingDiv").hide();
+    $("#P7UserDiv").show();
+    if (parttype === "SubCon") {
+        $("#P7RoutingDiv").show();
+        api.getbulk("/WorkOrder/GetRoutings?manufPartId=" + parseInt(partid)).then((data) => {
+            api.getbulk("/WorkOrder/RoutingSteps?routingId=" + data[data.length - 1].routingId).then((stepdata) => {
+                var routname = data[data.length - 1].routingName;
+                var opname = stepdata[stepdata.length - 1].stepNumber;
+                $("#P7RoutingSpan").text(routname);
+                $("#P7OprNoSpan").text(opname + " Input PartNo");
+            });
+        });
+    }
+   
+});

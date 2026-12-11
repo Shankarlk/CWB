@@ -394,9 +394,14 @@ namespace BAapi.Controllers
             var pologs = await _baService.RemoveInvoiceDispList(tenantId, invoicedispatchlistid);
             return pologs;
 
-
-
-
+        }
+        [HttpGet]
+        [Route(ApiRoutes.Aquisition.RemoveSOallocation)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(bool))]
+        public async Task<bool> RemoveSOallocation(long tenantId, long invoicedispatchlistid)
+        {
+            var pologs = await _baService.RemoveSOallocation(tenantId, invoicedispatchlistid);
+            return pologs;
 
         }
     }

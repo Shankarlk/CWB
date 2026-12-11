@@ -3,7 +3,13 @@
 @{
     ViewData["Title"] = "Detailed-Planning";
 }
-
+<style>
+    .modal-stack-blur {
+        filter: blur(5px);
+        pointer-events: none;
+        user-select: none;
+    }
+</style>
 <input value="B-BP" type="hidden" id="hdn-nav-menu" />
 <div class="content">
     <div class="row" id="myRadioGroup">
@@ -695,7 +701,7 @@
                         </button>
                     </div>
                     <!-- -----------------  -->
-                    <div class="col-md-4 mt-2 text-end">
+                    <div class="col-md-4 mt-2 text-end" style="display:none;">
                         <button class="btn btn-sm btn-purple" id="ReleasePo">
                             Send Purchase Order for Approval
                         </button>
@@ -1048,6 +1054,7 @@
                                 <input id="reqdate" type="text" value="" hidden />
                                 <input id="p1planComplDate" type="date" hidden />
                                 <input id="woStatus" type="text" value="" hidden />
+                                <input id="p1ppid" value="0" hidden />
                                 <!--<button class="btn btn-sm btn-primary ">Save</button>-->
                             </div>
                             <!-- ========================= -->
@@ -1110,30 +1117,7 @@
                         </div>
                         <!-- ===============  -->
 
-                        <!--<div class="col-md-12" id="SubConGridDiv">
-                            <h6>SubCon Operations</h6>
-                            <div class="col-md-8">
-                                <div class="table-responsive table-he-330">
-                                    <table id="subConGridP1" class="table table-sm table-bordered w-100 text-center">
-                                        <thead class="  table-info th-sti">
-                                            <tr class="table-border-bottom">
-                                                <th>Supplier</th>
-                                                <th>Qnty</th>
-                                                <th>Starting Opr No</th>
-                                                <th>Ending Opr No</th>
-                                                <th>Multiple Sources</th>
-                                                <th width="5%">
-
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>-->
-                                            <!-- -------------  -->
-                                        <!--</tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>-->
+                      
 
                     </div>
                     <div class="col-md-12 text-end">
@@ -1294,7 +1278,7 @@
         <div class="modal-content bxs-modal">
             <div class="modal-header">
                 <h5 class="modal-title" id="staticBackdropLabel">
-                    Detailed Production Plan Work Order Creation for <span id="p3soNumber"></span> for  <span id="p3partNo"></span> to completed by <span id="woCompletedBy"></span>
+                    Detailed Production Plan Work Order Creation for <span id="p3soNumber"></span> for  <span id="p3partNo"></span> to completed by <span id="p3woCompletedBy"></span>
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -1324,23 +1308,23 @@
                                data-tippy-placement="top" id="singleBalToManuf" readonly>
                     </div>
                     <!-- ========================= -->
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label"> No of WO released</label>
-                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
-                               data-tippy-placement="top" id="singleNoofWoReleased" readonly>
-                    </div>
+                    <!--<div class="col-md-3 mb-2">
+        <label class="form-label"> No of WO released</label>
+        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+               data-tippy-placement="top" id="singleNoofWoReleased" readonly>
+    </div>-->
                     <!-- ========================= -->
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label"> Sum WO Qnty </label>
-                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
-                               data-tippy-placement="top" id="singleSumWoQnty" readonly>
-                    </div>
+                    <!--<div class="col-md-3 mb-2">
+        <label class="form-label"> Sum WO Qnty </label>
+        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+               data-tippy-placement="top" id="singleSumWoQnty" readonly>
+    </div>-->
                     <!-- ========================= -->
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label"> Bal WO Qnty</label>
-                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
-                               data-tippy-placement="top" id="singleBalWoQty" readonly>
-                    </div>
+                    <!--<div class="col-md-3 mb-2">
+        <label class="form-label"> Bal WO Qnty</label>
+        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+               data-tippy-placement="top" id="singleBalWoQty" readonly>
+    </div>-->
                     <hr>
                     <!-- ========================= -->
                     <div class="col-md-3 mb-2">
@@ -1364,46 +1348,55 @@
                     </div>
                     <!-- ========================= -->
                     <div class="col-md-6 mb-2"></div>
-                    <!-- ========================= -->
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label"> Routing</label>
-                        <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="singleRouting" disabled>
-                            @*<option value="">==========</option>
-                                <option value="">==========</option>*@
-                        </select>
+                    <div id="popup3divRouting">
+                        <!-- ========================= -->
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label"> Routing</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="singleRouting" disabled>
+                                @*<option value="">==========</option>
+                <option value="">==========</option>*@
+                            </select>
+                        </div>
+                        <!-- ========================= -->
+                        <div class="col-md-3 mb-2" style="display:none;">
+                            <label class="form-label"> Starting Opr No</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="singleStartOpNo" disabled>
+                                @*<option value="">==========</option>
+                <option value="">==========</option>*@
+                            </select>
+                        </div>
+                        <!-- ========================= -->
+                        <div class="col-md-3 mb-2" style="display:none;">
+                            <label class="form-label"> Ending Opr No</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="singleEndOpNo" disabled>
+                                @*<option value="">==========</option>
+                <option value="">==========</option>*@
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label"> Makefrom</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="ddlmakefrompopup3">
+                                @*<option value="">==========</option>
+                <option value="">==========</option>*@
+                            </select>
+                        </div>
                     </div>
-                    <!-- ========================= -->
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label"> Starting Opr No</label>
-                        <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="singleStartOpNo" disabled>
-                            @*<option value="">==========</option>
-                                <option value="">==========</option>*@
-                        </select>
+                        <!-- ========================= -->
+                        <hr>
+                        <!-- ========================= -->
+                        <div class="col-md-12 mb-2 text-end">
+                            <input type="text" id="p3ppid" hidden />
+                            <input type="text" id="woid" hidden />
+                            <input type="text" id="soid" hidden />
+                            <input type="text" id="partId" hidden />
+                            <input type="text" id="partType" hidden />
+                            <input type="text" id="p3Status" hidden />
+                            <input type="text" id="p3ReloadOption" hidden />
+                            <button class="btn btn-primary btn-sm" id="singleSaveWo">Save WO</button>
+                        </div>
+                        <!-- ========================= -->
                     </div>
-                    <!-- ========================= -->
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label"> Ending Opr No</label>
-                        <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="singleEndOpNo" disabled>
-                            @*<option value="">==========</option>
-                                <option value="">==========</option>*@
-                        </select>
-                    </div>
-                    <!-- ========================= -->
-                    <hr>
-                    <!-- ========================= -->
-                    <div class="col-md-12 mb-2 text-end">
-                        <input type="text" id="p3ppid" hidden />
-                        <input type="text" id="woid" hidden />
-                        <input type="text" id="soid" hidden />
-                        <input type="text" id="partId" hidden />
-                        <input type="text" id="partType" hidden />
-                        <input type="text" id="p3Status" hidden />
-                        <input type="text" id="p3ReloadOption" hidden />
-                        <button class="btn btn-primary btn-sm" id="singleSaveWo">Save WO</button>
-                    </div>
-                    <!-- ========================= -->
                 </div>
-            </div>
         </div>
     </div>
 </div>
@@ -1731,6 +1724,25 @@
                         @*<input type="text" id="popup4RelodOption" hidden />*@
                         <button class="btn btn-primary btn-sm w-100" id="popup4SaveWo">Update WO</button>
                     </div>
+                    <div class="col-md-4">
+
+                        <div id="popup4RecombineDiv" style="display:none;">
+
+                            <label class="form-label">
+                                Recombine to Single WO
+                            </label>
+
+                            <input class="form-check-input"
+                                   type="radio"
+                                   id="popup4RecombineWO"
+                                   name="popup4RecombineOption"
+                                   value="1">
+
+                            <input type="hidden" id="popup4SplitParentWOId" />
+
+                        </div>
+
+                    </div>
                     <!-- ============================  -->
                     <hr class="mt-3">
                     <!-- ========================= -->
@@ -1751,6 +1763,13 @@
                                     <!-- -------------  -->
                                 </tbody>
                             </table>
+
+
+                        </div>
+                        <label class="form-label col-md-2 text-end"> Sum WO Qnty</label>
+                        <div class="col-md-3 mb-2">
+                            <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy" id="popup4SplitSumQty"
+                                   data-tippy-placement="top" value="0" readonly>
                         </div>
                     </div>
                     <!-- ========================= -->
@@ -1850,7 +1869,7 @@
                     <hr class="mt-2">
                     <!-- ===========  -->
                     <div class="col-md-8">
-                        <h6>List of WO combined to form WO Ref xxx</h6>
+                        <h6>List of WO combined to form WO Ref <span id="popup6WoNumber"></span></h6>
                         <div class="table-responsive table-he-180">
                             <table class="table table-sm table-bordered w-100 text-center" id="popup6combinedwo">
                                 <thead class="  table-info th-sti">
@@ -2039,7 +2058,7 @@
                     <!-- ========================= -->
                     <div class="col-md-3 mb-2">
                         <label class="form-label"> Plan WO Qty</label>
-                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy" readonly
                                data-tippy-placement="top" id="popup5PlanWoQntyField">
                     </div>
                     <!-- ========================= -->
@@ -2058,15 +2077,21 @@
                             </select>
                         </div>
                         <!-- ========================= -->
-                        <div class="col-md-3 mb-2">
+                        <div class="col-md-3 mb-2" style="display:none;">
                             <label class="form-label"> Starting Opr No</label>
                             <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup5StartingOp">
                             </select>
                         </div>
                         <!-- ========================= -->
-                        <div class="col-md-3 mb-2">
+                        <div class="col-md-3 mb-2" style="display:none;">
                             <label class="form-label"> Ending Opr No</label>
                             <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup5EndingOp">
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label">Make From</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title=""
+                                    id="ddlMakeFromPopup5">
                             </select>
                         </div>
                     </div>
@@ -2075,6 +2100,7 @@
                     <!-- ========================= -->
                     <div class="col-md-12 mb-2 text-end">
                         <input type="text" id="popup5ppid" hidden />
+                        <input type="text" id="popup5popupId" hidden />
                         <input type="text" id="popup5woid" hidden />
                         <input type="text" id="popup5soid" hidden />
                         <input type="text" id="popup5partId" hidden />
@@ -2084,30 +2110,7 @@
                         <button class="btn btn-primary btn-sm" id="popup5SaveWo">Save WO</button>
                     </div>
                     <!-- ========================= -->
-                    <div class="col-md-12" id="SubConGridDivP5New">
-                        <h6>SubCon Operations</h6>
-                        <div class="col-md-8">
-                            <div class="table-responsive table-he-330">
-                                <table id="subConGridP5New" class="table table-sm table-bordered w-100 text-center">
-                                    <thead class="  table-info th-sti">
-                                        <tr class="table-border-bottom">
-                                            <th>Supplier</th>
-                                            <th>Qnty</th>
-                                            <th>Starting Opr No</th>
-                                            <th>Ending Opr No</th>
-                                            <th>Multiple Sources</th>
-                                            <th width="5%">
-
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <!-- -------------  -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+                  
                 </div>
             </div>
         </div>
@@ -2171,7 +2174,7 @@
                     <!-- ========================= -->
                     <div class="col-md-3 mb-2">
                         <label class="form-label"> Plan WO Qty</label>
-                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy" readonly
                                data-tippy-placement="top" id="popup5EditPlanWoQntyField">
                     </div>
                     <!-- ========================= -->
@@ -2190,20 +2193,20 @@
                             </select>
                         </div>
                         <!-- ========================= -->
-                        <div class="col-md-3 mb-2">
+                        <div class="col-md-3 mb-2"  style="display:none;">
                             <label class="form-label"> Starting Opr No</label>
                             <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup5EditStartingOp">
                             </select>
                         </div>
                         <!-- ========================= -->
-                        <div class="col-md-3 mb-2">
+                        <div class="col-md-3 mb-2"  style="display:none;">
                             <label class="form-label"> Ending Opr No</label>
                             <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup5EditEndingOp">
                             </select>
                         </div>
                         <div class="col-md-3 mb-2">
                             <label class="form-label">Make From</label>
-                            <select class="form-select form-select-sm"
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title=""
                                     id="ddlMakeFromPopup5Edit">
                             </select>
                         </div>
@@ -2213,6 +2216,7 @@
                     <!-- ========================= -->
                     <div class="col-md-12 mb-2 text-end">
                         <input type="text" id="popup5Editppid" hidden />
+                        <input type="text" id="popup5Editpopupid" hidden />
                         <input type="text" id="popup5Editwoid" hidden />
                         <input type="text" id="popup5Editsoid" hidden />
                         <input type="text" id="popup5EditpartId" hidden />
@@ -2221,30 +2225,7 @@
                         <button class="btn btn-primary btn-sm" id="popup5EditSaveWo">Save WO</button>
                     </div>
                     <!-- ========================= -->
-                    <div class="col-md-12" id="SubConGridDivP5Edit">
-                        <h6>SubCon Operations</h6>
-                        <div class="col-md-8">
-                            <div class="table-responsive table-he-330">
-                                <table id="subConGridP5Edit" class="table table-sm table-bordered w-100 text-center">
-                                    <thead class="  table-info th-sti">
-                                        <tr class="table-border-bottom">
-                                            <th>Supplier</th>
-                                            <th>Qnty</th>
-                                            <th>Starting Opr No</th>
-                                            <th>Ending Opr No</th>
-                                            <th>Multiple Sources</th>
-                                            <th width="5%">
-
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <!-- -------------  -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+                    
                 </div>
             </div>
         </div>
@@ -2768,8 +2749,8 @@
         @*<td>{buildToStock}</td>*@
         <td>{partNo} / {partDesc}</td>
         <td>{calcWOQty}</td>
-        <td>{qtyOnHand}</td>
-        <td>0</td>
+        <td>{allocatedQty}</td>
+        <td>{addnOtyUser}</td>
         <td>{planWOQnty}</td>
         <td ></td>
         <td hidden>{planStartDateStr}</td>
@@ -2815,6 +2796,7 @@
                                    data-salesorderid={salesOrderId}
                                    data-wonumber={woNumber}
                                    data-partno={partNo}
+                                   data-partdesc={partDesc}
                                    data-partid={partId}
                                    data-parttype={partType}
                                    data-parentlevel={parentlevel}
@@ -2822,6 +2804,9 @@
                                    data-socompletiondatestr='{soComplDateStr}'
                                    data-requiredquantity={requiredQuantity}
                                    data-calwoqty={calcWOQty}
+                                   data-balsoqty={balSOqnty}
+                                   data-planwoqty={planWOQnty}
+                                   data-qtyonhand={qtyOnHand}
                                     data-combinedwo={combined_WO}
                                    data-wostatus={status}>Edit</a>
                             }
@@ -2843,6 +2828,7 @@
                            data-salesorderid={salesOrderId}
                            data-wonumber={woNumber}
                            data-partno={partNo}
+                           data-partdesc={partDesc}
                            data-partid={partId}
                            data-parttype={partType}
                            data-parentlevel={parentlevel}
@@ -2850,6 +2836,9 @@
                            data-socompletiondatestr='{soComplDateStr}'
                            data-requiredquantity={requiredQuantity}
                            data-calwoqty={calcWOQty}
+                           data-balsoqty={balSOqnty}
+                           data-planwoqty={planWOQnty}
+                           data-qtyonhand={qtyOnHand}
                            data-combinedwo={combined_WO}
                            data-wostatus={status}>Edit</a>
                     }
@@ -3007,12 +2996,12 @@
                        data-bs-toggle="modal" data-bs-target="#popup8">
                         Where used
                     </a>
-                    <a href="javascript:void(0);" data-partid="{child_Part_No_ID}" data-customername="{company}" data-partno="{partNo}"
+                    @*<a href="javascript:void(0);" data-partid="{child_Part_No_ID}" data-customername="{company}" data-partno="{partNo}"
                        data-partdesc="{partDesc}" data-wono="{woNumber}" data-parentwoid="{parentWoId}" data-bomid="{bomListId}" data-status="{status}" data-bs-toggle="modal" data-bs-target="#wohold"
                        class="dropdown-item">
                         Hold
                         / Resume
-                    </a>
+                    </a>*@
                 </div>
             </div>
         </td>
@@ -3050,6 +3039,7 @@
         <td>{woNumber}</td>
         <td>{calcWOQty}</td>
         <td>{planCompletionDateStr}</td>
+        <td hidden>{rotuingId}</td>
         <td>
             <div class="dropdown float-center">
                 <a href="#" class="dropdown-toggle arrow-none card-drop"
@@ -3067,14 +3057,16 @@
                        data-partno={partNo}
                        data-partid={partId}
                        data-parttype={partType}
+                       data-routingid={rotuingId}
                        data-parentlevel={parentlevel}
                        data-plancompletiondatestr='{planCompletionDateStr}'
                        data-calwoqty={calcWOQty}
                        data-wostatus={status}
                        data-pfreloadoption={reloadOption}
+                       data-popup="4"
                        data-bs-target="#popup5Edit">Edit</a>
                     <!-- item-->
-                    <a href="javascript:void(0);" class="dropdown-item">Delete</a>
+                    @*<a href="javascript:void(0);" class="dropdown-item">Delete</a>*@
                 </div>
             </div>
         </td>
@@ -3111,6 +3103,7 @@
                        data-calwoqty={calcWOQty}
                        data-wostatus={status}
                        data-pfreloadoption={reloadOption}
+                        data-popup="6"
                        data-bs-target="#popup5Edit">Edit</a>
                     <!-- item-->
                     @*<a href="javascript:void(0);" class="dropdown-item">Delete</a>*@

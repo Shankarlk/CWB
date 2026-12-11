@@ -1,6 +1,12 @@
 ﻿@using Microsoft.AspNetCore.Http
 @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
- 
+<style>
+    .modal-stack-blur {
+        filter: blur(5px);
+        pointer-events: none;
+        user-select: none;
+    }
+</style>
 <input value="B-BP" type="hidden" id="hdn-nav-menu" />
 <div class="content">
     <div class="row" id="myRadioGroup">
@@ -174,13 +180,13 @@
                         </div>
                         <div class="col-md-4">
                             @*<div class="row m-5">
-            <div class="d-grid gap-2">
-                <button class="btn btn-outline-primary" data-bs-target="#Popup1" data-bs-toggle="modal"
-                        id="selectwoProdBtn">
-                    Select WO for Production Planning
-                </button>
-            </div>
-        </div>*@
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-primary" data-bs-target="#Popup1" data-bs-toggle="modal"
+                                                id="selectwoProdBtn">
+                                            Select WO for Production Planning
+                                        </button>
+                                    </div>
+                                </div>*@
 
                             <div class="row m-5">
                                 <div class="d-grid gap-2">
@@ -205,10 +211,10 @@
                                 </div>
                             </div>
                             @*<div class="row m-5">
-                                <div class="d-grid gap-2">
-                                    <button class="btn btn-outline-primary " data-bs-target="#" data-bs-toggle="modal" id="UpdateSimulaion" style="display:none;">Update Production Completion Status</button>
-                                </div>
-                            </div>*@
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-primary " data-bs-target="#" data-bs-toggle="modal" id="UpdateSimulaion" style="display:none;">Update Production Completion Status</button>
+                                    </div>
+                                </div>*@
                             <div class="row m-5">
                                 <div class="d-grid gap-2">
                                     <button class="btn btn-outline-primary ms-3" data-bs-target="#Popup8" data-bs-toggle="modal">Edit/New Non-Plan Work</button>
@@ -220,15 +226,15 @@
                                 </div>
                             </div>
                             <!--<div class="row m-5">
-    <div class="d-grid gap-2">-->
+                            <div class="d-grid gap-2">-->
                             <!-- <button class="btn btn-primary ">Update Production Completion Status</button> -->
                             <!--</div>
-    </div>
-    <div class="row m-5">
-        <div class="d-grid gap-2">-->
+                            </div>
+                            <div class="row m-5">
+                                <div class="d-grid gap-2">-->
                             <!-- <button class="btn btn-primary ">Update Production Completion Status</button> -->
                             <!--</div>
-    </div>-->
+                            </div>-->
 
                         </div>
 
@@ -350,18 +356,18 @@
                     <div class="row mt-1">
                         <div class="col-md-12 mb-3">
                             @*<button class="btn btn-outline-primary ms-3"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#Popup2">
-                                Show All WO
-                            </button>*@
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#Popup2">
+                                    Show All WO
+                                </button>*@
                             @if (permissionResult != null)
                             {
                                 @*@if (permissionResult.Any(r => r.Menu4 == "Show Child WO Status"))
-            {
-                <button class="btn btn-outline-primary ms-3" onclick="window.location.href='/S!M@l@T!LO0'">
-                    Show Child WO Status
-                </button>
-            }*@
+                                    {
+                                        <button class="btn btn-outline-primary ms-3" onclick="window.location.href='/S!M@l@T!LO0'">
+                                            Show Child WO Status
+                                        </button>
+                                    }*@
                                 @if (permissionResult.Any(r => r.Menu4 == "Machine List"))
                                 {
                                     <button class="btn btn-outline-primary ms-3" onclick="window.location.href='/M@H1NE!P'">Machine List</button>
@@ -374,8 +380,8 @@
                             else
                             {
                                 @*<button class="btn btn-outline-primary ms-3" onclick="window.location.href='/S!M@l@T!LO0'">
-                Show Child WO Status
-            </button>*@ <button class="btn btn-outline-primary ms-3"     data-bs-toggle="modal"     data-bs-target="#Popup2">
+                                        Show Child WO Status
+                                    </button>*@ <button class="btn btn-outline-primary ms-3" data-bs-toggle="modal" data-bs-target="#Popup2">
                                     Show All WO
                                 </button>
                                 <button class="btn btn-outline-primary ms-3" onclick="window.location.href='/M@H1NE!P'">Machine List</button>
@@ -387,7 +393,7 @@
                         <div class="col-md-8">
                             <button class="btn btn-primary ms-3" data-bs-target="#Popup27" data-bs-toggle="modal">Material Issue / Movement  List</button>
                             <button class="btn btn-primary ms-3" data-bs-target="#Popup28" data-bs-toggle="modal">Machine Setup List</button>
-                            <button class="btn btn-primary ms-3" onclick="window.location.href='/S$%25%5ED%23$!D'" >View Gantt Chart</button>
+                            <button class="btn btn-primary ms-3" onclick="window.location.href='/S$%25%5ED%23$!D'">View Gantt Chart</button>
                         </div>
                         <div class="col-md-2 text-end">
                             @if (permissionResult != null)
@@ -444,7 +450,7 @@
 </div>
 
 <div class="modal fade" id="Popup1" data-bs-backdrop="static" data-bs-keyboard="false"
-     tabindex="-1" aria-labelledby="staticBackdropLabel"   aria-hidden="true">
+     tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl-custom">
         <div class="modal-content">
             <div class="modal-header">
@@ -508,20 +514,22 @@
                                        class="table table-sm table-bordered w-100 text-center">
                                     <thead class="  table-info th-sti">
                                         <tr class="table-border-bottom">
-                                            <th> WO Seq No  @*<input class="form-check-input mt-2" type="checkbox" title="" data-plugin="tippy"
-                                                        data-tippy-placement="top" placeholder="" id="P1SelectAll">*@ </th>
+                                            <th>
+                                                WO Seq No  @*<input class="form-check-input mt-2" type="checkbox" title="" data-plugin="tippy"
+                                                    data-tippy-placement="top" placeholder="" id="P1SelectAll">*@
+                                            </th>
                                             <th>Work Order # </th>
                                             <th>Customer</th>
                                             <th>Build to Stock</th>
                                             <th>Part No / Desc</th>
                                             <th>Part Type </th>
                                             <th>AllocatedQty </th>
-                                           
+
                                             <th>Plan WO Qnty</th>
                                             <th>Plan Compl Dt</th>
                                             <th># of Open NC</th>
                                             @*<th># Doc w/f Apprvl</th>
-                                            <th>Hold</th>*@
+                                                <th>Hold</th>*@
                                             <th></th>
                                         </tr>
                                     </thead>
@@ -534,8 +542,8 @@
                         </div>
                     </div>
                     @*<div class="col-md-12 text-end">
-                        <button class="btn btn-primary mb-2" id="P1Simulate">Simulate</button>
-                    </div>*@
+                            <button class="btn btn-primary mb-2" id="P1Simulate">Simulate</button>
+                        </div>*@
                     <!-- ========================= -->
                 </div>
             </div>
@@ -548,7 +556,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title" id="mySmallModalLabel">
-                    Simulation Output : Parent, Child WO 
+                    Simulation Output : Parent, Child WO
                 </h4>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -558,7 +566,10 @@
                         <label class="form-label">WO Status</label>
                         <select class="form-select form-select-sm" aria-label="form-select-sm" id="P2SearchWoStatus"
                                 title="" data-plugin="tippy" data-tippy-placement="top">
-                            @*<option value="">==========</option>*@
+                            <option value="0">--Select</option>
+                            <option value="3">w/f Input Matl</option>
+                            <option value="5">WIP</option>
+                            <option value="10">Ready for Production</option>
                         </select>
                     </div>
                     <div class="col-md-2 mb-2">
@@ -575,18 +586,18 @@
                     </div>
                     <div class="col-md-2 mb-2">
                         <label class="form-label">Part Type</label>
-                        <select class="form-select form-select-sm" aria-label="form-select-sm" id="P1SearchPartType"
+                        <select class="form-select form-select-sm" aria-label="form-select-sm" id="P2SearchPartType"
                                 title="" data-plugin="tippy" data-tippy-placement="top">
                             <option value="0">--Select</option>
                             <option value="1">Manufactured Part</option>
                             <option value="2">Assembly</option>
                             @*<option value="1">All</option>
-                            <option value="2">Parent Assembly</option>
-                            <option value="2">Assembly</option>
-                            <option value="3">Parent Manf. Part </option>
-                            <option value="3">Child Manf. Part</option>
-                            <option value="3">Child Manf Part (Comb. WO)</option>
-                            <option value="3">CMP with Common Input Matl</option>*@
+                                <option value="2">Parent Assembly</option>
+                                <option value="2">Assembly</option>
+                                <option value="3">Parent Manf. Part </option>
+                                <option value="3">Child Manf. Part</option>
+                                <option value="3">Child Manf Part (Comb. WO)</option>
+                                <option value="3">CMP with Common Input Matl</option>*@
                         </select>
                     </div>
                     <div class="col-md-2 mb-2">
@@ -604,347 +615,132 @@
                         </div>
                     </div>
                     @*<div class="col-md-2 mb-2">
-                        <div class="d-flex align-items-center justify-content-fornt">
-                            <label class="form-label me-2 mb-0">Show Child Parts </label>
-                            <input class="form-check-input mt-2" type="checkbox" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P2SearchShowChildPart">
+                            <div class="d-flex align-items-center justify-content-fornt">
+                                <label class="form-label me-2 mb-0">Show Child Parts </label>
+                                <input class="form-check-input mt-2" type="checkbox" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" placeholder=""
+                                       id="P2SearchShowChildPart">
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <div class="d-flex align-items-center justify-content-fornt">
-                            <label class="form-label me-2 mb-0">WO on Hold </label>
-                            <input class="form-check-input mt-2" type="checkbox" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P2SearchShowChildPart">
+                        <div class="col-md-2 mb-2">
+                            <div class="d-flex align-items-center justify-content-fornt">
+                                <label class="form-label me-2 mb-0">WO on Hold </label>
+                                <input class="form-check-input mt-2" type="checkbox" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" placeholder=""
+                                       id="P2SearchShowChildPart">
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <div class="d-flex align-items-center justify-content-fornt">
-                            <label class="form-label me-2 mb-0">Rework WO <span id="p2ReworkCount">xxx</span> </label>
-                            <input class="form-check-input mt-2" type="checkbox" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P2SearchRwkChk">
+                        <div class="col-md-2 mb-2">
+                            <div class="d-flex align-items-center justify-content-fornt">
+                                <label class="form-label me-2 mb-0">Rework WO <span id="p2ReworkCount">xxx</span> </label>
+                                <input class="form-check-input mt-2" type="checkbox" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" placeholder=""
+                                       id="P2SearchRwkChk">
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <div class="d-flex align-items-center justify-content-fornt">
-                            <label class="form-label me-2 mb-0">Build to Stock WO <span id="p2BuildCount">xxx</span> </label>
-                            <input class="form-check-input mt-2" type="checkbox" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P2SearchBuildStock">
-                        </div>
-                    </div>*@
+                        <div class="col-md-2 mb-2">
+                            <div class="d-flex align-items-center justify-content-fornt">
+                                <label class="form-label me-2 mb-0">Build to Stock WO <span id="p2BuildCount">xxx</span> </label>
+                                <input class="form-check-input mt-2" type="checkbox" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" placeholder=""
+                                       id="P2SearchBuildStock">
+                            </div>
+                        </div>*@
                     <div class="col-md-12" id="P6partInspectPlanGridDiv">
                         <div class="col-md-12">
-                            <div class="table-responsive table-he-330">
-                                <table id="P6partInspectPlanGrid"
+                            <div class="table-responsive table-he-250">
+                                <table id="wolist"
                                        class="table table-sm table-bordered w-100 text-center">
                                     <thead class="  table-info th-sti">
                                         <tr class="table-border-bottom">
+                                            <th>WO Seq No </th>
                                             <th>Work Order # </th>
-                                            @*<th>Customer</th>
-                                            <th>Rwk WO</th>*@
+
                                             <th>Build to Stock</th>
                                             <th>Part No / Desc</th>
                                             <th>Part Type </th>
                                             <th>Routing </th>
                                             @*<th>Cur Opr No </th>*@
                                             <th>WIP</th>
-                                            <th>Input Matl Coverage</th>
+
                                             <th>Plan WO Qnty</th>
                                             <th>Reqd Compl Dt</th>
-                                            <th>Cur Plan Qnty</th>
+
                                             @*<th>PS Start Date</th>
-                                            <th>PS Compl Date </th>*@
+                                                <th>PS Compl Date </th>*@
                                             <th>CS Start Date </th>
                                             <th>CS Compl Date </th>
                                             @*<th>Act Start Date </th>*@
                                             <th>Data Changed </th>
                                             <th>Critical Part </th>
-                                            @*<th>Hold</th>*@
+                                            <th>Part WO alt Routing</th>
                                             <th></th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <!-- -------------  -->
                                         <!--<tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>
-                                                <div class="dropdown float-center">
-                                                    <a href="#" class="dropdown-toggle arrow-none card-drop"
-                                                       data-bs-toggle="dropdown" aria-expanded="false">
-                                                        <i class="mdi mdi-dots-vertical"></i>
-                                                    </a>
-                                                    <div class="dropdown-menu dropdown-menu-end">-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Change Routing</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Allocate Common Material</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#Popup7">View Material Availability </a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#NotUploaded">hold / resume</a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#">Assign M/c for Rework</a>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>-->
-                                        <!-- -------------  -->
-                                        <!-- -------------  -->
-                                        <!--<tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>
-                                                <div class="dropdown float-center">
-                                                    <a href="#" class="dropdown-toggle arrow-none card-drop"
-                                                       data-bs-toggle="dropdown" aria-expanded="false">
-                                                        <i class="mdi mdi-dots-vertical"></i>
-                                                    </a>
-                                                    <div class="dropdown-menu dropdown-menu-end">-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Change Routing</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Allocate Common Material</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#warning">View Material Availability </a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#NotUploaded">hold / resume</a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#">Assign M/c for Rework</a>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>-->
-                                        <!-- -------------  -->
-                                        <!-- -------------  -->
-                                        <!--<tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>
-                                                <div class="dropdown float-center">
-                                                    <a href="#" class="dropdown-toggle arrow-none card-drop"
-                                                       data-bs-toggle="dropdown" aria-expanded="false">
-                                                        <i class="mdi mdi-dots-vertical"></i>
-                                                    </a>
-                                                    <div class="dropdown-menu dropdown-menu-end">-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Change Routing</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Allocate Common Material</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#warning">View Material Availability </a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#NotUploaded">hold / resume</a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#">Assign M/c for Rework</a>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>-->
-                                        <!-- -------------  -->
-                                        <!-- -------------  -->
-                                        <!--<tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>
-                                                <div class="dropdown float-center">
-                                                    <a href="#" class="dropdown-toggle arrow-none card-drop"
-                                                       data-bs-toggle="dropdown" aria-expanded="false">
-                                                        <i class="mdi mdi-dots-vertical"></i>
-                                                    </a>
-                                                    <div class="dropdown-menu dropdown-menu-end">-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Change Routing</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Allocate Common Material</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#warning">View Material Availability </a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#NotUploaded">hold / resume</a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#">Assign M/c for Rework</a>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>-->
-                                        <!-- -------------  -->
-                                        <!-- -------------  -->
-                                        <!--<tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>
-                                                <div class="dropdown float-center">
-                                                    <a href="#" class="dropdown-toggle arrow-none card-drop"
-                                                       data-bs-toggle="dropdown" aria-expanded="false">
-                                                        <i class="mdi mdi-dots-vertical"></i>
-                                                    </a>
-                                                    <div class="dropdown-menu dropdown-menu-end">-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Change Routing</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#popupInward1">Allocate Common Material</a>-->
-                                                        <!-- item-->
-                                                        <!--<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#warning">View Material Availability </a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#NotUploaded">hold / resume</a>
-                                                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                                                           data-bs-target="#">Assign M/c for Rework</a>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>-->
+
                                         <!-- -------------  -->
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-12"></div>
+                    <div class="col-md-12"></div>
                     <div class="col-md-12">
                         @if (permissionResult != null)
                         {
 
                             @if (permissionResult.Any(r => r.Menu4 == "Machine List"))
                             {
-                                <button class="btn btn-outline-primary ms-3" onclick="window.location.href='/M@H1NE!P'">Machine List</button>
+                                <button class="btn btn-primary ms-4" onclick="window.location.href='/M@H1NE!P'">Machine List</button>
+                            }
+                            @if (permissionResult.Any(r => r.Menu4 == "Machine Setup List"))
+                            {
+                                <button class="btn btn-primary ms-4" data-bs-target="#Popup28" data-bs-toggle="modal">Machine Setup List</button>
                             }
                             @if (permissionResult.Any(r => r.Menu4 == "SubCon List"))
                             {
-                                <button class="btn btn-outline-primary ms-3" onclick="window.location.href='/SYBC0!NK'">SubCon List</button>
+                                <button class="btn btn-primary ms-4" onclick="window.location.href='/SYBC0!NK'">SubCon List</button>
+                            }
+                            @if (permissionResult.Any(r => r.Menu4 == "Material Issue / Movement  List"))
+                            {
+                                <button class="btn btn-primary ms-4" data-bs-target="#Popup27" data-bs-toggle="modal">Material Issue / Movement  List</button>
+                            }
+                            @if (permissionResult.Any(r => r.Menu4 == "Re-Simulate"))
+                            {
+                                <button class="btn btn-primary ms-4" id="ReSimulateBtn">Re-Simulate</button>
+                            }
+                            @if (permissionResult.Any(r => r.Menu4 == "Freeze"))
+                            {
+                                <button class="btn btn-primary ms-4" id="FreezeBtn">Freeze</button>
                             }
                         }
                         else
                         {
 
 
-                            <button class="btn btn-primary ms-3" onclick="window.location.href='/M@H1NE!P'">Machine List</button>
-                            <button class="btn btn-primary ms-3" data-bs-target="#Popup28" data-bs-toggle="modal">Machine Setup List</button>
-                            <button class="btn btn-primary ms-3" onclick="window.location.href='/SYBC0!NK'">SubCon List</button>
-                            <button class="btn btn-primary ms-3" data-bs-target="#Popup27" data-bs-toggle="modal">Material Issue / Movement  List</button>
-                            <button class="btn btn-primary ms-3" data-bs-toggle="modal" data-bs-target="#matlPop" id="MatlBtn">
+                            <button class="btn btn-primary ms-4" onclick="window.location.href='/M@H1NE!P'">Machine List</button>
+                            <button class="btn btn-primary ms-4" data-bs-target="#Popup28" data-bs-toggle="modal">Machine Setup List</button>
+                            <button class="btn btn-primary ms-4" onclick="window.location.href='/SYBC0!NK'">SubCon List</button>
+                            <button class="btn btn-primary ms-4" data-bs-target="#Popup27" data-bs-toggle="modal">Material Issue / Movement  List</button>
+                            <button class="btn btn-primary ms-4" data-bs-toggle="modal" data-bs-target="#matlPop" id="MatlBtn">
                                 Material Proc Plan
                             </button>
+                            <button class="btn btn-primary ms-4" title="" id="RedoDetailedPlanning">
+                                Redo Detailed Planning
+                            </button>
+                            <button class="btn btn-primary ms-4" id="ReSimulateBtn">Re-Simulate</button>
+                            <button class="btn btn-primary ms-4" id="FreezeBtn">Freeze</button>
                         }
 
 
                         @*<button class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#Popup21">Machine List</button>
-        <button class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#Popup23">SubCon List</button>*@
+                            <button class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#Popup23">SubCon List</button>*@
                     </div>
-                    <div class="col-md-2 text-end  ">
-                        @*<button class="btn btn-primary mb-2">Re-Simulate</button>*@
-                    </div>
+
                     <!-- ========================= -->
                 </div>
             </div>
@@ -1069,6 +865,794 @@
         <!-- /.modal-content -->
     </div>
     <!-- /.modal-dialog -->
+</div>
+<div class="modal fade" id="popup111" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+     aria-labelledby="p111staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bxs-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="p111staticBackdropLabel">
+                    Work Order Creation for <span id="p111partNo"></span>/<span id="p111P1partdesc"></span>
+                </h5>
+                <button type="button" id="p111btnPop1Close" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12 mb-2">
+                        <h6>Work Order Ref : <span id="p111woNumber"></span></h6>
+                    </div>
+                    <div class="col-md-4 dott-bord-r">
+                        <div class="row">
+                            <div class="col-md-12 mb-2">
+                                <label class="form-label"> Sales / Reorder Order Qnty </label>
+                                <input id="p111SoQty" class="form-control form-control-sm" type="text" readonly>
+                            </div>
+
+                            <div class="col-md-12 mb-2">
+                                <label class="form-label"> Qnty on Hand</label>
+                                <input id="p111QtyOnHand" class="form-control form-control-sm" type="text" value="0" readonly>
+                            </div>
+
+                            <div class="col-md-12 mb-2">
+                                <label class="form-label"> Bal Qnty to Manf </label>
+                                <input id="p111BalQty" class="form-control form-control-sm" type="text" readonly>
+                            </div>
+
+                            <div class="col-md-12 mb-2">
+                                <label class="form-label"> Plan WO Qty </label>
+                                <input id="p111PlanWoQty" class="form-control form-control-sm" type="text">
+                            </div>
+
+                            <div class="col-md-12 mb-2">
+                                <label class="form-label"> WO Completion Date</label>
+                                <input id="p111WoComplDate" class="form-control form-control-sm" type="date">
+                            </div>
+
+                            <div class="col-md-12 text-end">
+                                <input id="p111WOID" name="p111WOID" class="form-control form-control-sm" type="text" value="0" hidden>
+                                <input id="p111SalesOrderId" name="p111SalesOrderId" class="form-control form-control-sm" type="text" value="0" hidden>
+                                <input id="p111PartId" name="p111PartId" class="form-control form-control-sm" type="text" value="0" hidden>
+                                <input id="p111reqdate" type="text" value="" hidden />
+                                <input id="p111planComplDate" type="date" hidden />
+                                <input id="p111woStatus" type="text" value="" hidden />
+                                <input id="p111ppid" value="0" hidden />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="table-responsive table-he-330">
+                            <table id="multipleSO" class="table table-sm table-bordered w-100 text-center">
+                                <thead class="table-info th-sti">
+                                    <tr class="table-border-bottom">
+                                        <th>Sales Order #</th>
+                                        <th>Total SO Qnty</th>
+                                        <th>Balance SO Qnty</th>
+                                        <th>SO Plan Dt</th>
+                                        <th>
+                                            <input class="form-check-input" type="checkbox" title="Select All"
+                                                   data-plugin="tippy" data-tippy-placement="top">
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="p111DivRouting">
+
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Routing Selection</label>
+                            <select id="p111routing" class="form-select form-select-sm">
+                                <option value="">==========</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-2" style="display:none;">
+                            <label class="form-label">Starting Opr No</label>
+                            <select id="p111StartingOpNo" class="form-select form-select-sm">
+                                <option value="">==========</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-2" style="display:none;">
+                            <label class="form-label">Ending Opr No</label>
+                            <select id="p111EndingOpNo" class="form-select form-select-sm">
+                                <option value="">==========</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Make From</label>
+                            <select id="p111ddlmakefrompopup1" class="form-select form-select-sm">
+                                <option value="">==========</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-12 text-end">
+                        <button class="btn btn-primary btn-sm" id="p111updateWO">Save WO</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="popup33" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+     aria-labelledby="p33staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bxs-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="p33staticBackdropLabel">
+                    Detailed Production Plan Work Order Creation for
+                    <span id="p33soNumber"></span> for
+                    <span id="p33partNo"></span> to completed by
+                    <span id="p33woCompletedBy"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Total SO Qnty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="p33singleTotalSoQty" readonly>
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Bal. SO Qnty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="p33singleBalSoQty" readonly>
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Qnty on Hand</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="p33singleQtyOnHand" readonly>
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Balance to Manufacture</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="p33singleBalToManuf" readonly>
+                    </div>
+
+                    <hr>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> WO Reference</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="p33singleWoNumber" readonly>
+                    </div>
+
+                    <div class="col-md-9 mb-2"></div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Plan WO Qty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="p33singlePlanWoQty">
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> WO Compl Dt</label>
+                        <input class="form-control form-control-sm" type="date" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="p33singleWoComplDt">
+                    </div>
+
+                    <div class="col-md-6 mb-2"></div>
+
+                    <div id="p33popup3divRouting">
+
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label"> Routing</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm"
+                                    title="" id="p33singleRouting" disabled>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 mb-2" style="display:none;">
+                            <label class="form-label"> Starting Opr No</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm"
+                                    title="" id="p33singleStartOpNo" disabled>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 mb-2" style="display:none;">
+                            <label class="form-label"> Ending Opr No</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm"
+                                    title="" id="p33singleEndOpNo" disabled>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label"> Makefrom</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm"
+                                    title="" id="p33ddlmakefrompopup3">
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="col-md-12 mb-2 text-end">
+                        <input type="text" id="p33ppid" hidden />
+                        <input type="text" id="p33woid" hidden />
+                        <input type="text" id="p33soid" hidden />
+                        <input type="text" id="p33partId" hidden />
+                        <input type="text" id="p33partType" hidden />
+                        <input type="text" id="p33Status" hidden />
+                        <input type="text" id="p33ReloadOption" hidden />
+
+                        <button class="btn btn-primary btn-sm" id="p33singleSaveWo">Save WO</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="popup44" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+     aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bxs-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">
+                    Work Order Ref <span id="popup44WoNumber"></span> for <span id="popup44PartNo"></span>
+                    generated in Detailed Planning
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label"> Calc. WO Qnty</label>
+                        <input class="form-control form-control-sm" type="text" id="popup44CalcWoQnty" readonly>
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label"> Qnty on Hand</label>
+                        <input class="form-control form-control-sm" type="text" id="popup44QntyOnHanf" readonly>
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Bal Qnty to Manf</label>
+                        <input class="form-control form-control-sm" type="text" id="popup44BalQnty" readonly>
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Plan WO Qty</label>
+                        <input class="form-control form-control-sm" type="text" id="popup44PlanWoQnty" readonly>
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label"> WO Compl Dt</label>
+                        <input class="form-control form-control-sm" type="text" id="popup44WoComplDt" readonly>
+                    </div>
+
+                    <div class="col-md-5 mt-3">
+                        <label class="form-label"> Edit generated WO for Qnty / Date / Routing </label>
+                        <input class="form-check-input mt-1" type="radio"
+                               name="popup44Radiobtn" value="1">
+                    </div>
+
+                    <div class="col-md-3 mt-3">
+                        <label class="form-label"> Split Work this Order into </label>
+                        <input class="form-check-input mt-1" type="radio"
+                               name="popup44Radiobtn" value="2">
+                    </div>
+
+                    <div class="col-md-2 mt-3">
+                        <select class="form-select form-select-sm" id="numbersplitwo44">
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 mb-2 text-end mt-3">
+                        <input type="text" id="popup44ppid" hidden />
+                        <input type="text" id="popup44woid" hidden />
+                        <input type="text" id="popup44soid" hidden />
+                        <input type="text" id="popup44partId" hidden />
+                        <input type="text" id="popup44partType" hidden />
+                        <input type="text" id="popup44Status" hidden />
+                        <input type="text" id="popup44socompletiondate" hidden />
+
+                        <button class="btn btn-primary btn-sm w-100" id="popup44SaveWo">Update WO</button>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div id="popup44RecombineDiv" style="display:none;">
+                            <label class="form-label">Recombine to Single WO</label>
+
+                            <input class="form-check-input"
+                                   type="radio"
+                                   id="popup44RecombineWO"
+                                   name="popup44RecombineOption"
+                                   value="1">
+
+                            <input type="hidden" id="popup44SplitParentWOId" />
+                        </div>
+                    </div>
+
+                    <hr class="mt-3">
+
+                    <div class="col-md-12 mb-2">
+                        <h5>List of split WO of <span id="popup44StWoNumber"></span></h5>
+
+                        <div class="table-responsive table-he-250">
+                            <table class="table table-sm table-bordered w-100 text-center" id="Popup44Grid">
+                                <thead class="table-info th-sti">
+                                    <tr class="table-border-bottom">
+                                        <th>WO Ref</th>
+                                        <th>WO Qnty</th>
+                                        <th>WO Compl Dt</th>
+                                        <th width="40px"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <label class="form-label col-md-2 text-end">Sum WO Qnty</label>
+                        <div class="col-md-3 mb-2">
+                            <input class="form-control form-control-sm" type="text"
+                                   id="popup44SplitSumQty"
+                                   data-plugin="tippy"
+                                   data-tippy-placement="top"
+                                   value="0" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="popup66" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+     aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bxs-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">
+                    Work Order Ref <span id="popup66WoNumber"></span> for <span id="popup66PartNo"></span>
+                    generated in Detailed Planning
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-2 mb-2">
+                                <label class="form-label"> Calc. WO Qnty </label>
+                                <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                                       data-tippy-placement="top" id="popup66CalcWoQnty" readonly>
+                            </div>
+                            <!-- ========================= -->
+                            <div class="col-md-2 mb-2">
+                                <label class="form-label"> Qnty on Hand</label>
+                                <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                                       data-tippy-placement="top" id="popup66QntyOnHand" readonly>
+                            </div>
+                            <!-- ========================= -->
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label"> Bal Qnty to Manf </label>
+                                <input class=" form-control form-control-sm" type="text" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" id="popup66BalQnty" readonly>
+                            </div>
+                            <!-- ========================= -->
+                            <!-- ========================= -->
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label"> Plan WO Qty </label>
+                                <input class=" form-control form-control-sm" type="text" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" id="popup66PlanWoQnty" readonly>
+                            </div>
+                            <!-- ========================= -->
+                            <!-- ========================= -->
+                            <div class="col-md-2 mb-2">
+                                <label class="form-label"> WO Compl Dt</label>
+                                <input class=" form-control form-control-sm" type="text" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" id="popup66WoComplDt" readonly>
+                            </div>
+                            <!-- ========================= -->
+                            <div class="col-md-4 mb-2 mt-3">
+                                <label class="form-label"> Edit generated WO for Qnty / Date / Routing </label>
+                                <input class="form-check-input" type="radio" title="" data-plugin="tippy"
+                                       name="popup66Radiobtn" value="1" data-tippy-placement="top">
+                            </div>
+                            <!-- ========================= -->
+                            <div class="col-md-3 mb-2 mt-3">
+                                <label class="form-label"> Split Work this Order </label>
+                                <input class="form-check-input" type="radio" title="" data-plugin="tippy"
+                                       name="popup66Radiobtn" value="2" data-tippy-placement="top">
+                            </div>
+                            <div class="col-md-2 mt-3">
+                                <select class="form-select form-select-sm" aria-label="form-select-sm" title=""
+                                        data-plugin="tippy" data-tippy-placement="top" id="numbersplitwopopup66">
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mt-3" id="popup66message">
+                                <label class="form-label">This Wo will be Executed using the Preffred Routing starting from 1st Opr to Last Opr </label>
+                            </div>
+                            <!-- ========================= -->
+                            <div class="col-md-12 text-end">
+                                <input type="text" id="popup66ppid" hidden />
+                                <input type="text" id="popup66woid" hidden />
+                                <input type="text" id="popup66soid" hidden />
+                                <input type="text" id="popup66partId" hidden />
+                                <input type="text" id="popup66partType" hidden />
+                                <input type="text" id="popup66Status" hidden />
+                                <input type="text" id="popup66socompletiondate" hidden />
+                                <button class="btn btn-sm btn-primary" id="popup66SaveWo">Update WO</button>
+                            </div>
+                            <!-- ========================= -->
+                        </div>
+                    </div>
+                    <!-- ===========  -->
+                    <hr class="mt-2">
+                    <!-- ===========  -->
+                    <div class="col-md-8">
+                        <h6>List of WO combined to form WO <span id="popup66WoNumber"></span></h6>
+                        <div class="table-responsive table-he-180">
+                            <table class="table table-sm table-bordered w-100 text-center" id="popup66combinedwo">
+                                <thead class="table-info th-sti">
+                                    <tr class="table-border-bottom">
+                                        <th>WO Ref</th>
+                                        <th>WO Qnty</th>
+                                        <th>WO Compl Dt</th>
+                                        <th>Cumul. Sum</th>
+                                        <th>
+                                            <input class="form-check-input" type="checkbox" title="Select All"
+                                                   data-plugin="tippy" data-tippy-placement="top" id="popup66SelectAll">
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- -------------  -->
+                                    @*<tr>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>
+                                                <input class="form-check-input" type="checkbox" title="Select"
+                                                       data-plugin="tippy" data-tippy-placement="top">
+                                            </td>
+                                        </tr>*@
+                                    <!-- -------------  -->
+                                    <!-- -------------  -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- ===============  -->
+                    <div class="col-md-4">
+                        <div class="row mt-3">
+                            <div class="col-md-12 mb-2">
+                                <label class="form-label">Sum of selected WO Qnty</label>
+                                <input class="form-control form-control-sm" type="text" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" id="popup66SumWo" readonly>
+                            </div>
+                            <!-- ===============  -->
+                            <div class="col-md-12">
+                                <button class="btn btn-primary btn-sm w-100" id="popup66CreateWO">Create New WO from selected WO</button>
+                            </div>
+                            <!-- ===============  -->
+                            <div class="col-md-12 mb-2">
+                                <label class="form-label">Bal. WO Qnty to be selected</label>
+                                <input class="form-control form-control-sm" type="text" title=""
+                                       data-plugin="tippy" data-tippy-placement="top" id="popup66SelectedBalQnty" readonly>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">All WO to be covered in splitting</label>
+                            </div>
+                            <!-- ===============  -->
+                        </div>
+                    </div>
+                    <!-- ===============  -->
+                    <hr class="mt-2">
+                    <!-- ========================= -->
+                    <div class="col-md-8 mb-2">
+                        <div class="table-responsive table-he-150">
+                            <table class="table table-sm table-bordered w-100 text-center" id="Popup66Grid">
+                                <thead class="table-info th-sti">
+                                    <tr class="table-border-bottom">
+                                        <th>WO Ref</th>
+                                        <th>WO Qnty</th>
+                                        <th>WO Compl Dt</th>
+                                        <th width="40px"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @*<tr>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>
+                                                <div class="dropdown float-center">
+                                                    <a href="#" class="dropdown-toggle arrow-none card-drop"
+                                                       data-bs-toggle="dropdown" aria-expanded="false">
+                                                        <i class="mdi mdi-dots-vertical"></i>
+                                                    </a>
+                                                    <div class="dropdown-menu dropdown-menu-end">
+                                                        item
+                                                        <a href="javascript:void(0);" class="dropdown-item">Edit</a>
+                                                        item
+                                                        <a href="javascript:void(0);" class="dropdown-item">Delete</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>*@
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-4">
+                        <div id="popup66RecombineDiv" style="display:none;">
+                            <label class="form-label">
+                                Recombine to Single WO
+                            </label>
+                            <input class="form-check-input"
+                                   type="radio"
+                                   id="popup66RecombineWO"
+                                   name="popup66RecombineOption"
+                                   value="1">
+                            <input type="hidden" id="popup66SplitParentWOId" />
+                        </div>
+                    </div>
+                    <!-- ========================= -->
+                    <label class="form-label col-md-2 text-end"> Sum WO Qnty</label>
+                    <div class="col-md-3 mb-2">
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy" id="popup66SplitSumQty"
+                               data-tippy-placement="top" value="0" readonly>
+                    </div>
+                    <!-- ========================= -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="popup555" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+     aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bxs-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">
+                    Work Order Updation WO Ref <span id="popup555WoNumber"> </span> for
+                    <span id="pup555PatNo"> </span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Calc. WO Qnty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup555CalcWoQnty" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Qnty on Hand</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup555QntyOnHand" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Bal Qnty to Manf</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup555BalQnty" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Plan WO Qty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup555PlanWoQnty" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> WO Compl Dt</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup555WoComplDt" readonly>
+                    </div>
+                    <!-- ========================= -->
+
+                    <hr>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> WO Reference</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup555WoNumberField" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-9 mb-2"></div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Plan WO Qty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy" readonly
+                               data-tippy-placement="top" id="popup555PlanWoQntyField">
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> WO Compl Dt</label>
+                        <input class="form-control form-control-sm" type="date" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup555WoComplDtField">
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-6 mb-2"></div>
+                    <!-- ========================= -->
+                    <div class="row" id="P555DivRouting">
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label"> Routing</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup555Routing">
+                            </select>
+                        </div>
+                        <!-- ========================= -->
+                        <div class="col-md-3 mb-2" style="display:none;">
+                            <label class="form-label"> Starting Opr No</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup555StartingOp">
+                            </select>
+                        </div>
+                        <!-- ========================= -->
+                        <div class="col-md-3 mb-2" style="display:none;">
+                            <label class="form-label"> Ending Opr No</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup555EndingOp">
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label">Make From</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title=""
+                                    id="ddlMakeFromPopup555">
+                            </select>
+                        </div>
+                    </div>
+                    <!-- ========================= -->
+                    <hr>
+                    <!-- ========================= -->
+                    <div class="col-md-12 mb-2 text-end">
+                        <input type="text" id="popup555ppid" hidden />
+                        <input type="text" id="popup555popupId" hidden />
+                        <input type="text" id="popup555woid" hidden />
+                        <input type="text" id="popup555soid" hidden />
+                        <input type="text" id="popup555partId" hidden />
+                        <input type="text" id="popup555partType" hidden />
+                        <input type="text" id="popup555Status" hidden />
+                        <input type="text" id="popup555Reloadoption" hidden />
+                        <button class="btn btn-primary btn-sm" id="popup555SaveWo">Save WO</button>
+                    </div>
+                    <!-- ========================= -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="popup5Edit" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+     aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bxs-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">
+                    Work Order Updation WO Ref <span id="popup5EditWoNumber"> </span>
+                    <span id="popup5EditPatNo"> </span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Calc. WO Qnty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup5EditCalcWoQnty" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Qnty on Hand</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup5EditQntyOnHand" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Bal Qnty to Manf</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup5EditBalQnty" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Plan WO Qty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup5EditPlanWoQnty" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> WO Compl Dt</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup5EditWoComplDt" readonly>
+                    </div>
+                    <!-- ========================= -->
+
+                    <hr>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> WO Reference</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup5EditWoNumberField" readonly>
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-9 mb-2"></div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> Plan WO Qty</label>
+                        <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy" readonly
+                               data-tippy-placement="top" id="popup5EditPlanWoQntyField">
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label"> WO Compl Dt</label>
+                        <input class="form-control form-control-sm" type="date" title="" data-plugin="tippy"
+                               data-tippy-placement="top" id="popup5EditWoComplDtField">
+                    </div>
+                    <!-- ========================= -->
+                    <div class="col-md-6 mb-2"></div>
+                    <!-- ========================= -->
+                    <div class="row" id="P5EditDivRouting">
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label"> Routing</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup5EditRouting">
+                            </select>
+                        </div>
+                        <!-- ========================= -->
+                        <div class="col-md-3 mb-2" style="display:none;">
+                            <label class="form-label"> Starting Opr No</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup5EditStartingOp">
+                            </select>
+                        </div>
+                        <!-- ========================= -->
+                        <div class="col-md-3 mb-2" style="display:none;">
+                            <label class="form-label"> Ending Opr No</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title="" id="popup5EditEndingOp">
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label">Make From</label>
+                            <select class="form-select form-select-sm" aria-label="form-select-sm" title=""
+                                    id="ddlMakeFromPopup5Edit">
+                            </select>
+                        </div>
+                    </div>
+                    <!-- ========================= -->
+                    <hr>
+                    <!-- ========================= -->
+                    <div class="col-md-12 mb-2 text-end">
+                        <input type="text" id="popup5Editppid" hidden />
+                        <input type="text" id="popup5Editpopupid" hidden />
+                        <input type="text" id="popup5Editwoid" hidden />
+                        <input type="text" id="popup5Editsoid" hidden />
+                        <input type="text" id="popup5EditpartId" hidden />
+                        <input type="text" id="popup5EditpartType" hidden />
+                        <input type="text" id="popup5EditStatus" hidden />
+                        <button class="btn btn-primary btn-sm" id="popup5EditSaveWo">Save WO</button>
+                    </div>
+                    <!-- ========================= -->
+
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 <div class="modal fade" id="Popup90" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
     <div class="modal-dialog modal-full-width">
@@ -3003,10 +3587,10 @@
                         </button>
                     </div>
                     <div class="col-md-12 mt-2">
-                    <div class="alert alert-warning mb-2" role="alert"> 
-                        <strong>Note:</strong> Redo Set up checks before restarting Production of Part No / Routing No / Opr No. 
-                        
-                        </div> 
+                        <div class="alert alert-warning mb-2" role="alert">
+                            <strong>Note:</strong> Redo Set up checks before restarting Production of Part No / Routing No / Opr No.
+
+                        </div>
                     </div>
                 </div>
             </div>
@@ -3669,7 +4253,7 @@
     </div>
 </div>
 
- 
+
 
 
 
@@ -3767,8 +4351,8 @@
                     <div class="col-md-4 mb-2" style="display:none;">
                         <input class="form-control" id="P14ReqStartTime" type="time">
                     </div>
-                    <div class="col-md-4 mb-2"  >
-                       
+                    <div class="col-md-4 mb-2">
+
                     </div>
                     <label class="form-label col-md-4 mb-2">Required Duration * </label>
                     <div class="col-md-4 mb-2">
@@ -4135,7 +4719,7 @@
         <td>
             {sim_Seq_No}
             @*<input class="form-check-input mt-2 P1gridChk" type="checkbox" title="" data-plugin="tippy"
-        data-tippy-placement="top" placeholder="" data-ppid="{productionPlanId}" data-workorderid="{woIdStr}">*@
+                data-tippy-placement="top" placeholder="" data-ppid="{productionPlanId}" data-workorderid="{woIdStr}">*@
         </td>
         <td>{woNumber}</td>
         <td>{customer}</td>
@@ -4144,11 +4728,11 @@
         <td>{partTypeName}</td>
         <td>{allocatedQty}</td>
         <td>{planWOQnty}</td>
-         
+
         <td>{planCompletionDateStr}</td>
         <td>{noOfOpenNc}</td>
         @*<td>{noOfDocWf}</td>
-        <td>{holdstr}</td>*@
+            <td>{holdstr}</td>*@
         <td>
             <div class="dropdown float-center">
                 <a href="#" class="dropdown-toggle arrow-none card-drop"
@@ -4158,9 +4742,9 @@
                 <div class="dropdown-menu dropdown-menu-end">
                     <!-- item-->
                     @*<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#">
-                        Edit
-                        WO
-                    </a>*@
+                            Edit
+                            WO
+                        </a>*@
                     <!-- item Popup7-->
                     <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#"
                        data-ppid={productionPlanId}
@@ -4218,22 +4802,22 @@
                        data-routingid={routingId}
                        data-wostatus={status}>View List of Docs w/f Approval </a>
                     @*<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
-                       data-bs-target="#wohold"
-                       data-ppid={productionPlanId}
-                       data-workorderid={woId}
-                       data-parentwoid={parentWoId}
-                       data-salesorderid={salesOrderId}
-                       data-wonumber={woNumber}
-                       data-partno={partNo}
-                       data-partdesc={partDesc}
-                       data-partid={partId}
-                       data-parttype={partType}
-                       data-parentlevel={parentlevel}
-                       data-plancompletiondatestr='{planCompletionDateStr}'
-                       data-requiredquantity={requiredQuantity}
-                       data-calwoqty={calcWOQty}
-                       data-routingid={routingId}
-                       data-statusstr={status} data-holdstr={holdstr}>hold / resume</a>*@
+                        data-bs-target="#wohold"
+                        data-ppid={productionPlanId}
+                        data-workorderid={woId}
+                        data-parentwoid={parentWoId}
+                        data-salesorderid={salesOrderId}
+                        data-wonumber={woNumber}
+                        data-partno={partNo}
+                        data-partdesc={partDesc}
+                        data-partid={partId}
+                        data-parttype={partType}
+                        data-parentlevel={parentlevel}
+                        data-plancompletiondatestr='{planCompletionDateStr}'
+                        data-requiredquantity={requiredQuantity}
+                        data-calwoqty={calcWOQty}
+                        data-routingid={routingId}
+                        data-statusstr={status} data-holdstr={holdstr}>hold / resume</a>*@
                     <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#"
                        data-ppid={productionPlanId}
                        data-workorderid={woId}
@@ -4254,24 +4838,24 @@
                         Selection w NC open
                     </a>
                     @*<a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#"
-                       data-ppid={productionPlanId}
-                       data-workorderid={woId}
-                       data-parentwoid={parentWoId}
-                       data-salesorderid={salesOrderId}
-                       data-wonumber={woNumber}
-                       data-partno={partNo}
-                       data-partdesc={partDesc}
-                       data-partid={partId}
-                       data-parttype={partType}
-                       data-parentlevel={parentlevel}
-                       data-plancompletiondatestr='{planCompletionDateStr}'
-                       data-requiredquantity={requiredQuantity}
-                       data-calwoqty={calcWOQty}
-                       data-routingid={routingId}
-                       data-wostatus={status}>
-                        Allow
-                        Selection w Docs w/f Apprvl
-                    </a>*@
+                           data-ppid={productionPlanId}
+                           data-workorderid={woId}
+                           data-parentwoid={parentWoId}
+                           data-salesorderid={salesOrderId}
+                           data-wonumber={woNumber}
+                           data-partno={partNo}
+                           data-partdesc={partDesc}
+                           data-partid={partId}
+                           data-parttype={partType}
+                           data-parentlevel={parentlevel}
+                           data-plancompletiondatestr='{planCompletionDateStr}'
+                           data-requiredquantity={requiredQuantity}
+                           data-calwoqty={calcWOQty}
+                           data-routingid={routingId}
+                           data-wostatus={status}>
+                            Allow
+                            Selection w Docs w/f Apprvl
+                        </a>*@
                 </div>
             </div>
         </td>
@@ -4333,6 +4917,95 @@
         </td>
     </tr>
 </template>
+<template id="wolistRow">
+    <tr>
+        <td>{sim_Seq_No} </td>
+        <td>{woNumber}</td>
+        @*<td>{customer}</td>*@
+        <td>{buildToStock}</td>
+        <td>{partNo} / {partDesc}</td>
+        <td hidden>{partType}</td>
+        <td>{partTypeName}</td>
+        <td>{routingName} </td>
+        <td>{wipp}</td>
+        <td>{planWOQnty}</td>
+        <td>{planCompletionDateStr}</td>
+        @*<td>{calcWOQty}</td>*@
+        @*<td>{psStartDate}</td>*@
+        @*<td>{psEndDate}</td>*@
+        <td>{csStartDate}</td>
+        <td>{csEndDate}</td>
+        @*<td>{actStartDateStr}</td>*@
+        <td>{dataChange}</td>
+        <td>{criticalParts}</td>
+        <td>{alternateroute}</td>
+        <td hidden>{status}</td>
+        @*<td hidden>{productionPlanId}</td>*@
+        <td hidden>{woId}</td>
+        <td>
+            <div class="dropdown float-center">
+                <a href="#" class="dropdown-toggle arrow-none card-drop"
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="mdi mdi-dots-vertical"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <!-- item-->
+                    <a href="/S!M@l@T!LO0" class="dropdown-item">Show Part Wise Details</a>
+                    <!-- item-->
+                    <a href="/S!M@l@T!LO0" class="dropdown-item">Show Opr Wise Details</a>
+                    <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
+                       data-bs-target="#Popup26"
+                       data-ppid={productionPlanId}
+                       data-workorderid={woId}
+                       data-parentwoid={parentWoId}
+                       data-salesorderid={salesOrderId}
+                       data-wonumber={woNumber}
+                       data-partno={partNo}
+                       data-partdesc={partDesc}
+                       data-partid={partId}
+                       data-parttype={partType}
+                       data-parentlevel={parentlevel}
+                       data-plancompletiondatestr='{csEndDate}'
+                       data-requiredquantity={requiredQuantity}
+                       data-calwoqty={calcWOQty}
+                       data-routingid={routingId}
+                       data-wostatus={status}>Change Routing</a>
+                    <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
+                       data-bs-target="#">Change WO Plan Qnty</a>
+
+                    <a href="javascript:void(0);"
+                       class="dropdown-item  editwo" onclick="EditWo(this)"
+                       data-ppid={productionPlanId}
+                       data-workorderid={woId}
+                       data-woidstr={woIdStr}
+                       data-parentwoid={parentWoId}
+                       data-salesorderid={salesOrderId}
+                       data-wonumber={woNumber}
+                       data-partno={partNo}
+                       data-partdesc={partDesc}
+                       data-partid={partId}
+                       data-parttype={partType}
+                       data-parentlevel={parentlevel}
+                       data-plancompletiondatestr='{planCompletionDateStr}'
+                       data-socompletiondatestr='{soComplDateStr}'
+                       data-requiredquantity={requiredQuantity}
+                       data-calwoqty={calcWOQty}
+                       data-balsoqty={balSOqnty}
+                       data-planwoqty={planWOQnty}
+                       data-qtyonhand={qtyOnHand}
+                       data-combinedwo={combined_WO}
+                       data-testdata={testData}
+                       data-wostatus={status}>Edit</a>
+
+
+
+                </div>
+            </div>
+        </td>
+    </tr>
+</template>
+
+
 <template id="P26GridRow">
     <tr>
         <td>
@@ -4553,6 +5226,122 @@
         <td>{shop}</td>
         <td>{name}</td>
         <td>{nextOprTime}</td>
+    </tr>
+</template>
+<template id="MultipleSoRow">
+    <tr>
+        <td hidden>{salesOrderId}</td>
+        <td hidden>{partId}</td>
+        <td>{soNumber}</td>
+        <td>{requiredQuantity}</td>
+        <td>{balanceSOQty}</td>
+        <td>{requiredByDateStr}</td>
+        <td hidden>{requiredByDate}</td>
+        <td>
+            <input type="checkbox" class="rowMCheckbox" />
+        </td>
+    </tr>
+</template>
+<template id="Popup44GridRow">
+    <tr>
+        <td hidden>{productionPlanId}</td>
+        <td hidden>{woId}</td>
+        <td hidden>{salesOrderId}</td>
+        <td hidden>{partId}</td>
+        <td>{woNumber}</td>
+        <td>{calcWOQty}</td>
+        <td>{planCompletionDateStr}</td>
+        <td hidden>{rotuingId}</td>
+        <td>
+            <div class="dropdown float-center">
+                <a href="#" class="dropdown-toggle arrow-none card-drop"
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="mdi mdi-dots-vertical"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <!-- item-->
+                    <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
+                       data-productionplanid={productionPlanId}
+                       data-workorderid={woId}
+                       data-parentwoid={parentWoId}
+                       data-salesorderid={salesOrderId}
+                       data-wonumber={woNumber}
+                       data-partno={partNo}
+                       data-partid={partId}
+                       data-parttype={partType}
+                       data-routingid={rotuingId}
+                       data-parentlevel={parentlevel}
+                       data-plancompletiondatestr='{planCompletionDateStr}'
+                       data-calwoqty={calcWOQty}
+                       data-wostatus={status}
+                       data-pfreloadoption={reloadOption}
+                       data-popup="4"
+                       data-bs-target="#popup5Edit">Edit</a>
+                    <!-- item-->
+                    @*<a href="javascript:void(0);" class="dropdown-item">Delete</a>*@
+                </div>
+            </div>
+        </td>
+    </tr>
+</template>
+<template id="Popup66CombinedWoRow">
+    <tr>
+        <td hidden>{woId}</td>
+        <td hidden>{salesOrderId}</td>
+        <td hidden>{partId}</td>
+
+        <td>{woNumber}</td>
+        <td class="woqty">{calcWOQty}</td>
+        <td>{planCompletionDateStr}</td>
+        <td>{cumulativeQty}</td>
+        <td>
+            <input class="form-check-input popup66wochk"
+                   type="checkbox"
+                   disabled
+                   data-woid="{woId}"
+                   data-wonumber="{woNumber}"
+                   data-qty="{calcWOQty}">
+        </td>
+    </tr>
+</template>
+<template id="Popup66GridRow">
+    <tr>
+        <td hidden>{productionPlanId}</td>
+        <td hidden>{woId}</td>
+        <td hidden>{salesOrderId}</td>
+        <td hidden>{partId}</td>
+        <td>{woNumber}</td>
+        <td>{calcWOQty}</td>
+        <td>{planCompletionDateStr}</td>
+        <td>
+            <div class="dropdown float-center">
+                <a href="#" class="dropdown-toggle arrow-none card-drop"
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="mdi mdi-dots-vertical"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <!-- item-->
+                    <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
+                       data-productionplanid={productionPlanId}
+                       data-workorderid={woId}
+                       data-parentwoid={parentWoId}
+                       data-salesorderid={salesOrderId}
+                       data-wonumber={woNumber}
+                       data-partno={partNo}
+                       data-partid={partId}
+                       data-parttype={partType}
+                       data-parentlevel={parentlevel}
+                       data-plancompletiondatestr='{planCompletionDateStr}'
+                       data-calwoqty={calcWOQty}
+                       data-wostatus={status}
+                       data-pfreloadoption={reloadOption}
+                       data-popup="6"
+                       data-bs-target="#popup5Edit">Edit</a>
+                    <!-- item-->
+                    @*<a href="javascript:void(0);" class="dropdown-item">Delete</a>*@
+                </div>
+            </div>
+        </td>
     </tr>
 </template>
 

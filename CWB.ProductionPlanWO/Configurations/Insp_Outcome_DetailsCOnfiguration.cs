@@ -114,6 +114,15 @@ namespace CWB.ProductionPlanWO.Configurations
                 .Property(b => b.Verified_by)
                 .HasColumnName("Verified_by");
             builder
+               .Property(b => b.Containment_Action)
+               .HasColumnName("Containment_Action");
+            builder
+               .Property(b => b.Team_members)
+               .HasColumnName("Team_members");
+            builder
+              .Property(b => b.Input_Finish)
+              .HasColumnName("Input_Finish");
+            builder
                 .Property(c => c.TenantId)
                 .HasColumnName("TenantId")
                 .IsRequired();

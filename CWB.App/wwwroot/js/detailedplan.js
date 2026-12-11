@@ -1,29 +1,41 @@
 ﻿var noofWOCreation = [];
 var subcontotal = 0;
 var butcount = 0;
+var modalStack = [];
+$(document).on("show.bs.modal", ".modal", function () {
+
+    var currentModal = $(this);
+
+    if (modalStack.length > 0) {
+
+        modalStack[modalStack.length - 1]
+            .find(".modal-content")
+            .addClass("modal-stack-blur");
+
+    }
+
+    modalStack.push(currentModal);
+
+});
+
+$(document).on("hidden.bs.modal", ".modal", function () {
+
+    modalStack.pop();
+
+    if (modalStack.length > 0) {
+
+        modalStack[modalStack.length - 1]
+            .find(".modal-content")
+            .removeClass("modal-stack-blur");
+
+    }
+
+});
 $("#misgrid1").hide();
 function loadWO() {
     api.getbulk("/WorkOrder/AllProductionWo").then((data) => {
         data = data.filter(item => item.active !== 2);
-        //const groupedData = data.reduce((acc, row) => {
-        //    const key = `${row.parentWoId}_${row.partId}`;
-        //    if (!acc[key]) {
-        //        acc[key] = {
-        //            ...row,
-        //            planCompletionDateStr: row.planCompletionDateStr,
-        //            calcWOQty: row.calcWOQty, 
-        //        };
-        //    } else {
-        //        acc[key].planCompletionDateStr =
-        //            new Date(row.planCompletionDateStr) < new Date(acc[key].planCompletionDateStr)
-        //                ? row.planCompletionDateStr
-        //                : acc[key].planCompletionDateStr;
-        //        acc[key].calcWOQty += row.calcWOQty;
-        //    }
-        //    return acc;
-        //}, {});
-
-        //data = Object.values(groupedData);
+         
         var tablebody = $("#detailedPlanWo tbody");
         $(tablebody).html("");//empty tbody
         if (butcount == 0) {
@@ -450,6 +462,7 @@ $(document).ready(function () {
     });
     $("#updateWO").on("click", function () {
         var planwoqty = $('#PlanWoQty').val();
+        var balqtytomanufacture = $('#BalQty').val();
         var wonumber = $('#woNumber').text();
         var ppid = $('#p1ppid').val();
         var woid = $('#WOID').val();
@@ -458,6 +471,7 @@ $(document).ready(function () {
         var WoComplDate = new Date(Date.parse($('#WoComplDate').val()));
         var formattedDate = WoComplDate.toISOString();
         var routingid = $("#routing").val();
+        var makefromid = $("#ddlmakefrompopup1").val();
         var startingOpNo = $("#StartingOpNo").val();
         var endingOpNo = $("#EndingOpNo").val();
         var soqty = $('#SoQty').val();
@@ -468,81 +482,76 @@ $(document).ready(function () {
         var selectedData = {};
         var rstDt = new Date(Date.parse($('#p1planComplDate').val()));
         const restrictDt = new Date(rstDt);
-        if (WoComplDate < restrictDt) {
-            alert("Please Don't Enter The Previous Completion Date.");
-            $('#WoComplDate').val(""); // Clear the invalid date
-            return false; // Prevent further processing if date is invalid
+        var leastReqDate = null;
+
+        $("#multipleSO tbody tr").each(function () {
+            var reqDateStr = $(this).find("td:eq(6)").text().trim();
+
+            if (reqDateStr) {
+                var reqDate = new Date(reqDateStr);
+
+                if (!leastReqDate || reqDate < leastReqDate) {
+                    leastReqDate = reqDate;
+                }
+            }
+        });
+
+        if (leastReqDate) {
+            var maxDate = leastReqDate.getFullYear() + '-' +
+                String(leastReqDate.getMonth() + 1).padStart(2, '0') + '-' +
+                String(leastReqDate.getDate()).padStart(2, '0');
+
+            $('#WoComplDate').attr('max', maxDate);
+
+            var selectedDate = $('#WoComplDate').val();
+
+            if (selectedDate) {
+                var selectedWODate = new Date(selectedDate);
+
+                // Compare dates without time
+                selectedWODate.setHours(0, 0, 0, 0);
+                leastReqDate.setHours(0, 0, 0, 0);
+
+                if (selectedWODate > leastReqDate) {
+                    alert("WO Completion Date cannot be later than the earliest SO Required Date.");
+                    $('#WoComplDate').val(maxDate);
+                    return false;
+                }
+            }
         }
-        if (planwoqty < soqty) {
-            alert("Plan WO Qnty Should Be Greater Than Or Equal To Sales Order Qnty");
+        if (planwoqty < balqtytomanufacture) {
+            alert("Plan WO Qnty should be Greater than Or Equal To Bal Qty to Manufacture");
+            $('#PlanWoQty').val(balqtytomanufacture);
             return false;
         }
+
+        //if (WoComplDate < restrictDt) {
+        //    alert("Please Don't Enter The Previous Completion Date.");
+        //    $('#WoComplDate').val(""); // Clear the invalid date
+        //    return false; // Prevent further processing if date is invalid
+        //}
+        //if (planwoqty < soqty) {
+        //    alert("Plan WO Qnty Should Be Greater Than Or Equal To Sales Order Qnty");
+        //    return false;
+        //}
         //else {
             if (planwoqty > 0) {
                 var rowData = {
                     productionPlanId: parseInt(ppid),
-                    woid: parseInt(woid),
-                    salesOrderId: parseInt(soid),
-                    wonumber: wonumber,
-                    partId: parseInt(partid),
-                    partType: parseInt(parttype),
-                    parentlevel: '',
-                    calcWOQty: parseInt(planwoqty),
+                    planWOQnty: parseInt(planwoqty),
                     planCompletionDate: formattedDate,
                     routingId: parseInt(routingid),
                     startingOpNo: parseInt(startingOpNo),
                     endingOpNo: parseInt(endingOpNo),
-                    reloadOption: "p1",
-                    status: parseInt(status)
+                    input_Part_No: parseInt(makefromid)
+                    
                 };
 
                 selectedData = rowData;
 
 
-                api.post("/WorkOrder/ProductionPlanPost", rowData).then((data) => {
-                    // Handle success if needed
-                    //if (planwoqty < soqty) {
-                    //    var balqty = soqty - planwoqty;
-
-                    //    var selectedRowsData = [];
-                    //    var checkboxes = $("#multipleSO tbody input[type='checkbox']:checked");
-                    //    checkboxes.each(function (index, checkbox) {
-                    //        var row = checkbox.parentNode.parentNode;
-                    //        var salesOrderId = parseInt($(row).find("td:eq(0)").text()); // get the text from the 3rd column (index 2)
-                    //        //var balanceSOQty = parseInt($(row).find("td:eq(4)").text()); // get the text from the 5th column (index 4)
-                    //        selectedRowsData.push({ salesOrderId });
-                    //    });
-                    //    console.log(selectedRowsData);
-                    //    var norow = selectedRowsData.length;
-                    //    for (var i = 0; i < selectedRowsData.length; i++) {
-                    //        var edata = selectedRowsData[i];
-                    //        if (norow > 1) {
-                    //            var fBalqty = balqty / norow
-                    //            edata = {
-                    //                ...selectedRowsData[i],
-                    //                balanceSOQty: fBalqty
-                    //            };
-                    //        }
-                    //        api.post("/businessaquisition/SalesOrder", edata)
-                    //            .then((data) => {
-                    //                console.log("Data posted successfully!", data);
-                    //            })
-                    //            .catch((error) => {
-                    //                console.error("Error posting data:", error);
-                    //            });
-                    //    }
-                    //}
-                    //else {
-                    //    var balqty = soqty - planwoqty
-                    //    var soupdate = {
-                    //        salesOrderId: parseInt(soid),
-                    //        requiredByDate: reqdate,
-                    //        balanceSOQty: parseInt(balqty)
-                    //    }
-                    //    api.post("/businessaquisition/SalesOrder", soupdate).then((data) => {
-
-                    //    }).catch((error) => { });
-                    //}
+                api.post("/WorkOrder/ProductionPlanPostassembly", rowData).then((data) => {
+                  
                     $("#btnPop1Close").click();
                     loadWO();
                 }).catch((error) => {
@@ -803,90 +812,145 @@ $(document).ready(function () {
         });
     });
 
-    $('#popup3').on('shown.bs.modal', function (event) {
-        var relatedTarget = $(event.relatedTarget);
-        var ppid = relatedTarget.data("ppid");
-        var workOrderId = relatedTarget.data("workorderid");
-        var salesOrderId = relatedTarget.data("salesorderid");
-        var woNumber = relatedTarget.data("wonumber");
-        var partNo = relatedTarget.data("partno");
-        var planCompletionDateStr = relatedTarget.data("plancompletiondatestr");
-        var partId = relatedTarget.data("partid");
-        var partType = relatedTarget.data("parttype");
-        var planWOQty = relatedTarget.data("calwoqty");
-        var wostatus = relatedTarget.data("ptstatus");
-        var reloadopt = relatedTarget.data("nreloadoption");
-        var partno = $("#p2PartNo").text();
-        var sonumber = $("#p2soNumber").text();
-        $("#p3soNumber").text(sonumber);
-        $("#p3partNo").text(partno);
-        $("#woCompletedBy").text(planCompletionDateStr.split("-").reverse().join("-"));
-        $("#singleTotalSoQty").val(planWOQty);
-        $("#singlePlanWoQty").val(planWOQty);
-        $("#p3ppid").val(ppid);
-        $("#woid").val(workOrderId);
-        $("#soid").val(salesOrderId);
-        $("#partId").val(partId);
-        $("#partType").val(partType);
-        $("#p3Status").val(wostatus);
-        $("#singleWoNumber").val(woNumber);
-        $("#p3ReloadOption").val(reloadopt);
-        $("#singleWoComplDt").val(planCompletionDateStr.split("-").reverse().join("-"));
-        $("#singleBalSoQty").val(0);
-        $("#singleQtyOnHand").val(0);
-        $("#singleNoofWoReleased").val(0);
-        $("#singleSumWoQnty").val(0);
-        $("#singleBalWoQty").val(0);
+    //$('#popup3').on('shown.bs.modal', function (event) {
+    //    var relatedTarget = $(event.relatedTarget);
+    //    var ppid = relatedTarget.data("ppid");
+    //    var workOrderId = relatedTarget.data("workorderid");
+    //    var salesOrderId = relatedTarget.data("salesorderid");
+    //    var woNumber = relatedTarget.data("wonumber");
+    //    var partNo = relatedTarget.data("partno");
+    //    var planCompletionDateStr = relatedTarget.data("plancompletiondatestr");
+    //    var partId = relatedTarget.data("partid");
+    //    var partType = relatedTarget.data("parttype");
+    //    var planWOQty = relatedTarget.data("calwoqty");
+    //    var wostatus = relatedTarget.data("ptstatus");
+    //    var reloadopt = relatedTarget.data("nreloadoption");
+    //    var partno = $("#p2PartNo").text();
+    //    var sonumber = $("#p2soNumber").text();
+    //    $("#p3soNumber").text(sonumber);
+    //    $("#p3partNo").text(partno);
+    //    $("#woCompletedBy").text(planCompletionDateStr.split("-").reverse().join("-"));
+    //    $("#singleTotalSoQty").val(planWOQty);
+    //    $("#singlePlanWoQty").val(planWOQty);
+    //    $("#p3ppid").val(ppid);
+    //    $("#woid").val(workOrderId);
+    //    $("#soid").val(salesOrderId);
+    //    $("#partId").val(partId);
+    //    $("#partType").val(partType);
+    //    $("#p3Status").val(wostatus);
+    //    $("#singleWoNumber").val(woNumber);
+    //    $("#p3ReloadOption").val(reloadopt);
+    //    $("#singleWoComplDt").val(planCompletionDateStr.split("-").reverse().join("-"));
+    //    $("#singleBalSoQty").val(0);
+    //    $("#singleQtyOnHand").val(0);
+    //    $("#singleNoofWoReleased").val(0);
+    //    $("#singleSumWoQnty").val(0);
+    //    $("#singleBalWoQty").val(0);
 
-        var balmanufqnty = planWOQty - 0;
+    //    var balmanufqnty = planWOQty - 0;
 
-        $("#singleBalToManuf").val(balmanufqnty);
-        if (partType === 1) {
-            api.getbulk("/WorkOrder/GetRoutings?manufPartId=" + partId).then((data) => {
-                //console.log(data);
-                const selectElement = $('#singleRouting');
-                selectElement.prop("disabled", false);
-                $.each(data, (index, item) => {
-                    selectElement.html("");
-                    selectElement.append(`<option value="0">--Select--</option>`);
-                    selectElement.append(`<option value="${item.routingId}">${item.routingName}</option>`);
-                });
-            }).catch((error) => {
-            });
-            $('#singleStartOpNo').prop("disabled", false);
-            $('#singleEndOpNo').prop("disabled", false);
-        }
-        else {
-            const selectElement = $('#singleRouting');
-            selectElement.html("");
-            selectElement.prop("disabled", true);
-            $('#singleStartOpNo').html("").prop("disabled", true);
-            $('#singleEndOpNo').html("").prop("disabled", true);
-        }
+    //    $("#singleBalToManuf").val(balmanufqnty);
+    //    if (partType === 1) {
+    //        api.getbulk("/WorkOrder/GetRoutings?manufPartId=" + partId).then((data) => {
+    //            //console.log(data);
+    //            const selectElement = $('#singleRouting');
+    //            selectElement.prop("disabled", false);
+    //            $.each(data, (index, item) => {
+    //                selectElement.html("");
+    //                selectElement.append(`<option value="0">--Select--</option>`);
+    //                selectElement.append(`<option value="${item.routingId}">${item.routingName}</option>`);
+    //            });
+    //        }).catch((error) => {
+    //        });
+    //        $('#singleStartOpNo').prop("disabled", false);
+    //        $('#singleEndOpNo').prop("disabled", false);
+    //    }
+    //    else {
+    //        const selectElement = $('#singleRouting');
+    //        selectElement.html("");
+    //        selectElement.prop("disabled", true);
+    //        $('#singleStartOpNo').html("").prop("disabled", true);
+    //        $('#singleEndOpNo').html("").prop("disabled", true);
+    //    }
 
 
 
-    });
+    //});
 
     $('#singleRouting').on('change', (e) => {
         const routeId = $(e.target).val();
         // make an API call to get data for select2 based on the selected studentId
+        //api.getbulk("/WorkOrder/RoutingSteps?routingId=" + routeId).then((data) => {
+        //    //console.log(data);
+        //    const selectElement = $('#singleStartOpNo');
+        //    const selectEndOpNo = $('#singleEndOpNo');
+        //    $.each(data, (index, item) => {
+        //        selectElement.html("");
+        //        selectElement.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+        //    });
+        //    const reversedData = data.slice().reverse();
+        //    selectEndOpNo.html('');
+        //    $.each(reversedData, (index, item) => {
+        //        selectEndOpNo.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+        //    });
+        //}).catch((error) => {
+        //    //console.error(error);
+        //});
+
         api.getbulk("/WorkOrder/RoutingSteps?routingId=" + routeId).then((data) => {
             //console.log(data);
+            //const uniqueData = [...new Set(data.map(item => item.stepOperation))];
+            const uniqueData = data.filter((item, index, self) =>
+                self.findIndex((t) => t.stepOperation === item.stepOperation) === index
+            );
             const selectElement = $('#singleStartOpNo');
             const selectEndOpNo = $('#singleEndOpNo');
-            $.each(data, (index, item) => {
-                selectElement.html("");
-                selectElement.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+            selectElement.html("");
+            $.each(uniqueData, (index, item) => {
+                selectElement.append(`<option value="${item.stepId}">${item.stepNumber}</option>`);
             });
-            const reversedData = data.slice().reverse();
+            const reversedData = uniqueData.slice().reverse();
             selectEndOpNo.html('');
             $.each(reversedData, (index, item) => {
-                selectEndOpNo.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+                selectEndOpNo.append(`<option value="${item.stepId}">${item.stepNumber}</option>`);
             });
         }).catch((error) => {
             console.error(error);
         });
+        api.getbulk("/WorkOrder/GetRoutingById?routingId=" + routeId)
+            .then((routing) => {
+
+
+
+                const mkPartId = routing.mkPartId;
+
+
+
+                if (mkPartId) {
+
+
+
+                    $('#ddlmakefrompopup3')
+                        .val(mkPartId)
+                        .trigger('change');
+
+                }
+                else {
+
+                    console.log("MkPartId is empty");
+
+                    $('#ddlmakefrompopup3').val("");
+
+                }
+
+            })
+            .catch((error) => {
+
+                console.error("GetRoutingById Error:", error);
+
+                $('#ddlmakefrompopup3').val("");
+
+            });
     });
 
     $("#singleSaveWo").on("click", function () {
@@ -905,47 +969,68 @@ $(document).ready(function () {
         var endingOpNo = $("#singleEndOpNo").val();
         var status = parseInt($("#p3Status").val());
         var reloadOption = $("#p3ReloadOption").val();
-        var rstDt = new Date(Date.parse($('#woCompletedBy').text()));
-        const restrictDt = new Date(rstDt);
+       // var rstDt = new Date(Date.parse($('#p3woCompletedBy').text()));
+       // const restrictDt = new Date(rstDt);
+        const woCompletedByText = $('#p3woCompletedBy').text().trim();
+        const soCompletionDate = new Date(woCompletedByText);
+
+        // Compare dates without time
+        WoComplDate.setHours(0, 0, 0, 0);
+        soCompletionDate.setHours(0, 0, 0, 0);
+
         if (isNaN(WoComplDate.getTime())) {
             alert("Please Enter the WO Compl Date.");
             return false;
-            // or display an error message to the user
-        } else if (WoComplDate < restrictDt) {
-            alert("Wo Complition Date Should Be Greater Than Current Complition Date");
+        }
+        else if (WoComplDate > soCompletionDate) {
+            alert("WO Completion Date cannot be later than SO Completion Date.");
+
+            $('#singleWoComplDt').val(woCompletedByText);
             return false;
-            // or display an error message to the user
         }
         else {
             formattedDate = WoComplDate.toISOString();
         }
+        var balqtytomanufacture = parseInt($("#singleBalToManuf").val());
 
-        if (planWoQty < soqty) {
-            alert("Plan Wo Qnty Should be Greater or Equal to Total So Qnty.");
+        if (planWoQty < balqtytomanufacture) {
+            alert("Plan WO Qnty should be Greater than Or Equal To Bal Qty to Manufacture");
+            $('#singlePlanWoQty').val(balqtytomanufacture);
             return false;
         }
+        //if (isNaN(WoComplDate.getTime())) {
+        //    alert("Please Enter the WO Compl Date.");
+        //    return false;
+        //    // or display an error message to the user
+        //} else if (WoComplDate < restrictDt) {
+        //    alert("Wo Complition Date Should Be Greater Than Current Complition Date");
+        //    return false;
+        //    // or display an error message to the user
+        //}
+        //else {
+        //    formattedDate = WoComplDate.toISOString();
+        //}
+
+        //if (planWoQty < soqty) {
+        //    alert("Plan Wo Qnty Should be Greater or Equal to Total So Qnty.");
+        //    return false;
+        //}
 
         var rowData = {
             productionPlanId: parseInt(ppid),
-            woid: parseInt(woid),
-            salesOrderId: parseInt(soid),
-            wonumber: wonumber,
-            partId: parseInt(partid),
-            partType: parseInt(parttype),
-            parentlevel: '',
-            calcWOQty: parseInt(planWoQty),
+            planWOQnty: parseInt(planWoQty),
             planCompletionDate: formattedDate,
             routingId: parseInt(routingid),
             startingOpNo: parseInt(startingOpNo),
-            endingOpNo: parseInt(endingOpNo),
-            reloadOption: reloadOption,
-            status: parseInt(status)
+            endingOpNo: parseInt(endingOpNo)
+            
         };
 
-        api.post("/WorkOrder/ProductionPlanPost", rowData).then((data) => {
+        api.post("/WorkOrder/ProductionPlanPostassembly", rowData).then((data) => {
             //console.log(data);
+            loadWO();
             $('#popup3').modal('hide');
-            p2reloadWO(reloadOption, partid);
+            
         }).catch((error) => {
         });
 
@@ -1164,7 +1249,7 @@ $(document).ready(function () {
         var woid = $('#popup4woid').val();
         var soid = $('#popup4soid').val();
         var partid = $('#popup4partId').val();
-        var parttype = $('#popup4partType').val();
+        var parttype = parseInt($('#popup4partType').val());
         var wostatus = $('#popup4Status').val();
         var WoComplDate = $('#popup4WoComplDt').val();
         var SoComplDate = $('#popup4socompletiondate').val();
@@ -1172,8 +1257,8 @@ $(document).ready(function () {
         var partNo = $('#popup4PartNo').text();
         //var formattedDate = WoComplDate.toISOString();  popup4BalQnty
         var balmaf = planwoqty - qntyOnhand;
-        $('#popup4BalQnty').val(balmaf);
-        $('#popup4PlanWoQnty').val(balmaf);
+        //$('#popup4BalQnty').val(balmaf);
+        //$('#popup4PlanWoQnty').val(balmaf);
         var splitwos = [];
         $('input[type=radio][name=popup4Radiobtn]').change(function () {
             if (this.value == "1") {
@@ -1192,12 +1277,13 @@ $(document).ready(function () {
                 $("#popup5CalcWoQnty").val(planwoqty);
                 $("#popup5PlanWoQntyField").val(planwoqty);
                 var formattedDate = WoComplDate.split("-").reverse().join("/");
-                document.getElementById('popup5WoComplDtField').value = formattedDate;
+                document.getElementById('popup5WoComplDtField').value = WoComplDate;
                 //$("#ManualPlanWoQty").val(planwoqty);
                 $('#P5DivRouting').show();
                 $("#popup5ppid").val(ppid);
                 $("#popup5woid").val(woid);
                 $("#popup5soid").val(soid);
+                $("#popup5popupId").val(4);
                 $("#popup5partId").val(partid);
                 $("#popup5partType").val(parttype);
                 $("#popup5WoNumber").text(wonumber);
@@ -1207,49 +1293,178 @@ $(document).ready(function () {
                 $("#popup5QntyOnHand").val(qntyOnhand);
                 $("#popup5BalQnty").val(balmaf);
                 $("#popup5PlanWoQnty").val(balmaf);
-                if (parttype === "1") {
-                    api.getbulk("/WorkOrder/GetRoutings?manufPartId=" + partid).then((data) => {
-                        //console.log(data);
+                if (parttype === 1) {
+
+                    $("#P5DivRouting").show().addClass("row");
+                    
+                    api.getbulk(
+                        "/WorkOrder/GetRoutings?manufPartId=" +
+                        parseInt(partid)
+                    ).then((data) => {
+
                         const selectElement = $('#popup5Routing');
+
                         selectElement.prop("disabled", false);
-                        $.each(data, (index, item) => {
-                            selectElement.html("");
-                            //selectElement.append(`<option value="0">--Select--</option>`);
-                            selectElement.append(`<option value="${item.routingId}">${item.routingName}</option>`);
-                        });
-                        if (data.length == 1) {
-                            api.getbulk("/WorkOrder/RoutingSteps?routingId=" + data[0].routingId).then((data) => {
-                                //console.log(data);
-                                const selectElement = $('#popup5StartingOp');
-                                const selectEndOpNo = $('#popup5EndingOp');
-                                $.each(data, (index, item) => {
-                                    selectElement.html("");
-                                    selectElement.append(`<option value="${item.stepId}">${item.stepOperation}</option>`);
-                                });
-                                const reversedData = data.slice().reverse();
-                                selectEndOpNo.html('');
-                                $.each(reversedData, (index, item) => {
-                                    selectEndOpNo.append(`<option value="${item.stepId}">${item.stepOperation}</option>`);
-                                });
-                            }).catch((error) => {
-                                console.error(error);
+                        selectElement.html("");
+
+                        if (data.length === 1) {
+
+                            $('#popup5Routing').prop('readonly', true);
+                            $('#popup5Routing').css('pointer-events', 'none');
+
+                            $.each(data, function (index, item) {
+
+                                selectElement.append(
+                                    `<option value="${item.routingId}">
+                            ${item.routingName}
+                         </option>`
+                                );
+
                             });
-                            $('#SubConGridDivP5New').show();
-                            loadWoP5SubConNew();
+
+                            var routeId = $('#popup5Routing').val();
+
+                            $('#popup5StartingOp').prop('readonly', true);
+                            $('#popup5StartingOp').css('pointer-events', 'none');
+
+                            $('#popup5EndingOp').prop('readonly', true);
+                            $('#popup5EndingOp').css('pointer-events', 'none');
+
+                            api.getbulk(
+                                "/WorkOrder/RoutingSteps?routingId=" + routeId
+                            ).then((steps) => {
+
+                                const startddl = $('#popup5StartingOp');
+                                const endddl = $('#popup5EndingOp');
+
+                                startddl.html("");
+                                endddl.html("");
+
+                                $.each(steps, function (index, item) {
+
+                                    startddl.append(
+                                        `<option value="${item.stepId}">
+                                ${item.stepNumber}
+                             </option>`
+                                    );
+
+                                });
+
+                                const reversed = steps.slice().reverse();
+
+                                $.each(reversed, function (index, item) {
+
+                                    endddl.append(
+                                        `<option value="${item.stepId}">
+                                ${item.stepNumber}
+                             </option>`
+                                    );
+
+                                });
+
+                               
+                            });
+
                         }
-                    }).catch((error) => {
+                        else {
+
+                            selectElement.append(
+                                `<option value="0">--Select--</option>`
+                            );
+
+                            $.each(data, function (index, item) {
+
+                                selectElement.append(
+                                    `<option value="${item.routingId}">
+                            ${item.routingName}
+                         </option>`
+                                );
+
+                            });
+
+                            // Select saved routing
+
+
+                        }
+
                     });
+
                     $('#popup5StartingOp').prop("disabled", false);
                     $('#popup5EndingOp').prop("disabled", false);
+
+                    //====================================
+                    // Make From
+                    //====================================
+
+                    $("#ddlMakeFromPopup5").empty();
+
+                    api.get(
+                        "/masters/SortedMPMakeFromListeditwo?partId=" +
+                        partid
+                    )
+                        .then((data) => {
+
+                            const uniqueMPF =
+                                [...new Set(data.map(x => x.mpPartId))]
+                                    .map(id => data.find(x => x.mpPartId === id));
+
+                            $("#ddlMakeFromPopup5").append(
+                                "<option value=''>-- Select Make From --</option>"
+                            );
+
+                            uniqueMPF.forEach(function (mpm) {
+
+                                $("#ddlMakeFromPopup5").append(
+                                    "<option value='" + mpm.mpPartId + "'>" +
+                                    mpm.inputPartNo +
+                                    " / " +
+                                    mpm.mfDescription +
+                                    "</option>"
+                                );
+
+                            });
+
+                            if (uniqueMPF.length === 1) {
+
+                                $("#ddlMakeFromPopup5")
+                                    .val(uniqueMPF[0].mpPartId)
+                                    .prop("disabled", true);
+                            }
+                            else {
+
+                                $("#ddlMakeFromPopup5")
+                                    .prop("disabled", true);
+                            }
+                            //$('#singleRouting')
+                            //    .val(wo.routingId)
+                            //    .trigger('change');
+
+                            setTimeout(function () {
+
+                                //$('#singleStartOpNo').val(wo.startingOpNo);
+                                //$('#singleEndOpNo').val(wo.endingOpNo);
+
+                            }, 1500);
+                        });
+
                 }
                 else {
-                    const selectElement = $('#popup5Routing');
-                    selectElement.html("");
-                    selectElement.prop("disabled", true);
-                    $('#SubConGridDivP5New').hide();
-                    $('#P5DivRouting').hide();
-                    $('#popup5StartingOp').html("").prop("disabled", true);
-                    $('#popup5EndingOp').html("").prop("disabled", true);
+
+                    $("#P5DivRouting").hide();
+
+                  
+
+                    $('#popup5Routing')
+                        .html("")
+                        .prop("disabled", true);
+
+                    $('#popup5StartingOp')
+                        .html("")
+                        .prop("disabled", true);
+
+                    $('#popup5EndingOp')
+                        .html("")
+                        .prop("disabled", true);
                 }
             }
             else {
@@ -1267,7 +1482,12 @@ $(document).ready(function () {
                 api.get("/WorkOrder/SplitWo?woidstr=" + woid + "&initialDate=" + initialDt.toISOString() + "&numDays=" + splitnumber + "&quantity=" + qnty + "&salersorderId=" + soid + "&partId=" + partid + "&partType=" + parttype + "&soDt=" + soDt.toISOString()).then((data) => {
                     //console.log(data);
                     splitwos.push(...data);
-                    if (splitwos.length > 0) {
+                    if (splitwos.length > 1) {
+                        $("#popup4SplitParentWOId").val(woid);
+
+                        $("#popup4RecombineDiv").show();
+
+                        $("#popup4RecombineWO").prop("checked", false);
                         //var formattedDt = new Date(Date.parse(WoComplDate.split("-").reverse().join("/")));
                         var formattedDt = new Date(WoComplDate);
                         var inactiveppwo = {
@@ -1287,7 +1507,7 @@ $(document).ready(function () {
                             reloadOption: "inactive",
                             status: parseInt(0),
                             active: 2,
-                            for_Ref : 'Y'
+                            for_Ref: 'Y'
                         };
 
                         api.post("/WorkOrder/ProductionPlanPost", inactiveppwo).then((data) => {
@@ -1295,13 +1515,68 @@ $(document).ready(function () {
                         }).catch((error) => {
                         });
                     }
+                    else {
+                        $("#popup4RecombineDiv").hide();
+                    }
                     loadWO();
+                    var splitSumQty = 0;
                     var tablebody = $("#Popup4Grid tbody");
                     $(tablebody).html("");//empty tbody
 
                     for (i = 0; i < splitwos.length; i++) {
+                        splitSumQty += Number(splitwos[i].calcWOQty || 0);
                         $(tablebody).append(AppUtil.ProcessTemplateData("Popup4GridRow", splitwos[i]));
                     }
+                    $("#popup4SplitSumQty").val(splitSumQty);
+                    $('input[name="popup4Radiobtn"]').prop('disabled', true);
+
+                    $('#numbersplitwo').prop('disabled', true);
+
+                    $('#popup4SaveWo').prop('disabled', true);
+
+                    
+                });
+                $('#popup4RecombineWO').off('change');
+
+                $('#popup4RecombineWO').on('change', function () {
+
+                    if ($(this).is(':checked')) {
+
+                        var parentWOId =
+                            $('#popup4SplitParentWOId').val();
+
+                        if (!confirm(
+                            'Recombine all split WOs into a single WO?'
+                        )) {
+                            $(this).prop('checked', false);
+                            return;
+                        }
+
+                        api.post('/WorkOrder/RecombineSplitWO?parentWOId=' + parentWOId)
+                            .then((data) => {
+
+                                alert('WO recombined successfully');
+                                var tablebody = $("#Popup6Grid tbody");
+                                $(tablebody).html("");//empty tbody
+                                $('#popup4RecombineDiv').hide();
+                                $('#popup4').modal('hide');
+                                $('input[name="popup4Radiobtn"]').prop('disabled', false);
+
+                                $('#numbersplitwo').prop('disabled', false);
+                                $("#popup4SplitSumQty").val(0);
+                                $('#popup4SaveWo').prop('disabled', false);
+
+                              
+                                loadWO();
+
+                            })
+                            .catch((error) => {
+
+                                console.error(error);
+
+                            });
+                    }
+
                 });
                
             }
@@ -1311,15 +1586,17 @@ $(document).ready(function () {
 
 
         var showpopup5 = false;
-        var planwoqty = $('#popup6CalcWoQnty').val();
+        var calcwoqty = $('#popup6CalcWoQnty').val();
+        var planwoqty = $('#popup6PlanWoQnty').val();
+        var bal = $('#popup6BalQnty').val();
         var qntyOnhand = $('#popup6QntyOnHand').val();
         var wonumber = $('#popup6WoNumber').text();
         var ppid = $('#popup6ppid').val();
         var woid = $('#popup6woid').val();
         var soid = $('#popup6soid').val();
         var partid = $('#popup6partId').val();
-        var parttype = $('#popup6partType').val();
-        if (parttype == "1") {
+        var parttype = parseInt($('#popup6partType').val());
+        if (parttype === 1) {
             $('#popup6message').show();
         }
         else {
@@ -1441,59 +1718,21 @@ $(document).ready(function () {
 
         $('#popup6CreateWO').on('click', function () {
 
-            var rows = $('.popup6wochk');
-
-            var foundUnchecked = false;
-            var invalidSequence = false;
-
-            rows.each(function () {
-
-                if (!$(this).is(':checked')) {
-
-                    foundUnchecked = true;
-
-                }
-                else if (foundUnchecked) {
-
-                    invalidSequence = true;
-                }
-            });
-
-            if (invalidSequence) {
-
-                alert('Work Orders must be selected sequentially.');
-
-                return;
-            }
-
-            var selectedIds = [];
-
-            $('.popup6wochk:checked').each(function () {
-
-                selectedIds.push($(this).data('woid'));
-
-            });
-
-            if (selectedIds.length === 0) {
-
-                alert('Please select at least one WO.');
-
-                return;
-            }
-
-            console.log(selectedIds);
+           
             if (showpopup5) {
                 $('#popup5').modal('show');
                 $("#pup5PatNo").text(partNo);
                 //$("#popup5WoComplDtField").val(WoComplDate);
-                $("#popup5CalcWoQnty").val(planwoqty);
+                $("#popup5CalcWoQnty").val(calcwoqty);
+                
                 $("#popup5PlanWoQntyField").val(planwoqty);
                 var formattedDate = WoComplDate.split("-").reverse().join("/");
-                document.getElementById('popup5WoComplDtField').value = formattedDate;
+                document.getElementById('popup5WoComplDtField').value = WoComplDate;
                 //$("#ManualPlanWoQty").val(planwoqty);
                 $('#P5DivRouting').show();
                 $("#popup5ppid").val(ppid);
                 $("#popup5woid").val(woid);
+                $("#popup5popupId").val(6);
                 $("#popup5soid").val(soid);
                 $("#popup5partId").val(partid);
                 $("#popup5partType").val(parttype);
@@ -1504,52 +1743,223 @@ $(document).ready(function () {
                 $("#popup5QntyOnHand").val(qntyOnhand);
                 $("#popup5BalQnty").val(balmaf);
                 $("#popup5PlanWoQnty").val(balmaf);
-                if (parttype === "1") {
-                    api.getbulk("/WorkOrder/GetRoutings?manufPartId=" + partid).then((data) => {
-                        //console.log(data);
+                if (parttype === 1) {
+
+                    $("#P5DivRouting").show().addClass("row");
+
+                    api.getbulk(
+                        "/WorkOrder/GetRoutings?manufPartId=" +
+                        parseInt(partid)
+                    ).then((data) => {
+
                         const selectElement = $('#popup5Routing');
+
                         selectElement.prop("disabled", false);
-                        $.each(data, (index, item) => {
-                            selectElement.html("");
-                            //selectElement.append(`<option value="0">--Select--</option>`);
-                            selectElement.append(`<option value="${item.routingId}">${item.routingName}</option>`);
-                        });
-                        if (data.length == 1) {
-                            api.getbulk("/WorkOrder/RoutingSteps?routingId=" + data[0].routingId).then((data) => {
-                                //console.log(data);
-                                const selectElement = $('#popup5StartingOp');
-                                const selectEndOpNo = $('#popup5EndingOp');
-                                $.each(data, (index, item) => {
-                                    selectElement.html("");
-                                    selectElement.append(`<option value="${item.stepId}">${item.stepOperation}</option>`);
-                                });
-                                const reversedData = data.slice().reverse();
-                                selectEndOpNo.html('');
-                                $.each(reversedData, (index, item) => {
-                                    selectEndOpNo.append(`<option value="${item.stepId}">${item.stepOperation}</option>`);
-                                });
-                            }).catch((error) => {
-                                console.error(error);
+                        selectElement.html("");
+
+                        if (data.length === 1) {
+
+                            $('#popup5Routing').prop('readonly', true);
+                            $('#popup5Routing').css('pointer-events', 'none');
+
+                            $.each(data, function (index, item) {
+
+                                selectElement.append(
+                                    `<option value="${item.routingId}">
+                            ${item.routingName}
+                         </option>`
+                                );
+
                             });
-                            $('#SubConGridDivP5New').show();
-                            loadWoP5SubConNew();
+
+                            var routeId = $('#popup5Routing').val();
+
+                            $('#popup5StartingOp').prop('readonly', true);
+                            $('#popup5StartingOp').css('pointer-events', 'none');
+
+                            $('#popup5EndingOp').prop('readonly', true);
+                            $('#popup5EndingOp').css('pointer-events', 'none');
+
+                            api.getbulk(
+                                "/WorkOrder/RoutingSteps?routingId=" + routeId
+                            ).then((steps) => {
+
+                                const startddl = $('#popup5StartingOp');
+                                const endddl = $('#popup5EndingOp');
+
+                                startddl.html("");
+                                endddl.html("");
+
+                                $.each(steps, function (index, item) {
+
+                                    startddl.append(
+                                        `<option value="${item.stepId}">
+                                ${item.stepNumber}
+                             </option>`
+                                    );
+
+                                });
+
+                                const reversed = steps.slice().reverse();
+
+                                $.each(reversed, function (index, item) {
+
+                                    endddl.append(
+                                        `<option value="${item.stepId}">
+                                ${item.stepNumber}
+                             </option>`
+                                    );
+
+                                });
+
+                               
+
+                            });
+
                         }
-                    }).catch((error) => {
+                        else {
+
+                            selectElement.append(
+                                `<option value="0">--Select--</option>`
+                            );
+
+                            $.each(data, function (index, item) {
+
+                                selectElement.append(
+                                    `<option value="${item.routingId}">
+                            ${item.routingName}
+                         </option>`
+                                );
+
+                            });
+
+                            // Select saved routing
+
+
+                        }
+
                     });
+
                     $('#popup5StartingOp').prop("disabled", false);
                     $('#popup5EndingOp').prop("disabled", false);
+
+                    //====================================
+                    // Make From
+                    //====================================
+
+                    $("#ddlMakeFromPopup5").empty();
+
+                    api.get(
+                        "/masters/SortedMPMakeFromListeditwo?partId=" +
+                        partid
+                    )
+                        .then((data) => {
+
+                            const uniqueMPF =
+                                [...new Set(data.map(x => x.mpPartId))]
+                                    .map(id => data.find(x => x.mpPartId === id));
+
+                            $("#ddlMakeFromPopup5").append(
+                                "<option value=''>-- Select Make From --</option>"
+                            );
+
+                            uniqueMPF.forEach(function (mpm) {
+
+                                $("#ddlMakeFromPopup5").append(
+                                    "<option value='" + mpm.mpPartId + "'>" +
+                                    mpm.inputPartNo +
+                                    " / " +
+                                    mpm.mfDescription +
+                                    "</option>"
+                                );
+
+                            });
+
+                            if (uniqueMPF.length === 1) {
+
+                                $("#ddlMakeFromPopup5")
+                                    .val(uniqueMPF[0].mpPartId)
+                                    .prop("disabled", true);
+                            }
+                            else {
+
+                                $("#ddlMakeFromPopup5")
+                                    .prop("disabled", true);
+                            }
+                            //$('#singleRouting')
+                            //    .val(wo.routingId)
+                            //    .trigger('change');
+
+                            setTimeout(function () {
+
+                                //$('#singleStartOpNo').val(wo.startingOpNo);
+                                //$('#singleEndOpNo').val(wo.endingOpNo);
+
+                            }, 1500);
+                        });
+
                 }
                 else {
-                    const selectElement = $('#popup5Routing');
-                    selectElement.html("");
-                    selectElement.prop("disabled", true);
-                    $('#SubConGridDivP5New').hide();
-                    $('#P5DivRouting').hide();
-                    $('#popup5StartingOp').html("").prop("disabled", true);
-                    $('#popup5EndingOp').html("").prop("disabled", true);
+
+                    $("#P5DivRouting").hide();
+
+
+
+                    $('#popup5Routing')
+                        .html("")
+                        .prop("disabled", true);
+
+                    $('#popup5StartingOp')
+                        .html("")
+                        .prop("disabled", true);
+
+                    $('#popup5EndingOp')
+                        .html("")
+                        .prop("disabled", true);
                 }
             }
             else {
+                var rows = $('.popup6wochk');
+
+                var foundUnchecked = false;
+                var invalidSequence = false;
+
+                rows.each(function () {
+
+                    if (!$(this).is(':checked')) {
+
+                        foundUnchecked = true;
+
+                    }
+                    else if (foundUnchecked) {
+
+                        invalidSequence = true;
+                    }
+                });
+
+                if (invalidSequence) {
+
+                    alert('Work Orders must be selected sequentially.');
+
+                    return;
+                }
+
+                var selectedIds = [];
+
+                $('.popup6wochk:checked').each(function () {
+
+                    selectedIds.push($(this).data('woid'));
+
+                });
+
+                if (selectedIds.length === 0) {
+
+                    alert('Please select at least one WO.');
+
+                    return;
+                }
+
+                console.log(selectedIds);
                 var qnty = parseInt(planwoqty);
                 var splitnumber = parseInt(document.getElementById("numbersplitwopopup6").value);
                 //var soDt = new Date(Date.parse(SoComplDate.split("-").reverse().join("/")));
@@ -1722,6 +2132,30 @@ $(document).ready(function () {
         }).catch((error) => {
             console.error(error);
         });
+        api.getbulk("/WorkOrder/GetRoutingById?routingId=" + routeId)
+            .then((routing) => {
+                 const mkPartId = routing.mkPartId;
+                if (mkPartId) {
+
+                    $('#ddlMakeFromPopup5') .val(mkPartId)    .trigger('change');
+
+                }
+                else {
+
+                    console.log("MkPartId is empty");
+
+                    $('#ddlMakeFromPopup5').val("");
+
+                }
+
+            })
+            .catch((error) => {
+
+                console.error("GetRoutingById Error:", error);
+
+                $('#ddlMakeFromPopup5').val("");
+
+            });
     });
     $('#popup5').on('hidden.bs.modal', function (event) {
 
@@ -1778,12 +2212,14 @@ $(document).ready(function () {
     $("#popup5SaveWo").on("click", function () {
         var ppid = parseInt($("#popup5ppid").val());
         var woid = parseInt($("#popup5woid").val());
+        var popup = parseInt($("#popup5popupId").val());
         var soid = parseInt($("#popup5soid").val());
         var partid = parseInt($("#popup5partId").val());
         var parttype = parseInt($("#popup5partType").val());
         var wostatus = parseInt($("#popup5Status").val());
         var soqty = parseInt($("#popup5CalcWoQnty").val());
         var planWoQty = parseInt($("#popup5PlanWoQntyField").val());
+        var makefromid = parseInt($("#ddlMakeFromPopup5").val());
         var wonumber = $("#popup5WoNumberField").val();
         var WoComplDate = new Date(Date.parse($('#popup5WoComplDtField').val()));
         var formattedDate;
@@ -1813,40 +2249,32 @@ $(document).ready(function () {
             //}
         }
 
-        if (planWoQty < soqty) {
-            alert("Plan Wo Qnty Should Be Greater Or Equal To Calc. WO Qnty.");
-            return false;
-        }
+        //if (planWoQty < soqty) {
+        //    alert("Plan Wo Qnty Should Be Greater Or Equal To Calc. WO Qnty.");
+        //    return false;
+        //}
 
         var rowData = {
             productionPlanId: parseInt(ppid),
-            woid: parseInt(woid),
-            salesOrderId: parseInt(soid),
-            wonumber: wonumber,
-            partId: parseInt(partid),
-            partType: parseInt(parttype),
-            parentlevel: '',
-            calcWOQty: parseInt(planWoQty),
+           
             planCompletionDate: formattedDate,
             routingId: parseInt(routingid),
-            startingOpNo: parseInt(startingOpNo),
-            endingOpNo: parseInt(endingOpNo),
-            reloadOption: "Edit",
-            status: parseInt(wostatus)
+            input_Part_No: parseInt(makefromid),
+            
         };
 
-        api.post("/WorkOrder/ProductionPlanPost", rowData).then((data) => {
-            //console.log(data);
-            resultData.push(...data);
-            //$('#popup5').modal('hide');
-            loadWoP5SubConNew();
-            loadWO();
-            var tablebody = $("#Popup4Grid tbody");
-            $(tablebody).html("");//empty tbody
-
-            for (i = 0; i < resultData.length; i++) {
-                $(tablebody).append(AppUtil.ProcessTemplateData("Popup4GridRow", resultData[i]));
+        api.post("/WorkOrder/ProductionPlanPostchild", rowData).then((data) => {
+           
+           // resultData.push(...data);
+            $('#popup5').modal('hide');
+            if (popup == 4) {
+                $('#popup4').modal('hide');
             }
+            if (popup == 6) {
+                $('#popup6').modal('hide');
+            }
+            loadWO();
+          
         }).catch((error) => {
         });
 
@@ -1858,7 +2286,10 @@ $(document).ready(function () {
         var workOrderId = relatedTarget.data("workorderid");
         var salesOrderId = relatedTarget.data("salesorderid");
         var woNumber = relatedTarget.data("wonumber");
-        var partNo = relatedTarget.data("partno");
+        var popuop = relatedTarget.data("popup");
+        var routingId = relatedTarget.data("routingid");
+        //var partNo = relatedTarget.data("partno");
+        var partNo = $("#popup4PartNo").val();
         var planCompletionDateStr = relatedTarget.data("plancompletiondatestr");
         var partId = relatedTarget.data("partid");
         var partType = relatedTarget.data("parttype");
@@ -1867,9 +2298,12 @@ $(document).ready(function () {
         var woNumber = relatedTarget.data("wonumber");
         var wostatus = relatedTarget.data("wostatus");
         var reloadoption = relatedTarget.data("pfreloadoption");
+        $("#popup5EditWoComplDtField").val(
+            planCompletionDateStr.split("-").reverse().join("-")
+        );
         $("#popup5EditPatNo").text(partNo);
         $("#popup5EditWoNumber").text(woNumber);
-        $("#popup5WoComplDtField").val(planCompletionDateStr);
+       // $("#popup5WoComplDtField").val(planCompletionDateStr);
         $("#popup5EditCalcWoQnty").val(planWOQty);
         $("#popup5EditPlanWoQntyField").val(planWOQty);
         $("#popup5Editwoid").val(workOrderId);
@@ -1886,134 +2320,269 @@ $(document).ready(function () {
         var baltomanuf = planWOQty - 0;
         $("#popup5EditBalQnty").val(baltomanuf);
         $("#popup5EditPlanWoQnty").val(baltomanuf);
+        $("#popup5Editpopupid").val(popuop);
 
 
+        
         if (partType === 1) {
-            $('#SubConGridDivP5Edit').show();
-            $('#P5EditDivRouting').show();
-            loadWoP5SubConNew();
-            api.getbulk("/WorkOrder/GetRoutings?manufPartId=" + partId).then((data) => {
-                //console.log(data);
+
+            $("#P5EditDivRouting").show().addClass("row");
+           ;
+
+            api.getbulk(
+                "/WorkOrder/GetRoutings?manufPartId=" +
+                parseInt(partId)
+            ).then((data) => {
+
                 const selectElement = $('#popup5EditRouting');
+
                 selectElement.prop("disabled", false);
-                $.each(data, (index, item) => {
-                    selectElement.html("");
-                    //selectElement.append(`<option value="0">--Select--</option>`);
-                    selectElement.append(`<option value="${item.routingId}">${item.routingName}</option>`);
-                });
-                if (data.length == 1) {
-                    api.getbulk("/WorkOrder/RoutingSteps?routingId=" + data[0].routingId).then((data) => {
-                        //console.log(data);
-                        const selectElement = $('#popup5EditStartingOp');
-                        const selectEndOpNo = $('#popup5EditEndingOp');
-                        $.each(data, (index, item) => {
-                            selectElement.html("");
-                            selectElement.append(`<option value="${item.stepId}">${item.stepOperation}</option>`);
-                        });
-                        const reversedData = data.slice().reverse();
-                        selectEndOpNo.html('');
-                        $.each(reversedData, (index, item) => {
-                            selectEndOpNo.append(`<option value="${item.stepId}">${item.stepOperation}</option>`);
-                        });
-                    }).catch((error) => {
-                        console.error(error);
+                selectElement.html("");
+
+                if (data.length === 1) {
+
+                    $('#popup5EditRouting').prop('readonly', true);
+                    $('#popup5EditRouting').css('pointer-events', 'none');
+
+                    $.each(data, function (index, item) {
+
+                        selectElement.append(
+                            `<option value="${item.routingId}">
+                            ${item.routingName}
+                         </option>`
+                        );
+
                     });
-                    loadWoP5SubConEdit();
+
+                    var routeId = $('#singleRouting').val();
+
+                    $('#popup5EditStartingOp').prop('readonly', true);
+                    $('#popup5EditStartingOp').css('pointer-events', 'none');
+
+                    $('#popup5EditEndingOp').prop('readonly', true);
+                    $('#popup5EditEndingOp').css('pointer-events', 'none');
+
+                    api.getbulk(
+                        "/WorkOrder/RoutingSteps?routingId=" + routeId
+                    ).then((steps) => {
+
+                        const startddl = $('#popup5EditStartingOp');
+                        const endddl = $('#popup5EditEndingOp');
+
+                        startddl.html("");
+                        endddl.html("");
+
+                        $.each(steps, function (index, item) {
+
+                            startddl.append(
+                                `<option value="${item.stepId}">
+                                ${item.stepNumber}
+                             </option>`
+                            );
+
+                        });
+
+                        const reversed = steps.slice().reverse();
+
+                        $.each(reversed, function (index, item) {
+
+                            endddl.append(
+                                `<option value="${item.stepId}">
+                                ${item.stepNumber}
+                             </option>`
+                            );
+
+                        });
+
+                       // loadWoP3SubConSIngle();
+
+                    });
+
                 }
-            }).catch((error) => {
+                else {
+
+                    selectElement.append(
+                        `<option value="0">--Select--</option>`
+                    );
+
+                    $.each(data, function (index, item) {
+
+                        selectElement.append(
+                            `<option value="${item.routingId}">
+                            ${item.routingName}
+                         </option>`
+                        );
+
+                    });
+
+                    // Select saved routing
+
+
+                }
+
             });
+
             $('#popup5EditStartingOp').prop("disabled", false);
             $('#popup5EditEndingOp').prop("disabled", false);
-            $('#ddlMakeFromPopup5Edit').empty();
-            var altmanufpartid = partId;
-            api.get("/masters/SortedMPMakeFromListeditwo?partId=" + altmanufpartid)
+
+            //====================================
+            // Make From
+            //====================================
+
+            $("#ddlMakeFromPopup5Edit").empty();
+
+            api.get(
+                "/masters/SortedMPMakeFromListeditwo?partId=" +
+                partId
+            )
                 .then((data) => {
-                    console.log(data);
-                    var sortedMPF = data;
 
-                    // REMOVE DUPLICATES
-                    const uniqueMPF = [...new Set(sortedMPF.map(x => x.mpPartId))]
-                        .map(mpPartId => {
-                            return sortedMPF.find(x => x.mpPartId === mpPartId);
-                        });
+                    const uniqueMPF =
+                        [...new Set(data.map(x => x.mpPartId))]
+                            .map(id => data.find(x => x.mpPartId === id));
 
-                    // DEFAULT OPTION
                     $("#ddlMakeFromPopup5Edit").append(
                         "<option value=''>-- Select Make From --</option>"
                     );
 
-                    // BIND DATA
                     uniqueMPF.forEach(function (mpm) {
 
                         $("#ddlMakeFromPopup5Edit").append(
                             "<option value='" + mpm.mpPartId + "'>" +
-                            mpm.inputPartNo + " / " + mpm.mfDescription +
+                            mpm.inputPartNo +
+                            " / " +
+                            mpm.mfDescription +
                             "</option>"
                         );
 
                     });
 
-                    // =========================================
-                    // IF ONLY ONE VALUE
-                    // AUTO SELECT + DISABLE
-                    // =========================================
-
                     if (uniqueMPF.length === 1) {
 
-                        $("#ddlMakeFromPopup5Edit").val(uniqueMPF[0].mpPartId);
-
-                        $("#ddlMakeFromPopup5Edit").prop("disabled", true);
-
+                        $("#ddlMakeFromPopup5Edit")
+                            .val(uniqueMPF[0].mpPartId)
+                            .prop("disabled", true);
                     }
                     else {
 
-                        $("#ddlMakeFromPopup5Edit").prop("disabled", false);
-
+                        $("#ddlMakeFromPopup5Edit")
+                            .prop("disabled", true);
                     }
+                    //$('#popup5EditRouting')
+                    //    .val(routingId)
+                    //    .trigger('change');
 
-                })
-                .catch((error) => {
+                    setTimeout(function () {
 
-                    AppUtil.HandleError("", error);
+                        //$('#popup5EditStartingOp').val(wo.startingOpNo);
+                        //$('#popup5EditEndingOp').val(wo.endingOpNo);
 
+                    }, 1500);
                 });
 
         }
         else {
-            const selectElement = $('#popup5EditRouting');
-            selectElement.html("");
-            $('#P5EditDivRouting').hide();
-            $('#SubConGridDivP5Edit').hide();
-            selectElement.prop("disabled", true);
-            $('#popup5EditStartingOp').html("").prop("disabled", true);
-            $('#popup5EditEndingOp').html("").prop("disabled", true);
-        }
 
+            $("#P5EditDivRouting").hide();
+
+            
+
+            $('#popup5EditRouting')
+                .html("")
+                .prop("disabled", true);
+
+            $('#popup5EditStartingOp')
+                .html("")
+                .prop("disabled", true);
+
+            $('#popup5EditEndingOp')
+                .html("")
+                .prop("disabled", true);
+        }
     });
 
+    //$('#popup5EditRouting').on('change', (e) => {
+    //    const routeId = $(e.target).val();
+    //    // make an API call to get data for select2 based on the selected studentId
+    //    api.getbulk("/WorkOrder/RoutingSteps?routingId=" + routeId).then((data) => {
+    //        //console.log(data);
+    //        const selectElement = $('#popup5EditStartingOp');
+    //        const selectEndOpNo = $('#popup5EditEndingOp');
+    //        $.each(data, (index, item) => {
+    //            selectElement.html("");
+    //            selectElement.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+    //        });
+    //        const reversedData = data.slice().reverse();
+    //        selectEndOpNo.html('');
+    //        $.each(reversedData, (index, item) => {
+    //            selectEndOpNo.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+    //        });
+    //    }).catch((error) => {
+    //        //console.error(error);
+    //    });
+    //});
     $('#popup5EditRouting').on('change', (e) => {
         const routeId = $(e.target).val();
-        // make an API call to get data for select2 based on the selected studentId
+       
+
         api.getbulk("/WorkOrder/RoutingSteps?routingId=" + routeId).then((data) => {
             //console.log(data);
+            //const uniqueData = [...new Set(data.map(item => item.stepOperation))];
+            const uniqueData = data.filter((item, index, self) =>
+                self.findIndex((t) => t.stepOperation === item.stepOperation) === index
+            );
             const selectElement = $('#popup5EditStartingOp');
             const selectEndOpNo = $('#popup5EditEndingOp');
-            $.each(data, (index, item) => {
-                selectElement.html("");
-                selectElement.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+            selectElement.html("");
+            $.each(uniqueData, (index, item) => {
+                selectElement.append(`<option value="${item.stepId}">${item.stepNumber}</option>`);
             });
-            const reversedData = data.slice().reverse();
+            const reversedData = uniqueData.slice().reverse();
             selectEndOpNo.html('');
             $.each(reversedData, (index, item) => {
-                selectEndOpNo.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+                selectEndOpNo.append(`<option value="${item.stepId}">${item.stepNumber}</option>`);
             });
         }).catch((error) => {
-            //console.error(error);
+            console.error(error);
         });
-    });
+        api.getbulk("/WorkOrder/GetRoutingById?routingId=" + routeId)
+            .then((routing) => {
 
+
+
+                const mkPartId = routing.mkPartId;
+
+
+
+                if (mkPartId) {
+
+
+
+                    $('#ddlMakeFromPopup5Edit')
+                        .val(mkPartId)
+                        .trigger('change');
+
+                }
+                else {
+
+                    console.log("MkPartId is empty");
+
+                    $('#ddlMakeFromPopup5Edit').val("");
+
+                }
+
+            })
+            .catch((error) => {
+
+                console.error("GetRoutingById Error:", error);
+
+                $('#ddlMakeFromPopup5Edit').val("");
+
+            });
+    });
     $("#popup5EditSaveWo").on("click", function () {
         var ppid = parseInt($("#popup5Editppid").val());
+        var popup = parseInt($("#popup5Editpopupid").val());
         var woid = parseInt($("#popup5Editwoid").val());
         var soid = parseInt($("#popup5Editsoid").val());
         var partid = parseInt($("#popup5EditpartId").val());
@@ -2045,20 +2614,13 @@ $(document).ready(function () {
             }
         }
 
-        if (planWoQty < soqty) {
-            alert("Plan Wo Qnty Should Be Greater Or Equal To Calc. WO Qnty.");
-            return false;
-        }
+        //if (planWoQty < soqty) {
+        //    alert("Plan Wo Qnty Should Be Greater Or Equal To Calc. WO Qnty.");
+        //    return false;
+        //}
 
         var rowData = {
             productionPlanId: parseInt(ppid),
-            //woId: parseInt(woid),
-            salesOrderId: parseInt(soid),
-            wonumber: wonumber,
-            partId: parseInt(partid),
-            partType: parseInt(parttype),
-            parentlevel: '',
-            calcWOQty: parseInt(planWoQty),
             planCompletionDate: formattedDate,
             routingId: parseInt(routingid),
             startingOpNo: parseInt(startingOpNo),
@@ -2068,13 +2630,14 @@ $(document).ready(function () {
             input_Part_No: makeFromId
         };
 
-        api.post("/WorkOrder/ProductionPlanPost", rowData).then((data) => {
+        api.post("/WorkOrder/ProductionPlanPostchild", rowData).then((data) => {
             //console.log(data);
-            resultData.push(data);
-            loadWoP5SubConEdit();
-            //$('#popup5Edit').modal('hide');
-            loadWO();
-            reloadWO(reloadoption, partid);
+            //resultData.push(data);
+            //loadWoP5SubConEdit();
+            loadSplitWOs(ppid, popup);
+            $('#popup5Edit').modal('hide');
+            //loadWO();
+            //reloadWO(reloadoption, partid);
         }).catch((error) => {
         });
 
@@ -3966,11 +4529,15 @@ function EditWo(element) {
     var salesOrderId = relatedTarget.data("salesorderid");
     var woNumber = relatedTarget.data("wonumber");
     var partNo = relatedTarget.data("partno");
+    var partdesc = relatedTarget.data("partdesc");
     var planCompletionDateStr = relatedTarget.data("plancompletiondatestr");
     var partId = relatedTarget.data("partid");
     var partType = relatedTarget.data("parttype");
     var parentLevel = relatedTarget.data("parentlevel");
-    var planWOQty = relatedTarget.data("calwoqty");
+    var calcWOQty = relatedTarget.data("calwoqty");
+    var balsoqty = relatedTarget.data("balsoqty");
+    var planWOQty = relatedTarget.data("planwoqty");
+    var qtyonhand = relatedTarget.data("qtyonhand");
     var woNumber = relatedTarget.data("wonumber");
     var wostatus = relatedTarget.data("wostatus");
     var ppid = relatedTarget.data("ppid");
@@ -4012,10 +4579,13 @@ function EditWo(element) {
                         $('#popup2').modal('hide');
                         document.getElementById('WoComplDate').value = planCompletionDateStr.split("-").reverse().join("-");
                         document.getElementById('p1planComplDate').value = planCompletionDateStr.split("-").reverse().join("-");
-                        $('#PlanWoQty').val(0);
-                        $('#SoQty').val(planWOQty);
+                        $('#PlanWoQty').val(planWOQty);
+                        $('#SoQty').val(calcWOQty);
+                        $('#qtyonhand').val(qtyonhand);
+                        $('#BalQty').val(calcWOQty - qtyonhand);
                         $('#woNumber').text(woNumber);
                         $('#partNo').text(partNo);
+                        $('#P1partdesc').text(partdesc);
                         $('#p1ppid').val(ppid);
                         $('#WOID').val(workOrderId);
                         $('#SalesOrderId').val(salesOrderId);
@@ -4056,19 +4626,220 @@ function EditWo(element) {
                         }
                     }
                     else if (WOSoTable.length === 1 && partType === 2 && parentLevel == 'Y') {
-                        $('#popup2').modal('show');
-                        $('#p2totalSoQty').val(planWOQty);
-                        $('#p2BalQty').val(0);
-                        $('#p2WoNumber').text(woNumber);
-                        $('#p2PartNo').text(partNo);
-                        $('#p2ppid').val(ppid);
-                        $('#p2WOid').val(workOrderId);
-                        $('#p2SalesOrderId').val(salesOrderId);
-                        $('#p2PartId').val(partId);
-                        $('#p2PartType').val(partType);
-                        $('#p2Status').val(wostatus);
-                        $('#p2QtyOnHand').val(0);
-                        $('#p2PlanComplDate').text(planCompletionDateStr.split("-").reverse().join("-"));
+                        $('#popup3').modal('show');
+
+                        $('#p3soNumber').text(woNumber);
+                        $('#p3partNo').text(partNo + partdesc);
+                        $("#singleWoComplDt").val(
+                            planCompletionDateStr.split("-").reverse().join("-")
+                        );
+                        $("#p3woCompletedBy").text(
+                            planCompletionDateStr
+                                ? planCompletionDateStr.split("-").reverse().join("-")
+                                : ""
+                        );
+                        $('#p3ppid').val(ppid);
+                        $('#singleTotalSoQty').val(calcWOQty);
+                        $('#singleBalSoQty').val(balsoqty);
+                        $('#singleQtyOnHand').val(qtyonhand);
+                        $('#singleBalToManuf').val(balsoqty - qtyonhand);
+
+                        $('#singleWoNumber').val(woNumber);
+                        $('#singlePlanWoQty').val(planWOQty);
+
+
+                        if (partType === 1) {
+
+                            $("#popup3divRouting").show().addClass("row");
+                             
+
+                            api.getbulk(
+                                "/WorkOrder/GetRoutings?manufPartId=" +
+                                parseInt(partId)
+                            ).then((data) => {
+
+                                const selectElement = $('#singleRouting');
+
+                                selectElement.prop("disabled", false);
+                                selectElement.html("");
+
+                                if (data.length === 1) {
+
+                                    $('#singleRouting').prop('readonly', true);
+                                    $('#singleRouting').css('pointer-events', 'none');
+
+                                    $.each(data, function (index, item) {
+
+                                        selectElement.append(
+                                            `<option value="${item.routingId}">
+                            ${item.routingName}
+                         </option>`
+                                        );
+
+                                    });
+
+                                    var routeId = $('#singleRouting').val();
+
+                                    $('#singleStartOpNo').prop('readonly', true);
+                                    $('#singleStartOpNo').css('pointer-events', 'none');
+
+                                    $('#singleEndOpNo').prop('readonly', true);
+                                    $('#singleEndOpNo').css('pointer-events', 'none');
+
+                                    api.getbulk(
+                                        "/WorkOrder/RoutingSteps?routingId=" + routeId
+                                    ).then((steps) => {
+
+                                        const startddl = $('#singleStartOpNo');
+                                        const endddl = $('#singleEndOpNo');
+
+                                        startddl.html("");
+                                        endddl.html("");
+
+                                        $.each(steps, function (index, item) {
+
+                                            startddl.append(
+                                                `<option value="${item.stepId}">
+                                ${item.stepNumber}
+                             </option>`
+                                            );
+
+                                        });
+
+                                        const reversed = steps.slice().reverse();
+
+                                        $.each(reversed, function (index, item) {
+
+                                            endddl.append(
+                                                `<option value="${item.stepId}">
+                                ${item.stepNumber}
+                             </option>`
+                                            );
+
+                                        });
+
+                                        
+
+                                    });
+
+                                }
+                                else {
+
+                                    selectElement.append(
+                                        `<option value="0">--Select--</option>`
+                                    );
+
+                                    $.each(data, function (index, item) {
+
+                                        selectElement.append(
+                                            `<option value="${item.routingId}">
+                            ${item.routingName}
+                         </option>`
+                                        );
+
+                                    });
+
+                                    // Select saved routing
+
+
+                                }
+
+                            });
+
+                            $('#singleStartOpNo').prop("disabled", false);
+                            $('#singleEndOpNo').prop("disabled", false);
+
+                            //====================================
+                            // Make From
+                            //====================================
+
+                            $("#ddlmakefrompopup3").empty();
+
+                            api.get(
+                                "/masters/SortedMPMakeFromListeditwo?partId=" +
+                                partId
+                            )
+                                .then((data) => {
+
+                                    const uniqueMPF =
+                                        [...new Set(data.map(x => x.mpPartId))]
+                                            .map(id => data.find(x => x.mpPartId === id));
+
+                                    $("#ddlmakefrompopup3").append(
+                                        "<option value=''>-- Select Make From --</option>"
+                                    );
+
+                                    uniqueMPF.forEach(function (mpm) {
+
+                                        $("#ddlmakefrompopup3").append(
+                                            "<option value='" + mpm.mpPartId + "'>" +
+                                            mpm.inputPartNo +
+                                            " / " +
+                                            mpm.mfDescription +
+                                            "</option>"
+                                        );
+
+                                    });
+
+                                    if (uniqueMPF.length === 1) {
+
+                                        $("#ddlmakefrompopup3")
+                                            .val(uniqueMPF[0].mpPartId)
+                                            .prop("disabled", true);
+                                    }
+                                    else {
+
+                                        $("#ddlmakefrompopup3")
+                                            .prop("disabled", true);
+                                    }
+                                    //$('#singleRouting')
+                                    //    .val(wo.routingId)
+                                    //    .trigger('change');
+
+                                    //setTimeout(function () {
+
+                                    //    $('#singleStartOpNo').val(wo.startingOpNo);
+                                    //    $('#singleEndOpNo').val(wo.endingOpNo);
+
+                                    //}, 1500);
+                                });
+
+                        }
+                        else {
+
+                            $("#popup3divRouting").hide();
+  
+
+                            $('#singleRouting')
+                                .html("")
+                                .prop("disabled", true);
+
+                            $('#singleStartOpNo')
+                                .html("")
+                                .prop("disabled", true);
+
+                            $('#singleEndOpNo')
+                                .html("")
+                                .prop("disabled", true);
+                        }
+
+
+
+
+
+
+                        //$('#p2totalSoQty').val(planWOQty);
+                        //$('#p2BalQty').val(0);
+                        //$('#p2WoNumber').text(woNumber);
+                        //$('#p2PartNo').text(partNo);
+                        //$('#p2ppid').val(ppid);
+                        //$('#p2WOid').val(workOrderId);
+                        //$('#p2SalesOrderId').val(salesOrderId);
+                        //$('#p2PartId').val(partId);
+                        //$('#p2PartType').val(partType);
+                        //$('#p2Status').val(wostatus);
+                        //$('#p2QtyOnHand').val(0);
+                        //$('#p2PlanComplDate').text(planCompletionDateStr.split("-").reverse().join("-"));
                         //popup2show = true;
                     }
                     else {
@@ -4078,11 +4849,11 @@ function EditWo(element) {
 
                             // popup6 assignments
 
-                            $('#popup6CalcWoQnty').val(planWOQty);
-                           // $('#popup6PlanWoQnty').val(planWOQty);
+                            $('#popup6CalcWoQnty').val(calcWOQty);
+                            $('#popup6PlanWoQnty').val(planWOQty);
                             $('#popup6ppid').val(ppid);
-                            $('#popup6QntyOnHand').val(0);
-                            $('#popup6BalQnty').val(0);
+                            $('#popup6QntyOnHand').val(qtyonhand);
+                            $('#popup6BalQnty').val(planWOQty);
                             $('#popup6WoNumber').text(woNumber);
                             $('#popup6PartNo').text(partNo);
                             $('#popup6woid').val(woidstr);
@@ -4096,10 +4867,11 @@ function EditWo(element) {
                         }
                         else {
                             $('#popup4').modal('show');
-                            $('#popup4CalcWoQnty').val(planWOQty);
+                            $('#popup4CalcWoQnty').val(calcWOQty);
                             $('#popup4ppid').val(ppid);
-                            $('#popup4QntyOnHanf').val(0);
-                            $('#popup4BalQnty').val(0);
+                            $('#popup4QntyOnHanf').val(qtyonhand);
+                            $('#popup4BalQnty').val(planWOQty);
+                            $('#popup4PlanWoQnty').val(planWOQty);
                             $('#popup4WoNumber').text(woNumber);
                             $('#popup4StWoNumber').text(woNumber);
                             $('#popup4PartNo').text(partNo);
@@ -4357,3 +5129,159 @@ function ViewCombinedWo(el) {
         }
     });
 }
+
+// i need specify which popup
+function loadSplitWOs(parentWoId,popup) {
+    if (popup == 4) {
+        $("#preloaderblurred").show();
+
+        api.get("/WorkOrder/GetManualSplitWOs?parentWoId=" + parentWoId).then((data) => {
+
+            var tablebody = $("#Popup4Grid tbody");
+            $(tablebody).html("");//empty tbody
+            if (data.length === 0) {
+                // 2. Insert the "No Records Found" row
+                // We assume a standard table has a 6-column span (adjust 'colspan' as needed for your table)
+                const noRecordsRow = `
+                <tr>
+                    <td colspan="20" style="text-align: center; color: #888;">
+                        <strong>No Records Found</strong>
+                    </td>
+                </tr>`;
+                $(tablebody).append(noRecordsRow);
+
+
+            }
+            else {
+
+            }
+
+
+
+            for (i = 0; i < data.length; i++) {
+
+                $(tablebody).append(AppUtil.ProcessTemplateData("Popup4GridRow", data[i]));
+            }
+
+            $("#preloaderblurred").hide();
+
+        }).catch((error) => {
+            $("#preloaderblurred").hide();
+        });
+    }
+    if (popup == 6) {
+        $("#preloaderblurred").show();
+
+        api.get("/WorkOrder/GetManualSplitWOs?parentWoId=" + parentWoId).then((data) => {
+
+            var tablebody = $("#Popup6Grid tbody");
+            $(tablebody).html("");//empty tbody
+            if (data.length === 0) {
+                // 2. Insert the "No Records Found" row
+                // We assume a standard table has a 6-column span (adjust 'colspan' as needed for your table)
+                const noRecordsRow = `
+                <tr>
+                    <td colspan="20" style="text-align: center; color: #888;">
+                        <strong>No Records Found</strong>
+                    </td>
+                </tr>`;
+                $(tablebody).append(noRecordsRow);
+
+
+            }
+            else {
+
+            }
+
+
+
+            for (i = 0; i < data.length; i++) {
+
+                $(tablebody).append(AppUtil.ProcessTemplateData("Popup6GridRow", data[i]));
+            }
+
+            $("#preloaderblurred").hide();
+
+        }).catch((error) => {
+            $("#preloaderblurred").hide();
+        });
+    }
+
+   
+}
+
+$('#popup5Routing').on('change', (e) => {
+    const routeId = $(e.target).val();
+    // make an API call to get data for select2 based on the selected studentId
+    //api.getbulk("/WorkOrder/RoutingSteps?routingId=" + routeId).then((data) => {
+    //    //console.log(data);
+    //    const selectElement = $('#singleStartOpNo');
+    //    const selectEndOpNo = $('#singleEndOpNo');
+    //    $.each(data, (index, item) => {
+    //        selectElement.html("");
+    //        selectElement.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+    //    });
+    //    const reversedData = data.slice().reverse();
+    //    selectEndOpNo.html('');
+    //    $.each(reversedData, (index, item) => {
+    //        selectEndOpNo.append(`<option value="${item.stepOperation}">${item.stepOperation}</option>`);
+    //    });
+    //}).catch((error) => {
+    //    //console.error(error);
+    //});
+
+    api.getbulk("/WorkOrder/RoutingSteps?routingId=" + routeId).then((data) => {
+        //console.log(data);
+        //const uniqueData = [...new Set(data.map(item => item.stepOperation))];
+        const uniqueData = data.filter((item, index, self) =>
+            self.findIndex((t) => t.stepOperation === item.stepOperation) === index
+        );
+        const selectElement = $('#popup5StartingOp');
+        const selectEndOpNo = $('#popup5EndingOp');
+        selectElement.html("");
+        $.each(uniqueData, (index, item) => {
+            selectElement.append(`<option value="${item.stepId}">${item.stepNumber}</option>`);
+        });
+        const reversedData = uniqueData.slice().reverse();
+        selectEndOpNo.html('');
+        $.each(reversedData, (index, item) => {
+            selectEndOpNo.append(`<option value="${item.stepId}">${item.stepNumber}</option>`);
+        });
+    }).catch((error) => {
+        console.error(error);
+    });
+    api.getbulk("/WorkOrder/GetRoutingById?routingId=" + routeId)
+        .then((routing) => {
+
+
+
+            const mkPartId = routing.mkPartId;
+
+
+
+            if (mkPartId) {
+
+
+
+                $('#ddlMakeFromPopup5')
+                    .val(mkPartId)
+                    .trigger('change');
+
+            }
+            else {
+
+                console.log("MkPartId is empty");
+
+                $('#ddlMakeFromPopup5').val("");
+
+            }
+
+        })
+        .catch((error) => {
+
+            console.error("GetRoutingById Error:", error);
+
+            $('#ddlMakeFromPopup5').val("");
+
+        });
+});

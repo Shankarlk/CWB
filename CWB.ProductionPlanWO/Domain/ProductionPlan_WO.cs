@@ -56,5 +56,6 @@ namespace CWB.ProductionPlanWO.Domain
         public long Sim_Seq_No { get; set; }
         public long Calc_Capacity_Reqd { get; set; }
         public long WOLevel { get; set; }
+        public int RedoDetailedPlanning { get; set; }
     }
 }

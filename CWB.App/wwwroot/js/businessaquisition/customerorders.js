@@ -549,6 +549,9 @@ function PostSOHold() {
         //console.log("****PostSOHold****");
         //console.log(data);
         //console.log("****End-PostSOHold****");
+        if (typeof data === "string") {
+            alert(data);
+        }
         var customerOrderId = $('#AggregateCustomerOrderId').val();
         //console.log(customerOrderId);
         LoadSalesOrders(customerOrderId);

@@ -52,6 +52,8 @@
             public const string GetAllInvoiceDispatchList = Base + "/getallinvoicedisplist/{tenantId}";
             public const string PostInvoiceDispList = Base + "/postinvoicedisplist";
             public const string RemoveInvoiceDispList = Base + "/removeinvoicedisp/{tenantId}/{invoicedispatchlistid}";
+
+            public const string RemoveSOallocation = Base + "/removesoallocation/{tenantId}/{invoicedispatchlistid}";
         }
     }
 }

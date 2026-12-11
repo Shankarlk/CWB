@@ -1346,8 +1346,29 @@ $(document).ready(function () {
                 },
                 error: function (xhr, status, error) {
                     // Handle any errors here
-                    console.error("An error occurred:", error);
-                    alert("There was an error saving the file and data.");
+                    //console.error("An error occurred:", error);
+                    //alert("There was an error saving the file and data.");
+                    console.group("PDF Upload Debugging");
+
+                    console.log("Request URL:", this.url);
+                    console.log("HTTP Status:", xhr.status);
+                    console.log("HTTP Status Text:", xhr.statusText);
+                    console.log("AJAX Status:", status);
+                    console.log("Error:", error);
+
+                    console.log("Response Text:", xhr.responseText);
+
+                    if (xhr.responseJSON) {
+                        console.log("Response JSON:", xhr.responseJSON);
+                    }
+
+                    console.log("Response Headers:", xhr.getAllResponseHeaders());
+
+                    console.log("Request Settings:", this);
+
+                    console.groupEnd();
+
+                    alert("PDF upload failed. Check browser Console (F12) for details.");
                 }
             });
         } else {

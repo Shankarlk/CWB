@@ -280,6 +280,8 @@ namespace CWB.ProductionPlanWO.Utils
                .ForMember(m => m.Consolidation_Flag, m => m.MapFrom(src => src.Consolidation_Flag))
                .ForMember(m => m.Freeze, m => m.MapFrom(src => src.Freeze))
                .ForMember(m => m.Active, m => m.MapFrom(src => src.Active))
+               .ForMember(m => m.AddnOtyUser, m => m.MapFrom(src => src.AddnOtyUser))
+               .ForMember(m => m.RedoDetailedPlanning, m => m.MapFrom(src => src.RedoDetailedPlanning))
                .ForMember(m => m.WODate, m => m.MapFrom(src => src.WODate));
 
             CreateMap<ProductionPlan_WOVM, ProductionPlan_WO>()
@@ -311,6 +313,8 @@ namespace CWB.ProductionPlanWO.Utils
                .ForMember(m => m.Consolidation_Flag, m => m.MapFrom(src => src.Consolidation_Flag))
                .ForMember(m => m.Freeze, m => m.MapFrom(src => src.Freeze))
                .ForMember(m => m.Active, m => m.MapFrom(src => src.Active))
+               .ForMember(m => m.AddnOtyUser, m => m.MapFrom(src => src.AddnOtyUser))
+               .ForMember(m => m.RedoDetailedPlanning, m => m.MapFrom(src => src.RedoDetailedPlanning))
                .ForMember(m => m.WODate, m => m.MapFrom(src => src.WODate));
 
 
@@ -866,8 +870,12 @@ namespace CWB.ProductionPlanWO.Utils
           .ForMember(m => m.Verification_done_by, m => m.MapFrom(src => src.Verification_done_by))
           .ForMember(m => m.Verified_Cutoff_Comment, m => m.MapFrom(src => src.Verified_Cutoff_Comment))
           .ForMember(m => m.Cust_comment, m => m.MapFrom(src => src.Cust_comment))
+          .ForMember(m => m.Containment_Action, m => m.MapFrom(src => src.Containment_Action))
+          .ForMember(m => m.Team_members, m => m.MapFrom(src => src.Team_members))
+          .ForMember(m => m.Input_Finish, m => m.MapFrom(src => src.Input_Finish))
           .ForMember(m => m.Verified_by, m => m.MapFrom(src => src.Verified_by))
           .ForMember(m => m.CreationDate, m => m.MapFrom(src => src.NcDate))
+           .ForMember(m => m.Creator, m => m.MapFrom(src => src.Creator))
           .ForMember(m => m.TenantId, m => m.MapFrom(src => src.TenantId));
             CreateMap<Insp_Outcome_Details, Insp_Outcome_DetailsVM>()
           .ForMember(m => m.Insp_Outcome_Details_Id, m => m.MapFrom(src => src.Id))
@@ -903,6 +911,11 @@ namespace CWB.ProductionPlanWO.Utils
           .ForMember(m => m.Verification_done_by, m => m.MapFrom(src => src.Verification_done_by))
           .ForMember(m => m.Verified_Cutoff_Comment, m => m.MapFrom(src => src.Verified_Cutoff_Comment))
           .ForMember(m => m.Cust_comment, m => m.MapFrom(src => src.Cust_comment))
+           .ForMember(m => m.Containment_Action, m => m.MapFrom(src => src.Containment_Action))
+          .ForMember(m => m.Team_members, m => m.MapFrom(src => src.Team_members))
+           .ForMember(m => m.Input_Finish, m => m.MapFrom(src => src.Input_Finish))
+           .ForMember(m => m.Creator, m => m.MapFrom(src => src.Creator))
+          
           .ForMember(m => m.TenantId, m => m.MapFrom(src => src.TenantId));
             CreateMap<Inward_Condn_listVM, Inward_Condn_list>()
           .ForMember(m => m.Id, m => m.MapFrom(src => src.Inward_Condn_listId))

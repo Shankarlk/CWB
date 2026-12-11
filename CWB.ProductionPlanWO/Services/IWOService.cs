@@ -52,6 +52,7 @@ namespace CWB.ProductionPlanWO.Services
         Task<List<McTimeListVM>> PostMcTimeList(List<McTimeListVM> mcTimeLists);
         Task<IEnumerable<McTimeListVM>> GetAllMcTimeListVMs(long tenantId);
         Task<IEnumerable<PODetailsVM>> GetAllPodetails(long tenantId);
+        Task<IEnumerable<POHeaderVM>> GetAllPoHeaders(long tenantId);
         Task<POStatusVM> GetPOStatus(long Id);
         Task<Inv_Trans_ListVM> GetInvTransDescName(long Id);
         Task<List<PODetailsVM>> MultiplePODetails(List<PODetailsVM> pODetailsVM);

@@ -43,6 +43,7 @@ namespace CWB.App.Services.ProductionPlanWo
         Task<IEnumerable<BOMListVM>> GetAllBomlist();
         Task<IEnumerable<WoSubConSupplierVM>> GetAllSubCOnSupp();
         Task<IEnumerable<PODetailsVM>> GetAllPodetails();
+        Task<IEnumerable<POHeaderVM>> GetAllPoheaders();
         Task<WOStatusVM> GetWOStatus(long Id);
         Task<Inv_Trans_ListVM> GetInv_trans_Desc(long Id);
         Task<List<ChildWoRelVM>> PostChildWoRel(IEnumerable<ChildWoRelVM> childWoRels);

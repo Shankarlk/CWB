@@ -272,7 +272,12 @@ namespace CWB.App.Services.ProductionPlanWo
             var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
             return await RestHelper<IEnumerable<PODetailsVM>>.GetAsync(uri, headers);
         }
-
+        public async Task<IEnumerable<POHeaderVM>> GetAllPoheaders()
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/allpoheaders/{tenantId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<IEnumerable<POHeaderVM>>.GetAsync(uri, headers);
+        }
         public async Task<WOStatusVM> GetWOStatus(long Id)
         {
             var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/getwostatus/{Id}");

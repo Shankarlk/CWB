@@ -3018,7 +3018,7 @@ namespace CWB.App.Controllers
                 {
                     switch (selectedpart.MasterPartType)
                     {
-                        case "ManufacturedPart":
+                        case "ManufacturedPart": docListVM.UploadUiId = 9; break;
                         case "Assembly": docListVM.UploadUiId = 9; break;
                         case "BOF": docListVM.UploadUiId = 19; break;
                         case "RawMaterial": docListVM.UploadUiId = 14; break;

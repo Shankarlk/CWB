@@ -88,8 +88,8 @@ namespace CWB.App
                 }).AddCookie(options =>
                 {
                     options.Cookie.Name = "cwbmvc";
-                    //options.ExpireTimeSpan = TimeSpan.FromMinutes(60); // 9 hours idle
-                    //options.SlidingExpiration = true;                   // refresh on activity
+                    //options.ExpireTimeSpan = TimeSpan.FromHours(5);
+                    //options.SlidingExpiration = true;
                     //options.Cookie.HttpOnly = true;
                     //options.Cookie.IsEssential = true;
 

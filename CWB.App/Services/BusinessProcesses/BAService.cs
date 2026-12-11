@@ -313,5 +313,11 @@ namespace CWB.App.Services.BusinessProcesses
             var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
             return await RestHelper<bool>.GetAsync(uri, headers);
         }
+        public async Task<bool> DeleteSoAllocation(long invoicedispatchlistid)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbba/removesoallocation/{tenantId}/{invoicedispatchlistid}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
     }
 }

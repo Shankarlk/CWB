@@ -1151,6 +1151,9 @@
                     <input class="form-control form-control-sm" type="text" title="" data-plugin="tippy"
                            data-tippy-placement="top" id="HoldWoNumber" readonly hidden>
                     <textarea id="WoComment" name="Comment" class="form-control" placeholder="Enter Comments"></textarea>
+                    <small id="WoHoldWarning" class="text-danger mt-2">
+                        All allocated material at Parent or Child level will be removed / un-allocated.
+                    </small>
                 </div>
 
             </div>
@@ -1337,7 +1340,7 @@
                             var pr = permissionResult.Where(r => r.Menu3 == "Work Order List View").FirstOrDefault();
                             if (pr.PermissionId >= 3 || pr.PermissionId >= 4)
                             {
-                                <a href="javascript:void(0);" onclick="EditWo(this)" class="dropdown-item"
+                                @*<a href="javascript:void(0);" onclick="EditWo(this)" class="dropdown-item"
                                    data-workorderid={woid}
                                    data-salesorderid={salesOrderId}
                                    data-wonumber={woNumber}
@@ -1363,7 +1366,7 @@
                                    data-requiredquantity={requiredQuantity}
                                    data-calwoqty={calcWOQty}
                                    data-wostatus={status}
-                                   data-bs-target="#popup7">WO Source</a>
+                                   data-bs-target="#popup7">WO Source</a>*@
                                 <a href="javascript:void(0);"
                                    class="dropdown-item" data-bs-toggle="modal"
                                    data-workorderid={woid}
@@ -1404,7 +1407,7 @@
                     }
                     else
                     {
-                        <a href="javascript:void(0);" onclick="EditWo(this)" class="dropdown-item"
+                        @*<a href="javascript:void(0);" onclick="EditWo(this)" class="dropdown-item"
                            data-workorderid={woid}
                            data-salesorderid={salesOrderId}
                            data-wonumber={woNumber}
@@ -1430,7 +1433,7 @@
                            data-requiredquantity={requiredQuantity}
                            data-calwoqty={calcWOQty}
                            data-wostatus={status}
-                           data-bs-target="#popup7">WO Source</a>
+                           data-bs-target="#popup7">WO Source</a>*@
                         <a href="javascript:void(0);"
                            class="dropdown-item" data-bs-toggle="modal"
                            data-workorderid={woid}

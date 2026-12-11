@@ -1,9 +1,20 @@
-﻿
+﻿@using CWB.App.Models.EmployeeMaster
+@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
 <input value="B-BP" type="hidden" id="hdn-nav-menu" />
 <div class="content">
     <div class="row" id="myRadioGroup">
         <div class="col-xl-12 col-md-12 col-sm-12 col-xs-12">
             <!-- ================= -->
+            @{
+                List<CWB.App.Models.EmployeeMaster.Role_UI_ListVM> permissionResult = null;
+                var permissionsJson = HttpContextAccessor.HttpContext.Session.GetString("Permissions");
+                if (permissionsJson != null)
+                {
+                    permissionResult = Newtonsoft.Json.JsonConvert.DeserializeObject<List<CWB.App.Models.EmployeeMaster.Role_UI_ListVM>>(permissionsJson);
+
+                }
+            }
             <div class="card">
                 <div class="card-body">
                     <div class="row">
@@ -67,7 +78,7 @@
                                                         <th>Part Type</th>
                                                         <th>Total NC Qnty</th>
                                                         <th>Units</th>
-                                                        <th>RCA / CA Status</th>
+                                                        @*<th>RCA / CA Status</th>*@
                                                         <th>W/f Cust. Feedback </th>
                                                         <th>W/f Level 1 Decision </th>
                                                         <th>W/f Level 2 Appvl </th>
@@ -112,6 +123,117 @@
 </div>
 <!-- end row -->
 <!-- Modal -->
+<div class="modal fade" id="popup7" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+     aria-labelledby="staticBackdropLabel" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border: 4px solid #32AADD;">
+            <div class="modal-header">
+                <h4 class="modal-title" id="mySmallModalLabel">
+                    Non Conformance Data Entry <br>
+                    Part No / Desc : <span id="P7PartNoSpan"></span> from <span id="P7SuppSpan"></span>  <span id="P7FinOrInSpan"></span> <br>
+                    <span id="P7RoutingDiv" hidden=""> Routing : <span id="P7RoutingSpan"></span> Opr No : <span id="P7OprNoSpan"></span></span>
+                    <span id="P7ShopDiv" hidden=""> Shop : <span id="P7shopSpan"></span> Machine : <span id="P7MachineSpan"></span></span>
+                    <span id="P7UserDiv" style="display:none;"> Entered By : <span id="P7User"></span> on : <span id="P7Dt"></span></span>
+                </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <form id="#" onsubmit="return false;" novalidate="novalidate">
+                        <div class="row">
+                            <label class="col-md-6 form-label mb-2">
+                                NC Tracking No
+                            </label>
+                            <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                                 data-tippy=""
+                                 data-original-title="">
+                                <input type="text" class="form-control form-control-sm w-50" id="P7NcTrackNo"
+                                       readonly>
+                            </div>
+                            <label class="col-md-6 form-label mb-2">
+                                Ballon No
+                            </label>
+                            <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                                 data-tippy=""
+                                 data-original-title="">
+                                <input type="text" placeholder="Balloon No" class="form-control form-control-sm w-25" id="P7BallonNo" readonly>
+                            </div>
+                            <label class="col-md-6 form-label mb-2">
+                                NC Balloon / Feature Description *
+                            </label>
+                            <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                                 data-tippy=""
+                                 data-original-title="">
+                                <input type="text" placeholder="Balloon Feature Description" class="form-control form-control-sm w-75" id="P7NcBallonDesc" readonly>
+                            </div>
+                            <label class="col-md-6 form-label mb-2">
+                                Non Conformance (NC) Description *
+                            </label>
+                            <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                                 data-tippy=""
+                                 data-original-title="">
+                                <input type="text" placeholder="NC Description " class="form-control form-control-sm w-75" id="P7NcDesc" readonly>
+                            </div>
+                            <label class="col-md-6 form-label mb-2">
+                                NC Quantity *
+                            </label>
+                            <div class="col-md-6 mb-2 d-flex" data-plugin="tippy" data-tippy-placement="top"
+                                 data-tippy=""
+                                 data-original-title="">
+                                <input type="text" class="form-control form-control-sm w-25" id="P7NcQnty" readonly>
+                                <span id="P7UnitVM" class="m-1">Units</span>
+                            </div>
+                            <div class="row" id="divBySupplier">
+                                <label class="col-md-6 form-label mb-2">
+                                    NC declared by Supplier
+                                </label>
+                                <div class="col-md-6 mb-2 d-flex">
+                                    <input class="form-check-input mt-1" type="checkbox"
+                                           id="P7NcDesclaredBySup" disabled>
+                                </div>
+                            </div>
+                            <label class="col-md-6 form-label mb-2">
+                                NC Present Location
+                            </label>
+                            <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                                 data-tippy=""
+                                 data-original-title="">
+                                <input type="text" class="form-control form-control-sm w-75" id="P7NcLocation" readonly>
+
+                            </div>
+
+                            <label class="col-md-12 form-label mb-2">
+                                Containment Action taken & outcome (Mention quantity Checked) *
+                            </label>
+                            <div class="col-md-12" data-plugin="tippy" data-tippy-placement="top">
+                                <textarea class="form-control form-control-sm w-75"
+                                          id="P7ContainmentAction"
+                                          placeholder="Enter Containment Actions taken"
+                                          rows="3" readonly></textarea>
+                            </div>
+
+
+                            <label class="col-md-12 form-label mb-2">
+                                Enter Team Members Involved (Mgt / Opr) *
+                            </label>
+                            <div lass="col-md-12" data-plugin="tippy" data-tippy-placement="top">
+                                <input type="text"
+                                       placeholder="Enter Team Members involved"
+                                       class="form-control form-control-sm w-75"
+                                       id="P7TeamMembers" readonly>
+                            </div>
+
+
+                        </div>
+                    </form>
+                    <!-- ========================= -->
+                </div>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div>
+
+
 <div class="modal fade" id="popup10" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
      aria-labelledby="staticBackdropLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -422,9 +544,10 @@
         <div class="modal-content bxs-modal">
             <div class="modal-header">
                 <h5 class="modal-title" id="staticBackdropLabel">
-                    <span id="SpanHead">Containment, Root Cause Analysis & Corretive Action Document Upload <br>
-                    for Part No / Desc : <span id="Span14Partno"></span> from Supplier <span id="Span14Supp"></span> <br>
-                    <span id="Span14RoutingDiv">Routing : <span id="Span14Routing"></span> Opr No : <span id="Span14OprNo"></span></span>
+                    <span id="SpanHead">
+                        Containment, Root Cause Analysis & Corretive Action Document Upload <br>
+                        for Part No / Desc : <span id="Span14Partno"></span> from Supplier <span id="Span14Supp"></span> <br>
+                        <span id="Span14RoutingDiv">Routing : <span id="Span14Routing"></span> Opr No : <span id="Span14OprNo"></span></span>
                     </span>
                     <span id="SpanCust">
                         Containment, Root Cause Analysis & Containment Action Document Upload
@@ -1007,7 +1130,7 @@
         <td>{partType}</td>
         <td>{nC_Qnty}</td>
         <td>{unit}</td>
-        <td>{rcaStatus}</td>
+
         <td>{wfCustFeedBack}</td>
         <td>{lvldesc}</td>
         <td>{lvlAppro}</td>
@@ -1029,64 +1152,136 @@
                        data-balno="{balloon_No}"
                        data-partid="{inw_Recpt_Part_No_Id}"
                        data-parttype="{partType}"
-                       data-divhide="Y"
+                       data-unit="{unit}"
                        data-locnam="{locationName}"
                        data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
                        data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
                        data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
-                       data-bs-target="#popup14">Upload RCA / CA</a>
-                    <a href="javascript:void(0);"
-                       class="dropdown-item"
-                       data-bs-toggle="modal"
-                       data-divhide="N"
-                       data-balno="{balloon_No}"
-                       data-partid="{inw_Recpt_Part_No_Id}"
-                       data-parttype="{partType}"
-                       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
-                       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
-                       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
-                       data-bs-target="#popup14">Check RCA / CA</a>
+                       data-team="{team_members}" data-containaction="{containment_Action}" data-input="{input_Finish}"
+                       data-supplier="{suppliername}" data-user="{enteredUser}" data-time="{ncDateStr}"
+                       data-bs-target="#popup7">View</a>
+
+                    @if (permissionResult != null)
+                    {
+                        // View / Edit Part No permission
+                        var pr = permissionResult.FirstOrDefault(
+                            r => r.Menu5 == "NC Disposal Decision");
+
+                        if (pr != null)
+                        {
+                            if (pr.PermissionId >= 2)
+                            {
+                                <a href="javascript:void(0);"
+                                   class="dropdown-item descision-level"
+                                   data-bs-toggle="modal"
+                                   data-balno="{balloon_No}"
+                                   data-partno="{inw_Recpt_Part_No_Name}"
+                                   data-partid="{inw_Recpt_Part_No_Id}"
+                                   data-parttype="{partType}"
+                                   data-divhide="Y"
+                                   data-locnam="{locationName}"
+                                   data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
+                                   data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
+                                   data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}" data-headid="{inw_Recpt_Header_Id}" data-inspid="{inw_Insp_Log_Id}"
+                                   data-bs-target="#popup10">
+                                   NC Disposal Decision
+                                </a>
+                            }
+
+                            
+                        }
+
+                       
+
+                       
+                    }
+                    else
+                    {
+                            <a href="javascript:void(0);"
+                               class="dropdown-item descision-level"
+                               data-bs-toggle="modal"
+                               data-balno="{balloon_No}"
+                               data-partno="{inw_Recpt_Part_No_Name}"
+                               data-partid="{inw_Recpt_Part_No_Id}"
+                               data-parttype="{partType}"
+                               data-divhide="Y"
+                               data-locnam="{locationName}"
+                               data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
+                               data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
+                               data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}" data-headid="{inw_Recpt_Header_Id}" data-inspid="{inw_Insp_Log_Id}"
+                               data-bs-target="#popup10">
+                                        NC Disposal Decision
+                            </a>
+                    }
+
+
+
+
+                    <!--<a href="javascript:void(0);"
+       class="dropdown-item"
+       data-bs-toggle="modal"
+       data-partno="{inw_Recpt_Part_No_Name}"
+       data-balno="{balloon_No}"
+       data-partid="{inw_Recpt_Part_No_Id}"
+       data-parttype="{partType}"
+       data-divhide="Y"
+       data-locnam="{locationName}"
+       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
+       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
+       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
+       data-bs-target="#popup14">Upload RCA / CA</a>
+    <a href="javascript:void(0);"
+       class="dropdown-item"
+       data-bs-toggle="modal"
+       data-divhide="N"
+       data-balno="{balloon_No}"
+       data-partid="{inw_Recpt_Part_No_Id}"
+       data-parttype="{partType}"
+       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
+       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
+       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
+       data-bs-target="#popup14">Check RCA / CA</a>-->
                     <!-- item-->
-                    <a href="javascript:void(0);"
-                       class="dropdown-item descision-level"
-                       data-bs-toggle="modal"
-                       data-balno="{balloon_No}"
-                       data-partno="{inw_Recpt_Part_No_Name}"
-                       data-partid="{inw_Recpt_Part_No_Id}"
-                       data-parttype="{partType}"
-                       data-divhide="Y"
-                       data-locnam="{locationName}"
-                       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
-                       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
-                       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}" data-headid="{inw_Recpt_Header_Id}" data-inspid="{inw_Insp_Log_Id}"
-                       data-bs-target="#popup10">
-                        Decision (Level 1)
-                    </a>
-                    <a href="javascript:void(0);"
-                       class="dropdown-item apprv-level"
-                       data-bs-toggle="modal"
-                       data-balno="{balloon_No}"
-                       data-locnam="{locationName}"
-                       data-partid="{inw_Recpt_Part_No_Id}"
-                       data-parttype="{partType}"
-                       data-partno="{inw_Recpt_Part_No_Name}"
-                       data-divhide="N"
-                       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
-                       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
-                       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}" data-headid="{inw_Recpt_Header_Id}" data-inspid="{inw_Insp_Log_Id}"
-                       data-bs-target="#popup10">Approval (Level 2)</a>
-                    <a href="javascript:void(0);"
-                       class="dropdown-item view-rca-ca-com"
-                       data-bs-toggle="modal"
-                       data-balno="{balloon_No}"
-                       data-partid="{inw_Recpt_Part_No_Id}"
-                       data-parttype="{partType}"
-                       data-locnam="{locationName}"
-                       data-rcaview="Y"
-                       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
-                       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
-                       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
-                       data-bs-target="#popup10">View RCA/CA Comment</a>
+                    <!--<a href="javascript:void(0);"
+       class="dropdown-item descision-level"
+       data-bs-toggle="modal"
+       data-balno="{balloon_No}"
+       data-partno="{inw_Recpt_Part_No_Name}"
+       data-partid="{inw_Recpt_Part_No_Id}"
+       data-parttype="{partType}"
+       data-divhide="Y"
+       data-locnam="{locationName}"
+       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
+       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
+       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}" data-headid="{inw_Recpt_Header_Id}" data-inspid="{inw_Insp_Log_Id}"
+       data-bs-target="#popup10">
+        Decision (Level 1)
+    </a>
+    <a href="javascript:void(0);"
+       class="dropdown-item apprv-level"
+       data-bs-toggle="modal"
+       data-balno="{balloon_No}"
+       data-locnam="{locationName}"
+       data-partid="{inw_Recpt_Part_No_Id}"
+       data-parttype="{partType}"
+       data-partno="{inw_Recpt_Part_No_Name}"
+       data-divhide="N"
+       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
+       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
+       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}" data-headid="{inw_Recpt_Header_Id}" data-inspid="{inw_Insp_Log_Id}"
+       data-bs-target="#popup10">Approval (Level 2)</a>
+    <a href="javascript:void(0);"
+       class="dropdown-item view-rca-ca-com"
+       data-bs-toggle="modal"
+       data-balno="{balloon_No}"
+       data-partid="{inw_Recpt_Part_No_Id}"
+       data-parttype="{partType}"
+       data-locnam="{locationName}"
+       data-rcaview="Y"
+       data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
+       data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
+       data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
+       data-bs-target="#popup10">View RCA/CA Comment</a>-->
                 </div>
             </div>
         </td>
