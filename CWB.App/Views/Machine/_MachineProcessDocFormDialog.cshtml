@@ -7,7 +7,7 @@
     </div>
     <!-- ================ -->
     <div class="col-md-12 mb-2">
-        <label class="form-check-label">Mandatory </label>
+        <label class="form-check-label">Upload Mandatory </label>
         <input class="form-check-input mt-1 m-l-10" type="checkbox" id="ProcManChK" data-plugin="tippy" data-tippy-placement="top" data-tippy=""
                data-original-title="Select if the Document is mandatory .... ie without which the machine cannot be set or operated">
     </div>
@@ -17,6 +17,10 @@
                data-plugin="tippy" data-tippy-placement="top" value="Save" id="btnMachineProDocSubmit" />
     </div>
     <input type="hidden" asp-for="McSlNoDocListId" id="ProcSlNoDocId" />
-    <input type="hidden" asp-for="McId" id="ProcMcId"/>
+    <input type="hidden" asp-for="McId" id="ProcMcId" />
     <input type="hidden" asp-for="Mandatory" id="ProcMan" />
+    <div class="col-md-12 mt-2">
+        <span id="Error"></span>
+    </div>
 </form>
+

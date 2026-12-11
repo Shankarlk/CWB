@@ -1,11 +1,39 @@
-﻿@{
+﻿@using CWB.App.Models.EmployeeMaster
+@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    List<CWB.App.Models.EmployeeMaster.Role_UI_ListVM> permissionResult = null;
+    var permissionsJson = HttpContextAccessor.HttpContext.Session.GetString("Permissions");
+    if (permissionsJson != null)
+    {
+        permissionResult = Newtonsoft.Json.JsonConvert.DeserializeObject<List<CWB.App.Models.EmployeeMaster.Role_UI_ListVM>>(permissionsJson);
+
+    }
+}
+@{
     ViewData["Title"] = "Edit Item Master - BOF";
     bool isViewMode = ViewBag.ReadOnly == true;
 }
 @model CWB.App.Models.ItemMaster.BoughtOutFinishDetailVM
 <partial name="BOF" model=@Model />
 
+
+
 @section scripts {
+    <script>
+        
+
+        window.isAdmin = @(permissionResult == null ? "true" : "false");
+
+    window.approvePermissionId = @(permissionResult?
+        .FirstOrDefault(r => r.Menu3 == "Item Master Approve")?.PermissionId ?? 0);
+
+    
+
+
+
+    </script>
+    
     <script src="~/js/addfunctions.js"></script>
     <script src="~/js/ItemMaster/supplier.js"></script>
     <script src="~/js/ItemMaster/rmselects.js"></script>

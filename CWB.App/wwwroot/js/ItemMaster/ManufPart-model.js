@@ -1287,7 +1287,7 @@ $(document).ready(function () {
         var allowedExtensions = $("#FileExtnName").val().split(',').map(function (ext) {
             return ext.trim().toLowerCase(); // Create an array of allowed extensions (e.g., ['.pdf'])
         });
-        if (!isNaN(file) || file) {
+        if (file) {//!isNaN(file) || 
             var fileName = file.name;
             var fileExtension = '.' + fileName.split('.').pop().toLowerCase(); // Get the file extension and add a dot (e.g., '.pdf')
 
@@ -1346,29 +1346,8 @@ $(document).ready(function () {
                 },
                 error: function (xhr, status, error) {
                     // Handle any errors here
-                    //console.error("An error occurred:", error);
-                    //alert("There was an error saving the file and data.");
-                    console.group("PDF Upload Debugging");
-
-                    console.log("Request URL:", this.url);
-                    console.log("HTTP Status:", xhr.status);
-                    console.log("HTTP Status Text:", xhr.statusText);
-                    console.log("AJAX Status:", status);
-                    console.log("Error:", error);
-
-                    console.log("Response Text:", xhr.responseText);
-
-                    if (xhr.responseJSON) {
-                        console.log("Response JSON:", xhr.responseJSON);
-                    }
-
-                    console.log("Response Headers:", xhr.getAllResponseHeaders());
-
-                    console.log("Request Settings:", this);
-
-                    console.groupEnd();
-
-                    alert("PDF upload failed. Check browser Console (F12) for details.");
+                    console.error("An error occurred:", error);
+                   alert("There was an error saving the file and data.");
                 }
             });
         } else {
@@ -3006,7 +2985,10 @@ data-bs-toggle="modal"
         </tr>
     `);
 
-                if (data[i].docCat === 1) {
+                var canShowApproval =
+                    window.isAdmin === true ||
+                    Number(window.approvePermissionId) === 5;
+                if (data[i].docCat === 1 && canShowApproval) {
                     const approveTag = $(`
             <a href="javascript:void(0);" 
                class="dropdown-item open-approve-modal" 

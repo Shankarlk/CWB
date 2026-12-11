@@ -1,0 +1,24 @@
+kgk1admin
+KAdmin@123
+
+
+
+
+${DOCKER_REGISTRY-}
+
+shankar84kl/
+10.70.30.75
+
+
+
+tissadmin
+Tissadmin@123
+
+--only for direct pull not with merge conflict
+
+git reset --hard HEAD
+git clean -fd
+
+
+
+ 

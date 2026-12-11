@@ -163,6 +163,18 @@
                                 </div>
                             </div>
                             <!-- end -->
+                            <div class="col-xl">
+                                <div class="widget-simple text-center card btn btn-outline-info">
+                                    <a  data-bs-toggle="modal" data-bs-target="#adtimc">
+                                        
+                                        <div class="card-body">
+                                            <h5>Document Management  <br><br> </h5>
+                                            
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
                         }
                     </div>
                     <!-- end row -->
@@ -177,8 +189,105 @@
     <!-- end col -->
 </div>
 
-<script>
-    function removesessionitem() {
-        sessionStorage.removeItem("ItemMaster_SearchFilters");
-    }
-</script>
+<div class="modal fade" id="adtimc" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="standard-modalLabel">Associate Document Type with Item Master Content</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6 mt-3 dott-bord-r">
+                        <div class="row">
+                            <label class="form-label col-md-5 mb-2">Item Master Content *</label>
+                            <div class="col-md-7 mb-2">
+                                <select class="form-select form-select-sm" id="MasterContent" title="" data-plugin="tippy" data-tippy-placement="top">
+                                    <option value="0">--Select--</option>
+                                </select>
+                            </div>
+                            <!-- ----------- -->
+                            <label class="form-label col-md-5 mb-2">Document Type Name * </label>
+                            <div class="col-md-7 mb-2">
+                                <select class="form-select form-select-sm" id="DocTypeName" title="" data-plugin="tippy" data-tippy-placement="top">
+                                    <option value="0">--Select--</option>
+                                </select>
+                            </div>
+                            <!-- ----------- -->
+                            <div class="col-md-12">
+                                <label class="form-check-label">Document Upload Mandatory</label>
+                                <input class="form-check-input m-l-15 mt-1" id="DocUploadMandatory" type="checkbox">
+                                <input type="text" id="DocTypeId" hidden />
+                                <input type="text" id="ItemDocId" hidden />
+                            </div>
+                            <!-- ----------- -->
+                            <div class="col mt-12 text-end">
+                                <button type="button" class="btn btn-purple btn-sm" id="AddToMasterDocList">Save</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <span id="Text-Error"></span>
+                        </div>
+                    </div>
+                    <!-- ----------- -->
+                    <div class="col-md-6 mt-3">
+                        <div class="table-responsive mt-1 table-he-180">
+                            <table class="table table-sm table-bordered w-100 mb-3 tableFixHead" id="MasterDocList">
+                                <thead class="  table-info th-sti text-center">
+                                    <tr class="table-border-bottom">
+                                        <th width="40%">Item Master Content</th>
+                                        <th width="40%">Document Type</th>
+                                        <th>Mandatory</th>
+
+                                        <th width="5%"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- --------------------  -->
+                                    <!-- --------------------  -->
+                                    <!-- --------------------  -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- =========================== -->
+                    </div>
+                    <!-- ----------- -->
+                </div>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+@section scripts {
+    <script>
+        function removesessionitem() {
+            sessionStorage.removeItem("ItemMaster_SearchFilters");
+        }
+    </script>
+   
+    <script src="~/js/ItemMaster/IndexItemMaster.js"></script>
+    
+   }
+<template id="MasterDocRow">
+
+    <tr>
+        <td>{contentName}</td>
+        <td>{documentTypeName}</td>
+        <td>{mandatory}</td>
+        <td>
+            <div class="dropdown float-center">
+                <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false"><i class="mdi mdi-dots-vertical"></i></a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <!-- item-->
+                    <a href="javascript:void(0);" class="dropdown-item" data-docname="{documentTypeId}" data-mandatory="{mandatory}" data-mastercontent="{contentId}"
+                       data-masterdocid="{itemMasterDocListId}" onclick="EditItemMasterDoc(this)">Edit Mandatory</a>
+                    <!-- item-->
+                    <a href="javascript:void(0);" class="dropdown-item"
+                       data-docname="{documentTypeId}" data-mandatory="{mandatory}" data-mastercontent="{contentId}"
+                       data-masterdocid="{itemMasterDocListId}" onclick="DeleteItemMasterDoc(this)">Delete</a>
+                </div>
+            </div>
+        </td>
+    </tr>
+</template>
