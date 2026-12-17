@@ -123,6 +123,30 @@ namespace CWB.ProductionPlanWO.Configurations
               .Property(b => b.Input_Finish)
               .HasColumnName("Input_Finish");
             builder
+                .Property(b => b.Cust_Decision_Reqd)
+                .HasColumnName("Cust_Decision_Reqd");
+            builder
+                .Property(b => b.Cust_Dec_Request)
+                .HasColumnName("Cust_Dec_Request");
+            builder
+                .Property(b => b.Cust_Request_date)
+                .HasColumnName("Cust_Request_date");
+            builder
+                .Property(b => b.Cust_feedback_date)
+                .HasColumnName("Cust_feedback_date");
+            builder
+                .Property(b => b.Cust_feedback_Id)
+                .HasColumnName("Cust_feedback_Id");
+            builder
+                .Property(b => b.Cust_Feedback_Desc)
+                .HasColumnName("Cust_Feedback_Desc");
+            builder
+                .Property(b => b.NC_Disp_Decision_Id)
+                .HasColumnName("NC_Disp_Decision_Id");
+            builder
+                .Property(b => b.NC_Disp_Instruction)
+                .HasColumnName("NC_Disp_Instruction");
+            builder
                 .Property(c => c.TenantId)
                 .HasColumnName("TenantId")
                 .IsRequired();

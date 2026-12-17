@@ -237,6 +237,8 @@ namespace CWB.ProductionPlanWO.Utils
             public const string PostConsolidationProcplan = Base + "/postconsolidationprocplan";
             public const string GetallconsolidationProcplan = Base + "/getallconsolidationprocplan/{tenantId}";
             public const string UpdateProductionPlan_WoForReference = Base + "/updateproductionwoforreference";
+            public const string PostNcDisposal = Base + "/postncdisposal";
+            public const string GetAllNCDisposalList = Base + "/getallncdisposal";
         }
     }
 }

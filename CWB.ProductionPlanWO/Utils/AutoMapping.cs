@@ -873,6 +873,14 @@ namespace CWB.ProductionPlanWO.Utils
           .ForMember(m => m.Containment_Action, m => m.MapFrom(src => src.Containment_Action))
           .ForMember(m => m.Team_members, m => m.MapFrom(src => src.Team_members))
           .ForMember(m => m.Input_Finish, m => m.MapFrom(src => src.Input_Finish))
+           .ForMember(m => m.Cust_Decision_Reqd, m => m.MapFrom(src => src.Cust_Decision_Reqd))
+          .ForMember(m => m.Cust_Dec_Request, m => m.MapFrom(src => src.Cust_Dec_Request))
+          .ForMember(m => m.Cust_Request_date, m => m.MapFrom(src => src.Cust_Request_date))
+          .ForMember(m => m.Cust_feedback_date, m => m.MapFrom(src => src.Cust_feedback_date))
+          .ForMember(m => m.Cust_feedback_Id, m => m.MapFrom(src => src.Cust_feedback_Id))
+          .ForMember(m => m.Cust_Feedback_Desc, m => m.MapFrom(src => src.Cust_Feedback_Desc))
+          .ForMember(m => m.NC_Disp_Decision_Id, m => m.MapFrom(src => src.NC_Disp_Decision_Id))
+          .ForMember(m => m.NC_Disp_Instruction, m => m.MapFrom(src => src.NC_Disp_Instruction))
           .ForMember(m => m.Verified_by, m => m.MapFrom(src => src.Verified_by))
           .ForMember(m => m.CreationDate, m => m.MapFrom(src => src.NcDate))
            .ForMember(m => m.Creator, m => m.MapFrom(src => src.Creator))
@@ -914,6 +922,14 @@ namespace CWB.ProductionPlanWO.Utils
            .ForMember(m => m.Containment_Action, m => m.MapFrom(src => src.Containment_Action))
           .ForMember(m => m.Team_members, m => m.MapFrom(src => src.Team_members))
            .ForMember(m => m.Input_Finish, m => m.MapFrom(src => src.Input_Finish))
+            .ForMember(m => m.Cust_Decision_Reqd, m => m.MapFrom(src => src.Cust_Decision_Reqd))
+          .ForMember(m => m.Cust_Dec_Request, m => m.MapFrom(src => src.Cust_Dec_Request))
+          .ForMember(m => m.Cust_Request_date, m => m.MapFrom(src => src.Cust_Request_date))
+          .ForMember(m => m.Cust_feedback_date, m => m.MapFrom(src => src.Cust_feedback_date))
+          .ForMember(m => m.Cust_feedback_Id, m => m.MapFrom(src => src.Cust_feedback_Id))
+          .ForMember(m => m.Cust_Feedback_Desc, m => m.MapFrom(src => src.Cust_Feedback_Desc))
+          .ForMember(m => m.NC_Disp_Decision_Id, m => m.MapFrom(src => src.NC_Disp_Decision_Id))
+          .ForMember(m => m.NC_Disp_Instruction, m => m.MapFrom(src => src.NC_Disp_Instruction))
            .ForMember(m => m.Creator, m => m.MapFrom(src => src.Creator))
           
           .ForMember(m => m.TenantId, m => m.MapFrom(src => src.TenantId));
@@ -1712,6 +1728,38 @@ namespace CWB.ProductionPlanWO.Utils
                 .ForMember(m => m.SuggestedQnty, m => m.MapFrom(src => src.SuggestedQnty))
                 .ForMember(m => m.FinalDispQnty, m => m.MapFrom(src => src.FinalDispQnty))
                .ForMember(m => m.TenantId, m => m.MapFrom(src => src.TenantId));
+
+
+            CreateMap<NC_Disposal_ListVM, NC_Disposal_List>()
+               .ForMember(m => m.Id, m => m.MapFrom(src => src.NC_Disposal_List_Id))
+               .ForMember(m => m.NC_Log_Id, m => m.MapFrom(src => src.NC_Log_Id))
+               .ForMember(m => m.NC_Qnty, m => m.MapFrom(src => src.NC_Qnty))
+                .ForMember(m => m.NC_Disp_Complete, m => m.MapFrom(src => src.NC_Disp_Complete))
+                .ForMember(m => m.Mc_Wait_List_Id, m => m.MapFrom(src => src.Mc_Wait_List_Id))
+                .ForMember(m => m.NC_Decision, m => m.MapFrom(src => src.NC_Decision))
+                .ForMember(m => m.Scrap_Qnty, m => m.MapFrom(src => src.Scrap_Qnty))
+                .ForMember(m => m.Rwk_Qnty_Completed, m => m.MapFrom(src => src.Rwk_Qnty_Completed))
+                .ForMember(m => m.CompletionDate, m => m.MapFrom(src => src.CompletionDate))
+                .ForMember(m => m.Scrap_Comment, m => m.MapFrom(src => src.Scrap_Comment))
+                .ForMember(m => m.Rework_Comment, m => m.MapFrom(src => src.Rework_Comment))
+               .ForMember(m => m.TenantId, m => m.MapFrom(src => src.TenantId));
+
+            CreateMap<NC_Disposal_List, NC_Disposal_ListVM>()
+                .ForMember(m => m.NC_Disposal_List_Id, m => m.MapFrom(src => src.Id))
+                  .ForMember(m => m.NC_Log_Id, m => m.MapFrom(src => src.NC_Log_Id))
+               .ForMember(m => m.NC_Qnty, m => m.MapFrom(src => src.NC_Qnty))
+                .ForMember(m => m.NC_Disp_Complete, m => m.MapFrom(src => src.NC_Disp_Complete))
+                .ForMember(m => m.Mc_Wait_List_Id, m => m.MapFrom(src => src.Mc_Wait_List_Id))
+                .ForMember(m => m.NC_Decision, m => m.MapFrom(src => src.NC_Decision))
+                .ForMember(m => m.Scrap_Qnty, m => m.MapFrom(src => src.Scrap_Qnty))
+                .ForMember(m => m.Rwk_Qnty_Completed, m => m.MapFrom(src => src.Rwk_Qnty_Completed))
+                .ForMember(m => m.CompletionDate, m => m.MapFrom(src => src.CompletionDate))
+                .ForMember(m => m.Scrap_Comment, m => m.MapFrom(src => src.Scrap_Comment))
+                .ForMember(m => m.Rework_Comment, m => m.MapFrom(src => src.Rework_Comment))
+               .ForMember(m => m.TenantId, m => m.MapFrom(src => src.TenantId));
+
+
+
         }
     }
 }

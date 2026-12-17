@@ -301,8 +301,23 @@ namespace CWB.App.Controllers
                     }
                 }
             }
-            salesorders = salesorders.Where(x=>x.Status!=6).OrderBy(x => x.RequiredByDate ).ToList();//restricting of so hold records using status 
+
+
+            // Get occurrence count for each PartId
+            var partCounts = salesorders
+                .GroupBy(x => x.PartId)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            // Order by Part occurrence count descending,
+            // then by RequiredByDate
+            salesorders = salesorders
+                .OrderByDescending(x => partCounts[x.PartId])
+                .ThenBy(x => x.RequiredByDate)
+                .ToList();
+
             return Ok(salesorders);
+
+            
         }
         [HttpGet]
         public async Task<IActionResult> AllSoallocation()
@@ -11987,6 +12002,7 @@ namespace CWB.App.Controllers
 
         public async Task<ActionResult> DownloadMaterialProcPlanGridData()
         {
+            var companies = await _masterService.GetCompanies();
             var resultList = await _woService.GetAllProcPlan();
             foreach (ProcPlanVM item in resultList)
             {
@@ -12000,18 +12016,22 @@ namespace CWB.App.Controllers
                         item.UomName = uom.Name;
                     }
                 }
-
-                foreach (var purs in mfpdList)
+                var supplier = companies.Where(x => x.CompanyId == item.SupplierId).FirstOrDefault();
+                if(supplier!=null)
                 {
-                    if (item.PartId == purs.PPartId)
-                    {
-                        item.Supplier = purs.PSupplier;
-                        int subtotalLeadTime = mfpdList.Sum(x => x.LeadTimeInDays);
-                        item.LeadTimeInDays = subtotalLeadTime;
-                        int MOQ = mfpdList.Sum(x => x.MinimumOrderQuantity);
-                        item.Moq = MOQ;
-                    }
+                    item.Supplier = supplier.CompanyName;
                 }
+                //foreach (var purs in mfpdList)
+                //{
+                //    if (item.PartId == purs.PPartId)
+                //    {
+                //        item.Supplier = purs.PSupplier;
+                //        int subtotalLeadTime = mfpdList.Sum(x => x.LeadTimeInDays);
+                //        item.LeadTimeInDays = subtotalLeadTime;
+                //        int MOQ = mfpdList.Sum(x => x.MinimumOrderQuantity);
+                //        item.Moq = MOQ;
+                //    }
+                //}
                 item.PartNo = mp.PartNo;
                 item.PartDesc = mp.PartDescription;
             }
@@ -12019,7 +12039,7 @@ namespace CWB.App.Controllers
             csv += "Part No / Desc,Part Type,Supplier,PO Ref,Calculated Requirement,UOM,Qnty on Hand,Planned Purchase Qnty,MOQ,Date Reqd,Lead Time Days,Calculated Receipt Date\r\n";
             foreach (var item in resultList)
             {
-                csv += $"{item.PartNo}/{item.PartDesc},{item.PartType},{item.Supplier},{""},{item.Calc_Proc_Qnty},{item.UomName},{item.OtyOnHand},{item.Plan_Proc_Qnty},{item.Moq},{""},{item.LeadTimeInDays},{item.CalcReceiptDateStr}\r\n";
+                csv += $"{item.PartNo}/{item.PartDesc},{item.PartType},{item.Supplier},{""},{item.Calc_Proc_Qnty},{item.UomName},{item.OtyOnHand},{item.Plan_Proc_Qnty},{item.MinimumOrderQuantity},{""},{item.LeadTimeInDays},{item.CalcReceiptDateStr}\r\n";
             }
 
             return File(Encoding.UTF8.GetBytes(csv), "text/csv", "MaterialProcPlanData.csv");
@@ -16413,27 +16433,129 @@ namespace CWB.App.Controllers
             var result = await _woService.PostCont_RCA_CA_Log(cont);
             return Ok(result);
         }
+
         [HttpPost]
         public async Task<IActionResult> UpdateNclog(Insp_Outcome_DetailsVM masterDocListVM)
         {
             var find = await _woService.GetAllNcLog();
-            var cont = find.Where(c => c.Insp_Outcome_Details_Id == masterDocListVM.Insp_Outcome_Details_Id).FirstOrDefault();
-            cont.NC_Log_status_Id = masterDocListVM.NC_Log_status_Id;
+
+            var cont = find.FirstOrDefault(c =>
+                c.Insp_Outcome_Details_Id == masterDocListVM.Insp_Outcome_Details_Id);
+
+            if (cont == null)
+                return NotFound("NC Log not found.");
+
+            // Case 1: Consent NOT required
+            if (masterDocListVM.Cust_Decision_Reqd == 'N')
+            {
+                if (masterDocListVM.NC_Disp_Decision_Id <= 0 ||
+                    string.IsNullOrWhiteSpace(masterDocListVM.NC_Disp_Instruction))
+                {
+                    return BadRequest("NC Disposal Decision and Instructions are required.");
+                }
+
+                cont.Cust_Decision_Reqd = 'N';
+                cont.NC_Disp_Decision_Id = masterDocListVM.NC_Disp_Decision_Id;
+                cont.NC_Disp_Instruction = masterDocListVM.NC_Disp_Instruction;
+                cont.NC_Log_status_Id = 2;
+
+                var co = new NC_Disposal_ListVM();
+                co.NC_Disposal_List_Id = 0;
+                co.NC_Log_Id = masterDocListVM.Insp_Outcome_Details_Id;
+                co.NC_Qnty = cont.NC_Qnty;
+                co.NC_Decision = masterDocListVM.NC_Disp_Decision_Id;
+                co.Mc_Wait_List_Id = cont.McWaitId;
+                co.NC_Disp_Complete = 'N';
+                co.Scrap_Qnty = 0;
+                co.Rwk_Qnty_Completed = 0;
+                co.Scrap_Comment = "";
+                co.Rework_Comment = "";
+
+                var postncdisposal = await _woService.PostNcDisposal(co);
+
+
+
+
+
+            }
+            // Case 2: Consent required, first save (Stage 1)
+            else if (masterDocListVM.Cust_Decision_Reqd == 'Y' &&
+                     cont.Cust_Dec_Request == 0)
+            {
+                if (masterDocListVM.Cust_Dec_Request <= 0 ||
+                    masterDocListVM.Cust_Request_date == DateTime.MinValue)
+                {
+                    return BadRequest("Request to Customer and Requested Date are required.");
+                }
+
+                cont.Cust_Decision_Reqd = 'Y';
+                cont.Cust_Dec_Request = masterDocListVM.Cust_Dec_Request;
+                cont.Cust_Request_date = masterDocListVM.Cust_Request_date;
+
+                // Keep NC open
+                cont.NC_Log_status_Id = 1;
+            }
+            // Case 3: Consent required, second save (Stage 2)
+            else if (masterDocListVM.Cust_Decision_Reqd == 'Y' &&
+                     cont.Cust_Dec_Request > 0)
+            {
+                if (masterDocListVM.Cust_feedback_date == DateTime.MinValue ||
+                    masterDocListVM.Cust_feedback_Id <= 0 ||
+                    masterDocListVM.NC_Disp_Decision_Id <= 0 ||
+                    string.IsNullOrWhiteSpace(masterDocListVM.NC_Disp_Instruction))
+                {
+                    return BadRequest("Please complete Customer Feedback and NC Disposal details.");
+                }
+
+                cont.Cust_Decision_Reqd = 'Y';
+                cont.Cust_feedback_date = masterDocListVM.Cust_feedback_date;
+                cont.Cust_feedback_Id = masterDocListVM.Cust_feedback_Id;
+                cont.Cust_Feedback_Desc = masterDocListVM.Cust_Feedback_Desc;
+
+                cont.NC_Disp_Decision_Id = masterDocListVM.NC_Disp_Decision_Id;
+                cont.NC_Disp_Instruction = masterDocListVM.NC_Disp_Instruction;
+
+                // Close NC
+                cont.NC_Log_status_Id = 2;
+
+                var co = new NC_Disposal_ListVM();
+                co.NC_Disposal_List_Id = 0;
+                co.NC_Log_Id = masterDocListVM.Insp_Outcome_Details_Id;
+                co.NC_Qnty = cont.NC_Qnty;
+                co.NC_Decision = masterDocListVM.NC_Disp_Decision_Id;
+                co.Mc_Wait_List_Id = cont.McWaitId;
+                co.NC_Disp_Complete = 'N';
+                co.Scrap_Qnty = 0;
+                co.Rwk_Qnty_Completed = 0;
+                co.Scrap_Comment = "";
+                co.Rework_Comment = "";
+
+                var postncdisposal = await _woService.PostNcDisposal(co);
+
+
+
+            }
+
             var result = await _woService.PostNcLog(cont);
+
             return Ok(result);
         }
+
         [HttpPost]
         public async Task<IActionResult> CloseNCLog(long ncLogId)
         {
-             var find = await _woService.GetAllNcLog();
-            var finbyid = find.Where(x => x.Insp_Outcome_Details_Id == ncLogId).FirstOrDefault();
-            finbyid.NC_Log_status_Id = 2;
-            await _woService.PostNcLog(finbyid);
+            var find = await _woService.GetAllNcLog();
 
-            // Example:
-            // var ncLog = await _woService.GetNCLogById(ncLogId);
-            // ncLog.Status = 2;
-            // await _woService.UpdateNCLog(ncLog);
+            var finbyid = find.FirstOrDefault(x => x.Insp_Outcome_Details_Id == ncLogId);
+
+            if (finbyid == null)
+            {
+                return NotFound("NC Log not found.");
+            }
+
+            finbyid.NC_Log_status_Id = 2;
+
+            await _woService.PostNcLog(finbyid);
 
             return Ok();
         }
@@ -17470,14 +17592,14 @@ namespace CWB.App.Controllers
             List<Insp_Outcome_DetailsVM> listnc = new List<Insp_Outcome_DetailsVM>();
             var masterparts = await _masterService.MasterPartList();
             var loc = await _departmentService.GetDepartments(1);
-            var rcclog = await _woService.GetAllCont_RCA_CA_log();
-            var ncdisplog = await _woService.GetAllNC_Decision_Log();
+           // var rcclog = await _woService.GetAllCont_RCA_CA_log();
+           // var ncdisplog = await _woService.GetAllNC_Decision_Log();
             var inw = await _woService.GetAllInw_Recpt_Details();
             var uoms = await _masterService.GetUOMs();
             var uomDict = uoms.ToDictionary(uom => uom.UOMId, uom => uom.Name);
             var mcwaitlist = await _woService.GetAllMc_Wait_List();
 
-            foreach (var item in result.Where(x=>x.NC_Log_status_Id==1))
+            foreach (var item in result)
             {
 
                 var getuser = users.FirstOrDefault(x => x.UserId == item.Creator);
@@ -17503,7 +17625,16 @@ namespace CWB.App.Controllers
                 {
                     item.suppliername = "";
                 }
-
+                //if(item.Cust_Decision_Reqd=='N' && item.nc)
+                //{ }
+                if(item.Cust_Decision_Reqd=='Y' && item.NC_Disp_Decision_Id>0)
+                {
+                    item.WfCustFeedBack = "N";
+                }
+                else
+                {
+                    item.WfCustFeedBack = "Y";
+                }
 
 
                 foreach (var m in masterparts)
@@ -17600,34 +17731,34 @@ namespace CWB.App.Controllers
                 DateTime today = DateTime.Today;
                 int daysElapsed = (today - item.NcDate).Days;
                 item.NoOfDays = daysElapsed;
-                foreach (var nc in rcclog)
-                {
-                    if (rcclog.Any(r => r.NcLogId == item.Insp_Outcome_Details_Id))
-                    {
-                        item.WfCustFeedBack = "N";
-                        item.RcaStatus = "Uploaded";
-                        foreach (var displog in ncdisplog)
-                        {
-                            if (nc.Cont_RCA_CA_Status_Id == 3 && nc.NcLogId == item.Insp_Outcome_Details_Id)
-                            {
-                                item.LvlAppro = "Y";
-                                item.Lvldesc = "Done";
-                            }
-                            else
-                            {
-                                item.LvlAppro = "-";
-                                item.Lvldesc = "Y";
-                            }
-                        }
-                    }
-                    else
-                    {
-                        item.RcaStatus = "Not Uploaded";
-                        item.WfCustFeedBack = "Y";
-                        item.LvlAppro = "-";
-                        item.Lvldesc = "-";
-                    }
-                }
+                //foreach (var nc in rcclog)
+                //{
+                //    if (rcclog.Any(r => r.NcLogId == item.Insp_Outcome_Details_Id))
+                //    {
+                //        item.WfCustFeedBack = "N";
+                //        item.RcaStatus = "Uploaded";
+                //        foreach (var displog in ncdisplog)
+                //        {
+                //            if (nc.Cont_RCA_CA_Status_Id == 3 && nc.NcLogId == item.Insp_Outcome_Details_Id)
+                //            {
+                //                item.LvlAppro = "Y";
+                //                item.Lvldesc = "Done";
+                //            }
+                //            else
+                //            {
+                //                item.LvlAppro = "-";
+                //                item.Lvldesc = "Y";
+                //            }
+                //        }
+                //    }
+                //    else
+                //    {
+                //        item.RcaStatus = "Not Uploaded";
+                //        item.WfCustFeedBack = "Y";
+                //        item.LvlAppro = "-";
+                //        item.Lvldesc = "-";
+                //    }
+                //}
                 foreach (var inward in inw)
                 {
                     if (inward.Inw_Recpt_DetailsId == item.Inw_Recpt_Header_Id && inward.Inward_Condition == 2)
@@ -17638,7 +17769,228 @@ namespace CWB.App.Controllers
             }
             return Ok(listnc);
         }
-        [HttpPost]
+        [HttpGet]
+        public async Task<IActionResult> GetAllNcLogClosed()
+        {
+            var machines = await _machineService.GetMachinesList();
+            var users = await _masterService.AllUsers();
+            var result = await _woService.GetAllNcLog();
+            var companies = await _masterService.GetCompanies();
+            var inwardheaders = await _woService.GetAllInw_Recpt_Header();
+            var poheaders = await _woService.GetAllPoheaders();
+            List<Insp_Outcome_DetailsVM> listnc = new List<Insp_Outcome_DetailsVM>();
+            var masterparts = await _masterService.MasterPartList();
+            var loc = await _departmentService.GetDepartments(1);
+            // var rcclog = await _woService.GetAllCont_RCA_CA_log();
+            // var ncdisplog = await _woService.GetAllNC_Decision_Log();
+            var inw = await _woService.GetAllInw_Recpt_Details();
+            var uoms = await _masterService.GetUOMs();
+            var uomDict = uoms.ToDictionary(uom => uom.UOMId, uom => uom.Name);
+            var mcwaitlist = await _woService.GetAllMc_Wait_List();
+
+            foreach (var item in result)
+            {
+
+                var getuser = users.FirstOrDefault(x => x.UserId == item.Creator);
+                item.EnteredUser = getuser != null ? $"{getuser.FirstName} {getuser.LastName}" : "";
+
+                if (item.Inw_Recpt_Header_Id > 0)
+                {
+                    var getheader = inwardheaders.Where(x => x.Inw_Recpt_HeaderId == item.Inw_Recpt_Header_Id).FirstOrDefault();
+                    if (getheader != null)
+                    {
+                        var getpoheader = poheaders.Where(x => x.PoHeaderId == getheader.PoHeaderId).FirstOrDefault();
+                        if (getpoheader != null)
+                        {
+                            var getcomapny = companies.Where(x => x.CompanyId == getpoheader.SupplierId).FirstOrDefault();
+                            if (getcomapny != null)
+                            {
+                                item.suppliername = getcomapny.CompanyName;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    item.suppliername = "";
+                }
+                //if(item.Cust_Decision_Reqd=='N' && item.nc)
+                //{ }
+                if (item.Cust_Decision_Reqd == 'Y' && item.NC_Disp_Decision_Id > 0)
+                {
+                    item.WfCustFeedBack = "N";
+                }
+                else
+                {
+                    item.WfCustFeedBack = "Y";
+                }
+                switch (item.Cust_feedback_Id)
+                {
+                    case 1:
+                        item.feedbackname = "Accepted as is";
+                        break;
+                    case 2:
+                        item.feedbackname = "Conditionally Accepted";
+                        break;
+                    case 3:
+                        item.feedbackname = "Rejected";
+                        break;
+
+                    default:
+                        item.feedbackname = "-";
+                        break;
+                }
+                switch (item.NC_Disp_Decision_Id)
+                {
+                    case 1:
+                        item.decisionname = "Accepted / Bookout";
+                        break;
+                    case 2:
+                        item.decisionname = "Reinspect & Bookout";
+                        break;
+                    case 3:
+                        item.decisionname = "Concessionally Accepted & Bookout";
+                        break;
+                    case 4:
+                        item.decisionname = "Rework";
+                        break;
+                    case 5:
+                        item.decisionname = "Send to Supplier for Rework";
+                        break;
+                    case 6:
+                        item.decisionname = "Rework on behalf of Supplier";
+                        break;
+                    case 7:
+                        item.decisionname = "Scrap & dispose";
+                        break;
+                    case 8:
+                        item.decisionname = "Scrap & Convert to new part";
+                        break;
+                    case 9:
+                        item.decisionname = "Scrap & Salvage Child Parts";
+                        break;
+                    default:
+                        item.decisionname = "-";
+                        break;
+                }
+                foreach (var m in masterparts)
+                {
+                    if (item.Inw_Recpt_Part_No_Id == m.PartId)
+                    {
+                        item.Inw_Recpt_Part_No_Name = m.PartNo + " / " + m.Description;
+                        if (m.MasterPartType == "ManufacturedPart")
+                        {
+                            item.PartType = "SubCon";
+                        }
+                        else
+                        {
+                            item.PartType = m.MasterPartType;
+                        }
+                    }
+                }
+                if (item.PartType == "SubCon")
+                {
+                    var manufacturedpart = await _masterService.GetManufPart((int)item.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(manufacturedpart.UOMId, out var uommf);
+                    if (manufacturedpart != null)
+                    {
+
+                        item.Unit = uommf;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+
+                }
+                else if (item.PartType == "BOF")
+                {
+                    var boughtoutfinishdetail = await _masterService.GetBOFPart((int)item.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(boughtoutfinishdetail.UOMId, out var uombof);
+                    if (boughtoutfinishdetail != null)
+                    {
+
+                        item.Unit = uombof;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+                }
+                else if (item.PartType == "RawMaterial")
+                {
+                    var rawmaterial = await _masterService.GetRMPart((int)item.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(rawmaterial.UOMId, out var uomrm);
+                    if (rawmaterial != null)
+                    {
+
+                        item.Unit = uomrm;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+                }
+
+
+                if (item.McWaitId > 0)
+                {
+                    var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == item.McWaitId).FirstOrDefault();
+                    var macine = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
+                    var getroutingstep = await _routingService.GetStep((int)macwait.Opr_No_Id);
+                    var getrouting = await _routingService.GetRouting((int)getroutingstep.RoutingId);
+                    item.Inw_Recpt_Part_No_Name = item.Inw_Recpt_Part_No_Name + "/" + getrouting.RoutingName + "/" + getroutingstep.StepNumber + "/" + macine.SlNo;
+                }
+                item.NcDateStr = item.NC_Entry_date.ToString("dd/MM/yyyy hh:mm tt");
+
+                if (Convert.ToInt32(item.Storage_Location) == 1)
+                {
+
+                    var location = loc.Where(x => x.DepartmentId == Convert.ToInt64(item.Storage_Location)).FirstOrDefault();
+                    item.LocationName = location.Name;
+                }
+                else if (Convert.ToInt32(item.Storage_Location) == 3)
+                {
+
+                    item.LocationName = "Customer";
+                }
+                else
+                {
+                    var location = loc.Where(x => x.DepartmentId == Convert.ToInt64(item.Storage_Location)).FirstOrDefault();
+                    item.LocationName = location.Name;
+                    if (item.McWaitId > 0)
+                    {
+                        var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == item.McWaitId).FirstOrDefault();
+                        var macine = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
+                        item.LocationName = item.LocationName + "/" + macine.SlNo;
+                    }
+                    else
+                    {
+
+                    }
+                    DateTime today = DateTime.Today;
+                    int daysElapsed = (today - item.NcDate).Days;
+                    item.NoOfDays = daysElapsed;
+
+                    foreach (var inward in inw)
+                    {
+                        if (inward.Inw_Recpt_DetailsId == item.Inw_Recpt_Header_Id && inward.Inward_Condition == 2)
+                        {
+                        }
+                    }
+                   
+                }
+                listnc.Add(item);
+            }
+            return Ok(listnc);
+        }
+            [HttpPost]
         public async Task<IActionResult> PostInw_Recpt_Details([FromBody] Inw_Recpt_DetailsVM procPlanVMs)
         {
             var result = await _woService.PostInw_Recpt_Details(procPlanVMs);

@@ -4,6 +4,7 @@ var ba_masterparts = {};
 var originalSelectedSOData = [];
 var tempSelectedSOData = [];
 var soCombinationGroups = [];
+var allSalesOrders = [];
 const WoOrdStatus = {
     1: "w/f Detailed Prodn Planning",
     2: "w/f WO Release",
@@ -16,35 +17,98 @@ const WoOrdStatus = {
     9: "Deleted"
 };
 
+//function loadSO() {
+//    $("#preloaderblurred").show();
+//    api.getbulk("/WorkOrder/AllSalesOrders").then((data) => {
+//        data = data.filter(item => item.status !== 6 && item.hold != true);
+//        var tablebody = $("#SalesOrders1 tbody");
+//        $(tablebody).html("");//empty tbody
+//        //console.log(data);
+//        if (data.length === 0) {
+//            // 2. Insert the "No Records Found" row
+//            // We assume a standard table has a 6-column span (adjust 'colspan' as needed for your table)
+//            const noRecordsRow = `
+//                <tr>
+//                    <td colspan="20" style="text-align: center; color: #888;">
+//                        <strong>No Records Found</strong>
+//                    </td>
+//                </tr>`;
+//            $(tablebody).append(noRecordsRow);
+//        }
+//        allSalesOrders = data;
+//        for (i = 0; i < data.length; i++) {
+//            if (data[i].poNumber == null) {
+//                continue;
+//            }
+//            $(tablebody).append(AppUtil.ProcessTemplateData("SalesOrderRow1", data[i]));
+//        }
+//        $("#preloaderblurred").hide();
+//    }).catch((error) => {
+//        $("#preloaderblurred").hide();
+//    });
+//}
+
 function loadSO() {
     $("#preloaderblurred").show();
+
     api.getbulk("/WorkOrder/AllSalesOrders").then((data) => {
+
         data = data.filter(item => item.status !== 6 && item.hold != true);
-        var tablebody = $("#SalesOrders1 tbody");
-        $(tablebody).html("");//empty tbody
-        //console.log(data);
-        if (data.length === 0) {
-            // 2. Insert the "No Records Found" row
-            // We assume a standard table has a 6-column span (adjust 'colspan' as needed for your table)
-            const noRecordsRow = `
-                <tr>
-                    <td colspan="20" style="text-align: center; color: #888;">
-                        <strong>No Records Found</strong>
-                    </td>
-                </tr>`;
-            $(tablebody).append(noRecordsRow);
-        }
-        for (i = 0; i < data.length; i++) {
-            if (data[i].poNumber == null) {
-                continue;
-            }
-            $(tablebody).append(AppUtil.ProcessTemplateData("SalesOrderRow1", data[i]));
-        }
+
+        allSalesOrders = data;
+
+        // Apply default ordering (duplicate Part Nos first)
+        bindSalesOrderGrid(false);
+
         $("#preloaderblurred").hide();
+
     }).catch((error) => {
         $("#preloaderblurred").hide();
     });
 }
+
+
+function bindSalesOrderGrid(orderByDate) {
+
+    var data = [...allSalesOrders];
+
+    if (orderByDate) {
+
+        // Order all SO records by Required By Date
+        data.sort((a, b) =>
+            new Date(a.requiredByDate) - new Date(b.requiredByDate)
+        );
+
+    }
+
+    var tablebody = $("#SalesOrders1 tbody");
+
+    $(tablebody).html("");
+
+    if (data.length === 0) {
+        const noRecordsRow = `
+            <tr>
+                <td colspan="20" style="text-align: center; color: #888;">
+                    <strong>No Records Found</strong>
+                </td>
+            </tr>`;
+
+        $(tablebody).append(noRecordsRow);
+    }
+
+    for (i = 0; i < data.length; i++) {
+
+        if (data[i].poNumber == null) {
+            continue;
+        }
+
+        $(tablebody).append(
+            AppUtil.ProcessTemplateData("SalesOrderRow1", data[i])
+        );
+    }
+}
+
+
 function loadSOallocation() {
     $("#preloaderblurred").show();
     api.getbulk("/WorkOrder/AllSoallocation").then((data) => {
@@ -153,15 +217,22 @@ function reloadWO(reloadOption, partid) {
     });
 }
 function loadmissingdetails(data) {
-    $("#missing-details").modal("show");
-
-    var tablebody = $("#tblmissingdetails tbody");
-    tablebody.html(""); // empty tbody
-
-    // 🔥 Normalize: if single object, convert to array
     if (!Array.isArray(data)) {
         data = [data];
     }
+
+    // Keep only records where WorkOrder is NOT created
+    data = data.filter(item => item.partNo !== "WorkOrder Created");
+
+    // If no missing details, don't show the modal
+    if (data.length === 0) {
+        return;
+    }
+
+    $("#missing-details").modal("show");
+
+    var tablebody = $("#tblmissingdetails tbody");
+    tablebody.html("");
 
     for (var i = 0; i < data.length; i++) {
         tablebody.append(
@@ -179,43 +250,89 @@ $(document).ready(function () {
             $("#P20Convprice").val(qnt);
         }
     });
-    $('#select-all-checkbox').change(function () {
-        if ($(this).is(":checked")) {
-            $('#SalesOrders1 tbody').find('input[type="checkbox"]').prop('checked', true);
-            $('#btnGW').prop('disabled', true);
-            $('#btnAG').prop('disabled', false);
-        } else {
-            $('#SalesOrders1 tbody').find('input[type="checkbox"]').prop('checked', false);
-            $('#btnAG').prop('disabled', true);
-        }
-    });
+    //$('#select-all-checkbox').change(function () {
+    //    if ($(this).is(":checked")) {
+    //        $('#SalesOrders1 tbody').find('input[type="checkbox"]').prop('checked', true);
+    //        $('#btnGW').prop('disabled', true);
+    //        $('#btnAG').prop('disabled', false);
+    //    } else {
+    //        $('#SalesOrders1 tbody').find('input[type="checkbox"]').prop('checked', false);
+    //        $('#btnAG').prop('disabled', true);
+    //    }
+    //});
     $('#SubConGridDivP3').hide();
-    function handleCheckboxChange() {
-        var checkboxes = $("#SalesOrders1 tbody input[type='checkbox']:checked"); // Select checked checkboxes
-        var partIdSet = new Set(); // To store unique part IDs of the selected rows
+    //function handleCheckboxChange() {
+    //    var checkboxes = $("#SalesOrders1 tbody input[type='checkbox']:checked"); // Select checked checkboxes
+    //    var partIdSet = new Set(); // To store unique part IDs of the selected rows
 
-        // Iterate over each checked checkbox to gather unique part IDs
+    //    // Iterate over each checked checkbox to gather unique part IDs
+    //    checkboxes.each(function () {
+    //        var row = $(this).closest('tr'); // Get the closest parent row of the checkbox
+    //        var partId = $(row).find("td:eq(3)").text().trim(); // Extract and trim the partId from the row
+    //        partIdSet.add(partId); // Add the partId to the set
+    //    });
+
+    //    // Determine the button state based on the number of selected checkboxes and unique part IDs
+    //    if (checkboxes.length === 1 || partIdSet.size === 1) {
+    //        $('#btnGW').prop('disabled', false); // Enable the button
+    //        $('#btnAG').prop('disabled', true);
+    //    }
+    //    else if (checkboxes.length > 1) {
+    //        $('#btnGW').prop('disabled', true); // Disable the btnGW button
+    //        $('#btnAG').prop('disabled', true); // Enable the btnAG button
+    //    }
+    //    else {
+    //        $('#btnGW').prop('disabled', true); // Disable the button
+    //        $('#btnAG').prop('disabled', true);
+    //    }
+    //}
+    function handleCheckboxChange() {
+
+        var checkboxes = $("#SalesOrders1 tbody input[type='checkbox']:checked");
+
+        var selectedPartIds = [];
+
         checkboxes.each(function () {
-            var row = $(this).closest('tr'); // Get the closest parent row of the checkbox
-            var partId = $(row).find("td:eq(3)").text().trim(); // Extract and trim the partId from the row
-            partIdSet.add(partId); // Add the partId to the set
+            var row = $(this).closest('tr');
+            var partId = $(row).find("td:eq(3)").text().trim();
+
+            selectedPartIds.push(partId);
         });
 
-        // Determine the button state based on the number of selected checkboxes and unique part IDs
-        if (checkboxes.length === 1 || partIdSet.size === 1) {
-            $('#btnGW').prop('disabled', false); // Enable the button
-            $('#btnAG').prop('disabled', true);
+        // Count selected PartIds
+        var partCounts = {};
+
+        selectedPartIds.forEach(function (id) {
+            partCounts[id] = (partCounts[id] || 0) + 1;
+        });
+
+        var uniquePartIds = Object.keys(partCounts);
+
+        // Every selected PartId appears exactly once
+        var allUnique = uniquePartIds.length === selectedPartIds.length;
+
+        // All selected PartIds are the same and selected more than once
+        var allSame = uniquePartIds.length === 1 && selectedPartIds.length > 1;
+
+        if (allUnique && selectedPartIds.length > 0) {
+
+            $('#btnAG').prop('disabled', false);
+            $('#btnGW').prop('disabled', true);
+
         }
-        else if (checkboxes.length > 1) {
-            $('#btnGW').prop('disabled', true); // Disable the btnGW button
-            $('#btnAG').prop('disabled', true); // Enable the btnAG button
+        else if (allSame) {
+
+            $('#btnGW').prop('disabled', false);
+            $('#btnAG').prop('disabled', true);
+
         }
         else {
-            $('#btnGW').prop('disabled', true); // Disable the button
+
             $('#btnAG').prop('disabled', true);
+            $('#btnGW').prop('disabled', true);
+
         }
     }
-
     // Attach the handleCheckboxChange function to the change event of the checkboxes using event delegation
     $('#SalesOrders1 tbody').on('change', 'input[type="checkbox"]', handleCheckboxChange);
 
@@ -375,6 +492,7 @@ $(document).ready(function () {
                     //--
                     window.locationre = result.url;
                     loadWO();
+                    loadSO();
                 }, error: function (result) {
                     $("#preloaderblurred").hide();
                 }
@@ -713,6 +831,13 @@ $(document).ready(function () {
             // Show all rows
             $("#SalesOrders1 tbody tr").show();
         }
+    });
+    $("#chkSoPlanDt").change(function () {
+
+        var orderByDate = $(this).is(":checked");
+
+        bindSalesOrderGrid(orderByDate);
+
     });
     $("#SearchSoDateTo").on("change", function () {
         var fromDate = $("#SearchSoDateFr").val().split("/").reverse().join("-");

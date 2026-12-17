@@ -1,6 +1,7 @@
 ﻿let accp = 0;
 let Popup10Open = 0;
 let archive = 0;
+var P10CustomerRequestSaved = false;
 async function showPopup14() {
     const popup = document.querySelector('#popup14');
 
@@ -283,232 +284,15 @@ $(document).ready(function () {
         }
     });
     loadNCLog();
-    $('#P10RedoChkl1').change(function () {
-        if ($(this).is(':checked')) {
-            $("#P10DivDesc2").hide();
-        } else {
-            $("#P10DivDesc2").show();
-        }
-    });
-    $('#P10ConsentRequired').change(function () {
-        if ($(this).is(':checked')) {
-            if (Popup10Open === 1) {
-                $("#P10RequestedDateDiv").show();
-                $("#P10RequestToCustomerDiv").show();
-                $("#P10FeedbackReceiptDateDiv").hide();
-                $("#P10FeedbackConditionalAcceptanceDiv").hide();
-                $("#P10RequestDecisionDiv").hide();
-                $("#P10DivDesc").hide();
-                $("#P10DivDescVm").hide();
-                $("#P10DivInsDesc").hide();
-                $("#P10DivRedo").hide();
-                //$("#P10DivDesc2").hide();
-                $("#P10DivDesc2VM").hide();
-                $("#P10DivDescVm").hide();
-                $("#P10NCInslvl2VM").hide();
-                $("#P10DivInssDesc2").hide();
-                $("#P10NClvl1VM").hide();
-                $("#P10Save2").hide();
-            } else if (Popup10Open => 1) {
-                $("#P10RequestedDateDiv").hide();
-                $("#P10RequestToCustomerDiv").hide();
-                $("#P10FeedbackReceiptDateDiv").show();
-                $("#P10FeedbackConditionalAcceptanceDiv").show();
-                $("#P10RequestDecisionDiv").show();
-                $("#P10DivDesc").show();
-                $("#P10DivDescVm").show();
-                $("#P10DivInsDesc").show();
-                $("#P10DivRedo").show();
-               // $("#P10DivDesc2").show();
-                $("#P10DivDesc2VM").show();
-                $("#P10DivDescVm").show();
-                $("#P10NCInslvl2VM").show();
-                $("#P10DivInssDesc2").show();
-                $("#P10NClvl1VM").show();
-                $("#P10Save2").show();
-            } else {
-                $("#P10RequestedDateDiv").hide();
-                $("#P10RequestToCustomerDiv").hide();
-                $("#P10FeedbackReceiptDateDiv").show();
-                $("#P10FeedbackConditionalAcceptanceDiv").show();
-                $("#P10RequestDecisionDiv").show();
-                $("#P10DivDesc").show();
-                $("#P10DivDescVm").show();
-                $("#P10DivInsDesc").show();
-                $("#P10DivRedo").show();
-                //$("#P10DivDesc2").show();
-                $("#P10DivDesc2VM").show();
-                $("#P10DivDescVm").show();
-                $("#P10NCInslvl2VM").show();
-                $("#P10DivInssDesc2").show();
-                $("#P10Save2").show();
-                $("#P10NClvl1VM").show();
-            }
-        } else {
-            $("#P10RequestedDateDiv").hide();
-            $("#P10RequestToCustomerDiv").hide();
-            $("#P10FeedbackReceiptDateDiv").show();
-            $("#P10FeedbackConditionalAcceptanceDiv").show();
-            $("#P10RequestDecisionDiv").show();
-            $("#P10DivDesc").show();
-            $("#P10DivDescVm").show();
-            $("#P10DivInsDesc").show();
-            $("#P10DivRedo").show();
-            //$("#P10DivDesc2").show();
-            $("#P10DivDesc2VM").show();
-            $("#P10DivDescVm").show();
-            $("#P10NCInslvl2VM").show();
-            $("#P10DivInssDesc2").show();
-            $("#P10Save2").show();
-            $("#P10NClvl1VM").show();
-        }
-    });
-    $("#P10Save2").secureClick( function () {
-        const restrictDt = new Date();
-        var P10RequestedDate = new Date(Date.parse($("#P10RequestedDate").val()));
-        var P10FeedbackReceiptDate = new Date(Date.parse($("#P10FeedbackReceiptDate").val()));
-        var P10NClvl2 = parseInt($("#P10NClvl2").val());
-        var P10NCInslvl2 = $("#P10NCInslvl2").val();
-        var P10NClvl1 = $("#P10NClvl1").val();
-        var P10NCInslvl1 = $("#P10NCInslvl1").val();
-        var P10FeedbackConditionalAcceptance = $("#P10FeedbackConditionalAcceptance").val();
-        var P10RequestDecision = $("#P10RequestDecision").val();
-        var P10RequestToCustomer = $("#P10RequestToCustomer").val();
-        var P10CustDesignChk = document.getElementById("P10ConsentRequired");
-        var P10RedoChkl1 = document.getElementById("P10RedoChkl1");
-        var P10NCLogId = $("#P10NCLogId").val();
-        var P10CustDesignChkVal = 'N';
-        var P10RedoChkl1val = 'N';
-        var formattedDate2;
-        var formattedDate;
-        if (P10CustDesignChk.checked) {
-            P10CustDesignChkVal = 'Y';
-            if (P10RequestToCustomer === 0) {
-                var newNamevalidate = document.getElementById('P10RequestToCustomer');
-                newNamevalidate.style.border = '2px solid red';
-                return false;
-            } else {
-                var newNamevalidate = document.getElementById('P10RequestToCustomer');
-                newNamevalidate.style.border = '';
-            }
-            if (isNaN(P10RequestedDate.getTime())) {
-                var newNamevalidate = document.getElementById('P10RequestedDate');
-                newNamevalidate.style.border = '2px solid red';
-                return false;
-
-                // or display an error message to the user
-            } else if (P10RequestedDate <= restrictDt) {
-                var newNamevalidate = document.getElementById('P10RequestedDate');
-                newNamevalidate.style.border = '2px solid red';
-                alert("Customer / Design Requested Date Should Be Greater Than Todays Date.");
-                return false;
-                // or display an error message to the user
-            }
-            else {
-                formattedDate = P10RequestedDate.toISOString();
-                var newNamevalidate = document.getElementById('P10RequestedDate');
-                newNamevalidate.style.border = '';
-            }
-        }
-        if (Popup10Open > 1) {
-            if (isNaN(P10FeedbackReceiptDate.getTime())) {
-                var newNamevalidate = document.getElementById('P10FeedbackReceiptDate');
-                newNamevalidate.style.border = '2px solid red';
-                return false;
-
-                // or display an error message to the user
-            } else if (P10FeedbackReceiptDate <= restrictDt) {
-                var newNamevalidate = document.getElementById('P10FeedbackReceiptDate');
-                newNamevalidate.style.border = '2px solid red';
-                alert("Customer / Design Feedback Receipt Date Should Be Greater Than Customer / Design Requested Date");
-                return false;
-                // or display an error message to the user
-            }
-            else {
-                formattedDate2 = P10FeedbackReceiptDate.toISOString();
-                var newNamevalidate = document.getElementById('P10FeedbackReceiptDate');
-                newNamevalidate.style.border = '';
-            }
-            if (P10RequestDecision === 0) {
-                var newNamevalidate = document.getElementById('P10RequestDecision');
-                newNamevalidate.style.border = '2px solid red';
-                return false;
-            } else {
-                var newNamevalidate = document.getElementById('P10RequestDecision');
-                newNamevalidate.style.border = '';
-            }
-        }
-        if (formattedDate2 === null) {
-            formattedDate2 = formattedDate;
-        }
-        if (P10RedoChkl1.checked) {
-            P10RedoChkl1val = 'Y';
-            if (P10NClvl2 === 0) {
-                var newNamevalidate = document.getElementById('P10NClvl2');
-                newNamevalidate.style.border = '2px solid red';
-                return false;
-            } else {
-                var newNamevalidate = document.getElementById('P10NClvl2');
-                newNamevalidate.style.border = '';
-            }
-        }
-        formattedDate = P10RequestedDate.toISOString();
-        var formdata = {
-            nC_Decision_LogId: 0,
-            ncLogId: parseInt(P10NCLogId),
-            cust_Decision_Reqd: P10CustDesignChkVal,
-            redoCA: P10RedoChkl1val,
-            cust_Dec_Request: P10RequestToCustomer,
-            cust_Request_date: formattedDate,
-            cust_feedback_date: formattedDate2,
-            cust_feedback_Id: P10RequestDecision,
-            cust_Feedback_Desc: P10FeedbackConditionalAcceptance,
-            nC_Disp_Deci_Lvl1_Id: parseInt(P10NClvl1),
-            nC_Disp_Deci_Lvl2_Id: P10NClvl2,
-            nC_Disp_Inst_Lvl1: P10NCInslvl1,
-            nC_Disp_Inst_Lvl2: P10NCInslvl2,
-            nC_Disp_Decision_Id: 0,
-            nC_Disp_Instruction: 0
-        };
-        return api.post("/WorkOrder/PostNC_Decision_Log", formdata).then((data) => {
-            //loadGetAllNC_Wk_List_Appl();
-            if (P10RedoChkl1.checked) {
-                var P14RCLogId = parseInt($("#P14RCLogId").val());
-                var rowdata = {
-                    cont_RCA_CA_LogId: P14RCLogId,
-                    cont_RCA_CA_Status_Id: 4
-                };
-                api.post("/WorkOrder/UpdateCont_RCA_CA_log", rowdata).then((data) => {
-
-                });
-            } else {
-                var P14RCLogId = parseInt($("#P14RCLogId").val());
-                var rowdata = {
-                    cont_RCA_CA_LogId: P14RCLogId,
-                    cont_RCA_CA_Status_Id: 2
-                };
-                //api.post("/WorkOrder/UpdateCont_RCA_CA_log", rowdata).then((data) => {
-
-                //});
-                api.post("/WorkOrder/UpdateCont_RCA_CA_log", rowdata).then((data) => {
-
-                    api.post("/WorkOrder/CloseNCLog", {
-                        ncLogId: parseInt(P10NCLogId)
-                    }).then((data) => {
-
-                        loadNCLog();
-                      //  $("#popup10").modal("hide");
-
-                    });
-
-                });
-            }
-           // loadNCLog();
-        $("#popup10").modal("hide");
-        }).catch((error) => {
-            console.log(error);
-        });
-    });
+    //$('#P10RedoChkl1').change(function () {
+    //    if ($(this).is(':checked')) {
+    //        $("#P10DivDesc2").hide();
+    //    } else {
+    //        $("#P10DivDesc2").show();
+    //    }
+    //});
+  
+  
     $("#P14UploadOther").on("click", function () {
         $("#doc-item").modal("show");
     });
@@ -665,151 +449,7 @@ $(document).ready(function () {
     $('#InspectionDocPop').on('show.bs.modal', function (event) {
         document.getElementById('popup10').style.filter = 'blur(5px)';
     });
-    $('#popup10').on('show.bs.modal', function (event) {
-        showPopup10();
-        $("#P10ConsentRequired").prop('checked', false);
-        var P10FeedbackConditionalAcceptance = document.getElementById('P10FeedbackConditionalAcceptance');
-        P10FeedbackConditionalAcceptance.style.border = '';
-        var P10NCInslvl1 = document.getElementById('P10NCInslvl1');
-        P10NCInslvl1.style.border = '';
-        $("#P10RequestToCustomerDiv").hide();
-        $("#P10RequestedDateDiv").hide();
-        $("#P10FeedbackReceiptDateDiv").hide();
-        $("#P10RequestDecisionDiv").hide();
-        $("#P10RequestDecisionDiv").addClass('d-none');
-        $("#P10FeedbackReceiptDateDiv").addClass('d-none');
-        $("#P10FeedbackConditionalAcceptanceDiv").addClass('d-none');
-        Popup10Open = 0;
-        var relatedTarget = $(event.relatedTarget);
-        var id = relatedTarget.data("id");
-        var balno = relatedTarget.data("balno");
-        var baldesc = relatedTarget.data("baldesc");
-        var ncdes = relatedTarget.data("ncdes");
-        var declsup = relatedTarget.data("declsup");
-        var qnty = relatedTarget.data("qnty");
-        var nctrack = relatedTarget.data("nctrack");
-        var loc = relatedTarget.data("loc");
-        var partno = relatedTarget.data("partno");
-        var divhide = relatedTarget.data("divhide");
-        var parttype = relatedTarget.data("parttype");
-        var partid = relatedTarget.data("partid");
-        var locnam = relatedTarget.data("locnam");
-        var headid = relatedTarget.data("headid");
-        var inspid = relatedTarget.data("inspid");
-        loadPartDoc(headid);
-        loadPartDocInsp(headid);
-        GetAllNC_Decision_Log(id);
-        $("#P10NcRef").val(nctrack);
-        $("#P10BallNo").val(balno);
-        $("#P10NcQnty").val(qnty);
-        $("#P10NCLogId").val(id);
-        $("#P10CurrentLoc").val(loc);
-        $("#P10NcDesc").val(ncdes);
-        $("#P10NcBaldesc").val(baldesc);
-        $("#P10NcPartNo").val(locnam);
-        $("#P10SpanHeading").text("PO Line Item Inward");
-        $("#Span10Partno").text(partno);
-        GetRcalog(id);
-        if (declsup === 'Y') {
-            $("#P10NCChkBySup").prop('checked', true);
-        } else {
-            $("#P10NCChkBySup").prop('checked', false);
-        }
-        if (divhide === 'Y') {
-            $("#P10RequestToCustomer").prop('readonly', false);
-            $("#P10RequestToCustomer").css({
-                "pointer-events": "auto",
-                "background-color": ""
-            });
-            $("#P10RequestedDate").prop('readonly', false);
-            $("#P10FeedbackReceiptDate").prop('readonly', false);
-            $("#P10RequestDecision").prop('readonly', false);
-            $("#P10RequestDecision").css({
-                "pointer-events": "auto",
-                "background-color": ""
-            });
-            $("#P10FeedbackConditionalAcceptance").prop('readonly', false);
-            $("#P10NClvl1").prop('readonly', false);
-            $("#P10NClvl1").css({
-                "pointer-events": "auto",
-                "background-color": ""
-            });
-            $("#P10NCInslvl1").prop('readonly', false);
-            $("#P10Save").show();
-            $("#FullRedoDiv").hide();
-        } else {
-            $("#P10RequestToCustomer").prop('readonly', true);
-            $("#P10RequestToCustomer").css({
-                "pointer-events": "none",
-                "background-color": "#e9ecef"
-            });
-            $("#P10RequestedDate").prop('readonly', true);
-            $("#P10FeedbackReceiptDate").prop('readonly', true);
-            $("#P10RequestDecision").prop('readonly', true);
-            $("#P10RequestDecision").css({
-                "pointer-events": "none",
-                "background-color": "#e9ecef"
-            });
-            $("#P10FeedbackConditionalAcceptance").prop('readonly', true);
-            $("#P10NClvl1").prop('readonly', true);
-            $("#P10NClvl1").css({
-                "pointer-events": "none",
-                "background-color": "#e9ecef"
-            });
-            $("#P10NCInslvl1").prop('readonly', true);
-            $("#P10Save").hide();
-            $("#FullRedoDiv").show();
-        }
-        $("#Span10RoutingDiv").hide();
-        if (parttype === "SubCon") {
-            $("#P10SpanHeading").text("Shop");
-            $("#SCmp").show();
-            $("#SAssy").hide();
-            $("#2SAssy").hide();
-            $("#2SCmp").show();
-            $("#2SendbehaRm").show();
-            $("#2SendRm").show();
-            $("#SendRm").show();
-            $("#SendbehaRm").show();
-            $("#Span10RoutingDiv").show();
-            api.getbulk("/WorkOrder/GetRoutings?manufPartId=" + parseInt(partid)).then((data) => {
-                api.getbulk("/WorkOrder/RoutingSteps?routingId=" + data[data.length - 1].routingId).then((stepdata) => {
-                    var routname = data[data.length - 1].routingName;
-                    var opname = stepdata[stepdata.length - 1].stepNumber;
-                    var stepId = stepdata[stepdata.length - 1].stepId;
-                    $("#Span10Routing").text(routname);
-                    $("#Span10OprNo").text(opname + " Input PartNo");
-
-                    api.get("/routings/subcons?stepId=" + stepId).then((subcond) => {
-                        data = data.filter(item => item.deleted != 1);
-                        var ncval = qnty * parseInt(subcond[subcond.length - 1].costPerPart);
-                        $("#P10NcValue").val(ncval);
-                    }).catch((error) => {
-                    });
-                });
-            });
-        } else {
-            $("#SCmp").hide();
-            $("#SAssy").hide();
-            $("#2SAssy").hide();
-            $("#2SCmp").hide();
-            $("#2SendbehaRm").show();
-            $("#2SendRm").show();
-            $("#SendRm").show();
-            $("#SendbehaRm").show();
-            api.get("/workOrder/GetPartPurchase?partId=" + partid).then((subcond) => {
-                var ncval = qnty * parseInt(subcond[subcond.length - 1].price);
-                $("#P10NcValue").val(ncval);
-            }).catch((error) => {
-            });
-        }
-        api.getbulk("/Employee/GetAllOrgChart").then((data) => {
-            data = data.filter(item => item.level_No === 1);
-            $("#P10NClvl1VM").val(data[data.length - 1].level_No);
-
-        }).catch((error) => {
-        });
-    });
+   
     $('#popup14').on('show.bs.modal', function (event) {
         var relatedTarget = $(event.relatedTarget);
         showPopup14();
@@ -943,12 +583,12 @@ $(document).ready(function () {
         var popupInwardHeaderId = parseInt($("#P10NcDecId").val());
         var P10RequestToCustomer = parseInt($("#P10RequestToCustomer").val());
         var P10RequestDecision = parseInt($("#P10RequestDecision").val());
-        var P10NClvl1 = parseInt($("#P10NClvl1").val());
+      //  var P10NClvl1 = parseInt($("#P10NClvl1").val());
         var P10FeedbackConditionalAcceptance = $("#P10FeedbackConditionalAcceptance").val().trim();
-        var P10NCInslvl1 = $("#P10NCInslvl1").val().trim();
+        //var P10NCInslvl1 = $("#P10NCInslvl1").val().trim();
         var P10RequestedDate = $("#P10RequestedDate").val();
         var P10FeedbackReceiptDate = $("#P10FeedbackReceiptDate").val();
-        if (P10RequestToCustomer > 0 || isNaN(P10RequestToCustomer) || isNaN(P10RequestDecision) || P10RequestDecision > 0 || P10NClvl1 > 0 || P10RequestedDate.length > 0 || P10FeedbackConditionalAcceptance.length > 0 || P10NCInslvl1.length > 0) {
+        if (P10RequestToCustomer > 0 || isNaN(P10RequestToCustomer) || isNaN(P10RequestDecision) || P10RequestDecision > 0 ||  P10RequestedDate.length > 0 || P10FeedbackConditionalAcceptance.length > 0 ) {
             if (isNaN(popupInwardHeaderId)) {
                 $("#warning").modal("show");
             } else {
@@ -2011,3 +1651,756 @@ $('#popup7').on('show.bs.modal', function (event) {
     }
    
 });
+// Store the original options when the page loads
+var P10OriginalNclvl2Options = $("#P10NClvl2 option").clone();
+
+function P10FilterNCDisposalAction() {
+
+    var consentRequired = $("#P10ConsentRequired").is(":checked");
+    var request = $("#P10RequestToCustomer").val();
+    var decision = $("#P10RequestDecision").val();
+
+    var allowedOptions = [];
+
+    // If Customer / Design Consent is not required, show all options
+    if (!consentRequired) {
+        allowedOptions = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    }
+    else if (request == "1" && decision == "1") {
+        // Concessional Acceptance + Accepted as is
+        allowedOptions = ["2", "3"];
+    }
+    else if (request == "1" && decision == "3") {
+        // Concessional Acceptance + Rejected
+        allowedOptions = ["7"];
+    }
+    else if (request == "2" && decision == "3") {
+        // Rework + Rejected
+        allowedOptions = ["7"];
+    }
+    else if (request == "1" && decision == "2") {
+        // Concessional Acceptance + Conditionally Accepted
+        allowedOptions = ["2", "4"];
+    }
+    else if (request == "2" && decision == "2") {
+        // Rework + Conditionally Accepted
+        allowedOptions = ["4"];
+    }
+
+    var dropdown = $("#P10NClvl2");
+    var currentValue = dropdown.val();
+
+    // Restore original options
+    dropdown.empty();
+
+    P10OriginalNclvl2Options.each(function () {
+
+        var option = $(this).clone();
+
+        if (allowedOptions === null ||
+            option.val() == "0" ||
+            allowedOptions.includes(option.val())) {
+
+            dropdown.append(option);
+        }
+    });
+
+    // Retain selection only if it is still available
+    if (dropdown.find("option[value='" + currentValue + "']").length > 0) {
+        dropdown.val(currentValue);
+    }
+    else {
+        dropdown.val("0");
+    }
+}
+// Consent checkbox: control visibility according to the current stage
+$("#P10ConsentRequired").off("change.p10").on("change.p10", function () {
+
+    P10SetConsentStage(
+        $(this).is(":checked"),
+        P10CustomerRequestSaved
+    );
+
+    P10FilterNCDisposalAction();
+});
+
+// Request and decision dropdowns: filter disposal options
+$("#P10RequestToCustomer, #P10RequestDecision")
+    .off("change.p10")
+    .on("change.p10", function () {
+        P10FilterNCDisposalAction();
+    });
+
+// Trigger on changes
+//$("#P10ConsentRequired, #P10RequestToCustomer, #P10RequestDecision")
+//    .on("change", function () {
+//        P10FilterNCDisposalAction();
+//    });
+//$('#P10ConsentRequired').change(function () {
+//    if ($(this).is(':checked')) {
+
+//        $("#P10RequestToCustomerDiv").show();
+//        $("#P10RequestedDateDiv").show();
+//        $("#P10FeedbackReceiptDateDiv").show();
+//        $("#P10RequestDecisionDiv").show();
+//        $("#P10FeedbackConditionalAcceptanceDiv").show();
+
+
+
+     
+//    } else {
+
+
+//        $("#P10RequestToCustomerDiv").hide();
+//        $("#P10RequestedDateDiv").hide();
+//        $("#P10FeedbackReceiptDateDiv").hide();
+//        $("#P10RequestDecisionDiv").hide();
+//        $("#P10FeedbackConditionalAcceptanceDiv").hide();
+       
+//    }
+//});
+//$("#P10Save2").secureClick(function () {
+//    const restrictDt = new Date();
+//    var P10RequestedDate = new Date(Date.parse($("#P10RequestedDate").val()));
+//    var P10FeedbackReceiptDate = new Date(Date.parse($("#P10FeedbackReceiptDate").val()));
+//    var P10NClvl2 = parseInt($("#P10NClvl2").val());
+//    var P10NCInslvl2 = $("#P10NCInslvl2").val();
+  
+//    var P10FeedbackConditionalAcceptance = $("#P10FeedbackConditionalAcceptance").val();
+//    var P10RequestDecision = $("#P10RequestDecision").val();
+//    var P10RequestToCustomer = $("#P10RequestToCustomer").val();
+//    var P10CustDesignChk = document.getElementById("P10ConsentRequired");
+   
+//    var P10NCLogId = $("#P10NCLogId").val();
+//    var P10CustDesignChkVal = 'N';
+   
+//    var formattedDate2;
+//    var formattedDate;
+//    if (P10CustDesignChk.checked) {
+//        P10CustDesignChkVal = 'Y';
+//        if (P10RequestToCustomer === 0) {
+//            var newNamevalidate = document.getElementById('P10RequestToCustomer');
+//            newNamevalidate.style.border = '2px solid red';
+//            return false;
+//        } else {
+//            var newNamevalidate = document.getElementById('P10RequestToCustomer');
+//            newNamevalidate.style.border = '';
+//        }
+//        if (isNaN(P10RequestedDate.getTime())) {
+//            var newNamevalidate = document.getElementById('P10RequestedDate');
+//            newNamevalidate.style.border = '2px solid red';
+//            return false;
+
+//            // or display an error message to the user
+//        } else if (P10RequestedDate <= restrictDt) {
+//            var newNamevalidate = document.getElementById('P10RequestedDate');
+//            newNamevalidate.style.border = '2px solid red';
+//            alert("Customer / Design Requested Date Should Be Greater Than Todays Date.");
+//            return false;
+//            // or display an error message to the user
+//        }
+//        else {
+//            formattedDate = P10RequestedDate.toISOString();
+//            var newNamevalidate = document.getElementById('P10RequestedDate');
+//            newNamevalidate.style.border = '';
+//        }
+//    }
+//    if (Popup10Open > 1) {
+//        if (isNaN(P10FeedbackReceiptDate.getTime())) {
+//            var newNamevalidate = document.getElementById('P10FeedbackReceiptDate');
+//            newNamevalidate.style.border = '2px solid red';
+//            return false;
+
+//            // or display an error message to the user
+//        } else if (P10FeedbackReceiptDate <= restrictDt) {
+//            var newNamevalidate = document.getElementById('P10FeedbackReceiptDate');
+//            newNamevalidate.style.border = '2px solid red';
+//            alert("Customer / Design Feedback Receipt Date Should Be Greater Than Customer / Design Requested Date");
+//            return false;
+//            // or display an error message to the user
+//        }
+//        else {
+//            formattedDate2 = P10FeedbackReceiptDate.toISOString();
+//            var newNamevalidate = document.getElementById('P10FeedbackReceiptDate');
+//            newNamevalidate.style.border = '';
+//        }
+//        if (P10RequestDecision === 0) {
+//            var newNamevalidate = document.getElementById('P10RequestDecision');
+//            newNamevalidate.style.border = '2px solid red';
+//            return false;
+//        } else {
+//            var newNamevalidate = document.getElementById('P10RequestDecision');
+//            newNamevalidate.style.border = '';
+//        }
+//    }
+//    formattedDate = P10RequestedDate && !isNaN(P10RequestedDate.getTime())
+//        ? P10RequestedDate.toISOString()
+//        : null;
+//    if (formattedDate2 === null) {
+//        formattedDate2 = formattedDate;
+//    }
+    
+
+//    var formdata = {
+//        nC_Decision_LogId: 0,
+//        ncLogId: parseInt(P10NCLogId),
+//        cust_Decision_Reqd: P10CustDesignChkVal,
+//        //redoCA: P10RedoChkl1val,
+//        cust_Dec_Request: P10RequestToCustomer,
+//        cust_Request_date: formattedDate,
+//        cust_feedback_date: formattedDate2,
+//        cust_feedback_Id: P10RequestDecision,
+//        cust_Feedback_Desc: P10FeedbackConditionalAcceptance,
+//        //nC_Disp_Deci_Lvl1_Id: parseInt(P10NClvl1),
+//        //nC_Disp_Deci_Lvl2_Id: P10NClvl2,
+//        //nC_Disp_Inst_Lvl1: P10NCInslvl1,
+//        //nC_Disp_Inst_Lvl2: P10NCInslvl2,
+//        nC_Disp_Decision_Id: P10NClvl2,
+//        nC_Disp_Instruction: P10NCInslvl2
+//    };
+//    return api.post("/WorkOrder/UpdateNclog", formdata).then((data) => {
+
+//        //return api.post("/WorkOrder/CloseNCLog", {
+//        //    ncLogId: parseInt(P10NCLogId)
+//        //});
+
+//    }).then((data) => {
+
+//        loadNCLog();
+//        $("#popup10").modal("hide");
+
+//    }).catch((error) => {
+
+//        console.log(error);
+
+//    });
+   
+//});
+$("#P10Save2").secureClick(function () {
+
+    var consentRequired = $("#P10ConsentRequired").is(":checked");
+
+    var request = $("#P10RequestToCustomer").val();
+    var requestedDate = $("#P10RequestedDate").val();
+
+    var feedbackDate = $("#P10FeedbackReceiptDate").val();
+    var requestDecision = $("#P10RequestDecision").val();
+
+    var disposalDecision = $("#P10NClvl2").val();
+    var disposalInstruction = $("#P10NCInslvl2").val();
+
+    var feedbackDesc = $("#P10FeedbackConditionalAcceptance").val();
+
+    var formattedDate = requestedDate
+        ? new Date(requestedDate).toISOString()
+        : null;
+
+    var formattedDate2 = feedbackDate
+        ? new Date(feedbackDate).toISOString()
+        : null;
+
+    // Consent not required: Direct NC closure
+    if (!consentRequired) {
+
+        if (disposalDecision === "0") {
+            alert("Please select NC Disposal Decision.");
+            $("#P10NClvl2").focus();
+            return false;
+        }
+
+        if (!disposalInstruction.trim()) {
+            alert("Please enter NC Disposal Instructions.");
+            $("#P10NCInslvl2").focus();
+            return false;
+        }
+    }
+
+    // Stage 1: First save
+    else if (!P10CustomerRequestSaved) {
+
+        if (request === "0") {
+            alert("Please select Request to Customer / Design.");
+            $("#P10RequestToCustomer").focus();
+            return false;
+        }
+
+        if (!requestedDate) {
+            alert("Please select Customer / Design Requested Date.");
+            $("#P10RequestedDate").focus();
+            return false;
+        }
+
+    }
+
+    // Stage 2: Second save
+    else {
+
+        if (!feedbackDate) {
+            alert("Please enter Customer / Design Feedback Receipt Date.");
+            $("#P10FeedbackReceiptDate").focus();
+            return false;
+        }
+        if (new Date(feedbackDate) <= new Date(requestedDate)) {
+            alert("Customer / Design Feedback Receipt Date must be greater than the Requested Date.");
+            $("#P10FeedbackReceiptDate").focus();
+            return false;
+        }
+        if (requestDecision === "0") {
+            alert("Please select Customer / Design Request Decision.");
+            $("#P10RequestDecision").focus();
+            return false;
+        }
+
+        if (requestDecision === "2" && !feedbackDesc.trim()) {
+            alert("Please enter Customer Feedback for Conditional Acceptance.");
+            $("#P10FeedbackConditionalAcceptance").focus();
+            return false;
+        }
+        if ( !feedbackDesc.trim()) {
+            alert("Please enter Customer Feedback for Conditional Acceptance.");
+            $("#P10FeedbackConditionalAcceptance").focus();
+            return false;
+        }
+        if (disposalDecision === "0") {
+            alert("Please select NC Disposal Decision.");
+            $("#P10NClvl2").focus();
+            return false;
+        }
+
+        if (!disposalInstruction.trim()) {
+            alert("Please enter NC Disposal Instructions.");
+            $("#P10NCInslvl2").focus();
+            return false;
+        }
+    }
+
+    var formdata = {
+        
+        insp_Outcome_Details_Id: parseInt($("#P10NCLogId").val()),
+
+        cust_Decision_Reqd: consentRequired ? 'Y' : 'N',
+
+        // Stage 1 request details
+        cust_Dec_Request: consentRequired ? request : 0,
+        cust_Request_date: consentRequired ? formattedDate : null,
+
+        // Stage 2 feedback details
+        cust_feedback_date: formattedDate2,
+        cust_feedback_Id: requestDecision,
+        cust_Feedback_Desc: feedbackDesc,
+
+        // Disposal details
+        nC_Disp_Decision_Id: disposalDecision,
+        nC_Disp_Instruction: disposalInstruction
+    };
+
+    return api.post("/WorkOrder/UpdateNclog", formdata).then((data) => {
+
+        loadNCLog();
+        $("#popup10").modal("hide");
+
+    }).catch((error) => {
+
+        console.log(error);
+
+    });
+
+});
+
+$('#popup10').on('show.bs.modal', function (event) {
+    showPopup10();
+    //  ResetP10Consent();
+    
+     
+    
+   
+
+    Popup10Open = 0;
+    var relatedTarget = $(event.relatedTarget);
+    $("#P10ConsentRequired").prop("checked", false);
+
+    $("#P10RequestToCustomer").val("0");
+    $("#P10RequestedDate").val("");
+    $("#P10FeedbackReceiptDate").val("");
+    $("#P10RequestDecision").val("0");
+    $("#P10FeedbackConditionalAcceptance").val("");
+
+    $("#P10NClvl2").val("0");
+    $("#P10NCInslvl2").val("");
+
+    $("#P10FeedbackConditionalAcceptance").css("border", "");
+
+    // Read saved consent details from the grid row
+    var consentRequired = relatedTarget.data("consent") === "Y";
+
+    var customerRequest = relatedTarget.data("custrequest");
+    var requestDate = relatedTarget.data("requestdate");
+
+    var feedbackDate = relatedTarget.data("feedbackdate");
+    var feedbackId = relatedTarget.data("feedbackid");
+    var feedbackDesc = relatedTarget.data("feedbackdesc");
+
+    var disposalId = relatedTarget.data("disposalid");
+    var disposalInstruction = relatedTarget.data("disposalinstruction");
+
+    // Determine whether Stage 1 has already been saved
+    var customerRequestSaved =
+        customerRequest != null &&
+        customerRequest != "" &&
+        customerRequest != 0 &&
+        customerRequest != "0";
+    P10CustomerRequestSaved = customerRequestSaved;
+    // Bind saved values
+    $("#P10RequestToCustomer").val(customerRequest || "0");
+
+    // Format dates for input type="date"
+    function P10FormatDate(value) {
+        if (!value || value === "0001-01-01T00:00:00" ||
+            value === "1000-01-01T00:00:00") {
+            return "";
+        }
+
+        return String(value).substring(0, 10);
+    }
+
+    $("#P10RequestedDate").val(P10FormatDate(requestDate));
+    $("#P10FeedbackReceiptDate").val(P10FormatDate(feedbackDate));
+
+    $("#P10RequestDecision").val(feedbackId || "0");
+    $("#P10FeedbackConditionalAcceptance").val(feedbackDesc || "");
+
+    $("#P10NClvl2").val(disposalId || "0");
+    $("#P10NCInslvl2").val(disposalInstruction || "");
+
+    // Show the correct stage
+    P10SetConsentStage(consentRequired, customerRequestSaved);
+    P10FilterNCDisposalAction();
+    var id = relatedTarget.data("id");
+    var balno = relatedTarget.data("balno");
+    var baldesc = relatedTarget.data("baldesc");
+    var ncdes = relatedTarget.data("ncdes");
+    var declsup = relatedTarget.data("declsup");
+    var qnty = relatedTarget.data("qnty");
+    var nctrack = relatedTarget.data("nctrack");
+    var team = relatedTarget.data("team");
+    var supplier = relatedTarget.data("supplier");
+    var containaction = relatedTarget.data("containaction");
+    var partno = relatedTarget.data("partno");
+    var divhide = relatedTarget.data("divhide");
+    var parttype = relatedTarget.data("parttype");
+    var partid = relatedTarget.data("partid");
+    var locnam = relatedTarget.data("locnam");
+    var headid = relatedTarget.data("headid");
+    var unit = relatedTarget.data("unit");
+    var loc = relatedTarget.data("locnam");
+    var inspid = relatedTarget.data("inspid");
+    //loadPartDoc(headid);
+   // loadPartDocInsp(headid);
+   // GetAllNC_Decision_Log(id);
+    $("#P10NcRef").val(nctrack);
+    $("#P10ContainmentActionandteam").val(containaction + "\n" + team);
+    $("#P10BallNo").val(balno);
+    $("#P10NcQnty").val(qnty);
+    $("#P10NCLogId").val(id);
+    $("#P10NcLocation").val(loc);
+    $("#P10NcDesc").val(ncdes);
+    $("#P10NcBaldesc").val(baldesc);
+    $("#P10NcPartNo").val(locnam);
+    $("#P10SpanHeading").text("PO Line Item Inward");
+    $("#Span10Partno").text(partno);
+    $("#P10UnitVM").text(unit);
+    $("#Span10Supp").text(supplier);
+    //GetRcalog(id);
+    if (declsup === 'Y' && (parttype === "SubCon" || parttype === "RawMaterial" || parttype === "BOF")) {
+        $("#P10NCChkBySup").prop('checked', true);
+        $("#divBySupplier10").show();
+    } else {
+        $("#P10NCChkBySup").prop('checked', false);
+        $("#divBySupplier10").hide();
+    }
+   
+    $("#Span10RoutingDiv").hide();
+    if (parttype === "SubCon") {
+        $("#P10SpanHeading").text("Shop");
+        $("#SCmp").show();
+        $("#SAssy").hide();
+        $("#2SAssy").hide();
+        $("#2SCmp").show();
+        $("#2SendbehaRm").show();
+        $("#2SendRm").show();
+        $("#SendRm").show();
+        $("#SendbehaRm").show();
+        $("#Span10RoutingDiv").show();
+        api.getbulk("/WorkOrder/GetRoutings?manufPartId=" + parseInt(partid)).then((data) => {
+            api.getbulk("/WorkOrder/RoutingSteps?routingId=" + data[data.length - 1].routingId).then((stepdata) => {
+                var routname = data[data.length - 1].routingName;
+                var opname = stepdata[stepdata.length - 1].stepNumber;
+                var stepId = stepdata[stepdata.length - 1].stepId;
+                $("#Span10Routing").text(routname);
+                $("#Span10OprNo").text(opname + " Input PartNo");
+
+                api.get("/routings/subcons?stepId=" + stepId).then((subcond) => {
+                    data = data.filter(item => item.deleted != 1);
+                    var ncval = qnty * parseInt(subcond[subcond.length - 1].costPerPart);
+                    $("#P10NcValue").val(ncval);
+                }).catch((error) => {
+                });
+            });
+        });
+    } else {
+        $("#SCmp").hide();
+        $("#SAssy").hide();
+        $("#2SAssy").hide();
+        $("#2SCmp").hide();
+        $("#2SendbehaRm").show();
+        $("#2SendRm").show();
+        $("#SendRm").show();
+        $("#SendbehaRm").show();
+        api.get("/workOrder/GetPartPurchase?partId=" + partid).then((subcond) => {
+            var ncval = qnty * parseInt(subcond[subcond.length - 1].price);
+            $("#P10NcValue").val(ncval);
+        }).catch((error) => {
+        });
+    }
+    //api.getbulk("/Employee/GetAllOrgChart").then((data) => {
+    //    data = data.filter(item => item.level_No === 1);
+    //    $("#P10NClvl1VM").val(data[data.length - 1].level_No);
+
+    //}).catch((error) => {
+    //});
+});
+$('#popup10').on('hidden.bs.modal', function () {
+
+    $("#P10RequestToCustomer").val("0");
+    $("#P10RequestedDate").val("");
+    $("#P10FeedbackReceiptDate").val("");
+    $("#P10RequestDecision").val("0");
+    $("#P10FeedbackConditionalAcceptance").val("");
+
+    // Reset NC disposal values
+    $("#P10NClvl2").val("0");
+    $("#P10NCInslvl2").val("");
+
+});
+
+
+
+
+
+function P10SetConsentStage(consentRequired, customerRequestSaved) {
+    $("#P10RequestToCustomer").prop("disabled", false);
+    $("#P10RequestedDate").prop("readonly", false);
+    // Consent checkbox
+    $("#P10ConsentRequired").prop("checked", consentRequired);
+
+    if (!consentRequired) {
+
+        // Consent not required: direct disposal
+        $("#P10RequestToCustomerDiv").hide();
+        $("#P10RequestedDateDiv").hide();
+        $("#P10FeedbackReceiptDateDiv").hide();
+        $("#P10RequestDecisionDiv").hide();
+        $("#P10FeedbackConditionalAcceptanceDiv").hide();
+
+        $("#P10DivDesc2").show();
+        $("#P10DivInssDesc2").show();
+
+    }
+    else if (!customerRequestSaved) {
+
+        // Stage 1: Request to Customer / Design
+        $("#P10RequestToCustomerDiv").show();
+        $("#P10RequestedDateDiv").show();
+
+        $("#P10FeedbackReceiptDateDiv").hide();
+        $("#P10RequestDecisionDiv").hide();
+        $("#P10FeedbackConditionalAcceptanceDiv").hide();
+
+        $("#P10DivDesc2").hide();
+        $("#P10DivInssDesc2").hide();
+
+    }
+    else {
+
+        // Stage 2: Customer / Design feedback and NC disposal
+        $("#P10RequestToCustomerDiv").show();
+        $("#P10RequestedDateDiv").show();
+
+        $("#P10FeedbackReceiptDateDiv").show();
+        $("#P10RequestDecisionDiv").show();
+
+        $("#P10DivDesc2").show();
+        $("#P10DivInssDesc2").show();
+
+        // Request details were already saved in Stage 1.
+        $("#P10RequestToCustomer").prop("disabled", true);
+        $("#P10RequestedDate").prop("readonly", true);
+    }
+}
+function loadNCLogclosed() {
+
+    $("#preloaderblurred").show();
+    var tablebody = $("#NcGridClose tbody");
+    $(tablebody).html("");//empty tbody
+    api.getbulk("/workOrder/GetAllNcLogClosed").then((data) => {
+        data = data.filter(item => item.nC_Log_status_Id === 2);
+        if (data.length === 0) {
+            // 2. Insert the "No Records Found" row
+            // We assume a standard table has a 6-column span (adjust 'colspan' as needed for your table)
+            const noRecordsRow = `
+                <tr>
+                    <td colspan="20" style="text-align: center; color: #888;">
+                        <strong>No Records Found</strong>
+                    </td>
+                </tr>`;
+            $(tablebody).append(noRecordsRow);
+        }
+        for (i = 0; i < data.length; i++) {
+
+            $(tablebody).append(AppUtil.ProcessTemplateData("NcGridRowClose", data[i]));
+
+        }
+      
+
+        $("#preloaderblurred").hide();
+       
+    }).catch((error) => {
+        console.error("NC Log fetch error:", error);
+        $("#preloaderblurred").hide();
+    });
+
+
+
+}
+$('#popup20').on('show.bs.modal', function (event) {
+    loadNCLogclosed();
+    $("#p20FromDate, #p20ToDate")
+        .on("change", P20ApplyFilters);
+
+    $("#p20PartNo, #p20NcLocation, #p20Machine, #p20PartType, #p20InternalDecision")
+        .on("input", P20ApplyFilters);
+
+    $("#p20EscalatedCustomer")
+        .on("change", P20ApplyFilters);
+
+
+    $("#p20ClearFilter").on("click", function () {
+
+        $("#p20FromDate").val("");
+        $("#p20ToDate").val("");
+
+        $("#p20PartNo").val("");
+        $("#p20NcLocation").val("");
+        $("#p20Machine").val("");
+        $("#p20PartType").val("");
+        $("#p20InternalDecision").val("");
+
+        $("#p20EscalatedCustomer").prop("checked", false);
+
+        // Restore all records
+        $("#NcGridClose tr").show();
+    });
+
+});
+function P20ApplyFilters() {
+
+    var fromDate = $("#p20FromDate").val();
+    var toDate = $("#p20ToDate").val();
+
+    var partNo = $("#p20PartNo").val().toLowerCase().trim();
+    var location = $("#p20NcLocation").val().toLowerCase().trim();
+    var machine = $("#p20Machine").val().toLowerCase().trim();
+    var partType = $("#p20PartType").val().toLowerCase().trim();
+    var decision = $("#p20InternalDecision").val().toLowerCase().trim();
+
+    var escalatedCustomer = $("#p20EscalatedCustomer").is(":checked");
+
+    $("#NcGridClose tr").each(function () {
+
+        var row = $(this);
+        var cells = row.find("td");
+
+        if (cells.length < 10) {
+            return;
+        }
+
+        var ncDate = cells.eq(0).text().trim();
+        var ncLocation = cells.eq(1).text().toLowerCase();
+        var part = cells.eq(2).text().toLowerCase();
+        var partTypeValue = cells.eq(5).text().toLowerCase();
+        var internalDecision = cells.eq(8).text().toLowerCase();
+        var customerId = cells.eq(9).text().trim();
+
+        var showRow = true;
+
+        // From Date / To Date
+        if (fromDate || toDate) {
+
+            var rowDate = P20ParseDate(ncDate);
+
+            if (!rowDate) {
+                showRow = false;
+            }
+            else {
+                var dateOnly = rowDate.toISOString().substring(0, 10);
+
+                if (fromDate && dateOnly < fromDate) {
+                    showRow = false;
+                }
+
+                if (toDate && dateOnly > toDate) {
+                    showRow = false;
+                }
+            }
+        }
+
+        // Part No / Description
+        if (partNo && !part.includes(partNo)) {
+            showRow = false;
+        }
+
+        // NC Location
+        if (location && !ncLocation.includes(location)) {
+            showRow = false;
+        }
+
+        // Machine (same NC Location / Machine column)
+        if (machine && !ncLocation.includes(machine)) {
+            showRow = false;
+        }
+
+        // Part Type
+        if (partType && !partTypeValue.includes(partType)) {
+            showRow = false;
+        }
+
+        // Internal Decision
+        if (decision && !internalDecision.includes(decision)) {
+            showRow = false;
+        }
+
+        // Escalated to Customer
+        if (escalatedCustomer && !customerId) {
+            showRow = false;
+        }
+
+        row.toggle(showRow);
+    });
+}
+function P20ParseDate(value) {
+
+    if (!value) return null;
+
+    var datePart = value.split(" ")[0];
+    var parts = datePart.split("/");
+
+    if (parts.length === 3) {
+        return new Date(
+            parseInt(parts[2]),
+            parseInt(parts[1]) - 1,
+            parseInt(parts[0])
+        );
+    }
+
+    return null;
+}

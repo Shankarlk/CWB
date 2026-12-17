@@ -15572,3 +15572,288 @@
 2026-12-11 11:19:31 | ConfigureServices started
 2026-12-11 11:19:37 | ConfigureServices completed successfully
 2026-12-11 11:19:40 | Configure pipeline started
+2026-12-11 12:49:06 | Program.Main started
+2026-12-11 12:49:06 | Building host
+2026-12-11 12:49:14 | Configuring WebHost
+2026-12-11 12:49:31 | Startup constructor started
+2026-12-11 12:49:35 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-11 12:49:35 | Startup constructor completed successfully
+2026-12-11 12:49:36 | ConfigureServices started
+2026-12-11 12:49:43 | ConfigureServices completed successfully
+2026-12-11 12:49:45 | Configure pipeline started
+2026-12-14 05:06:21 | Program.Main started
+2026-12-14 05:06:21 | Building host
+2026-12-14 05:06:25 | Configuring WebHost
+2026-12-14 05:06:45 | Startup constructor started
+2026-12-14 05:06:47 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 05:06:47 | Startup constructor completed successfully
+2026-12-14 05:06:49 | ConfigureServices started
+2026-12-14 05:06:55 | ConfigureServices completed successfully
+2026-12-14 05:06:57 | Configure pipeline started
+2026-12-14 06:42:54 | Program.Main started
+2026-12-14 06:42:55 | Building host
+2026-12-14 06:42:57 | Configuring WebHost
+2026-12-14 06:43:07 | Startup constructor started
+2026-12-14 06:43:08 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 06:43:08 | Startup constructor completed successfully
+2026-12-14 06:43:09 | ConfigureServices started
+2026-12-14 06:43:15 | ConfigureServices completed successfully
+2026-12-14 06:43:18 | Configure pipeline started
+2026-12-14 06:52:53 | Program.Main started
+2026-12-14 06:52:53 | Building host
+2026-12-14 06:52:56 | Configuring WebHost
+2026-12-14 06:53:04 | Startup constructor started
+2026-12-14 06:53:07 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 06:53:07 | Startup constructor completed successfully
+2026-12-14 06:53:08 | ConfigureServices started
+2026-12-14 06:53:15 | ConfigureServices completed successfully
+2026-12-14 06:53:17 | Configure pipeline started
+2026-12-14 07:04:16 | Program.Main started
+2026-12-14 07:04:16 | Building host
+2026-12-14 07:04:18 | Configuring WebHost
+2026-12-14 07:04:27 | Startup constructor started
+2026-12-14 07:04:29 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 07:04:29 | Startup constructor completed successfully
+2026-12-14 07:04:30 | ConfigureServices started
+2026-12-14 07:04:35 | ConfigureServices completed successfully
+2026-12-14 07:04:37 | Configure pipeline started
+2026-12-14 07:44:53 | Program.Main started
+2026-12-14 07:44:54 | Building host
+2026-12-14 07:44:56 | Configuring WebHost
+2026-12-14 07:45:04 | Startup constructor started
+2026-12-14 07:45:07 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 07:45:07 | Startup constructor completed successfully
+2026-12-14 07:45:08 | ConfigureServices started
+2026-12-14 07:45:13 | ConfigureServices completed successfully
+2026-12-14 07:45:17 | Configure pipeline started
+2026-12-14 08:09:31 | Program.Main started
+2026-12-14 08:09:31 | Building host
+2026-12-14 08:09:33 | Configuring WebHost
+2026-12-14 08:09:42 | Startup constructor started
+2026-12-14 08:09:44 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 08:09:44 | Startup constructor completed successfully
+2026-12-14 08:09:45 | ConfigureServices started
+2026-12-14 08:09:50 | ConfigureServices completed successfully
+2026-12-14 08:09:54 | Configure pipeline started
+2026-12-14 08:56:33 | Program.Main started
+2026-12-14 08:56:33 | Building host
+2026-12-14 08:56:37 | Configuring WebHost
+2026-12-14 08:57:00 | Startup constructor started
+2026-12-14 08:57:08 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 08:57:08 | Startup constructor completed successfully
+2026-12-14 08:57:09 | ConfigureServices started
+2026-12-14 08:57:18 | ConfigureServices completed successfully
+2026-12-14 08:57:21 | Configure pipeline started
+2026-12-14 09:16:07 | Program.Main started
+2026-12-14 09:16:07 | Building host
+2026-12-14 09:16:09 | Configuring WebHost
+2026-12-14 09:16:18 | Startup constructor started
+2026-12-14 09:16:20 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 09:16:20 | Startup constructor completed successfully
+2026-12-14 09:16:20 | ConfigureServices started
+2026-12-14 09:16:26 | ConfigureServices completed successfully
+2026-12-14 09:16:30 | Configure pipeline started
+2026-12-14 12:00:46 | Program.Main started
+2026-12-14 12:00:46 | Building host
+2026-12-14 12:00:48 | Configuring WebHost
+2026-12-14 12:00:57 | Startup constructor started
+2026-12-14 12:01:00 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-14 12:01:00 | Startup constructor completed successfully
+2026-12-14 12:01:01 | ConfigureServices started
+2026-12-14 12:01:07 | ConfigureServices completed successfully
+2026-12-14 12:01:11 | Configure pipeline started
+2026-12-15 04:22:10 | Program.Main started
+2026-12-15 04:22:11 | Building host
+2026-12-15 04:22:16 | Configuring WebHost
+2026-12-15 04:26:55 | Program.Main started
+2026-12-15 04:26:56 | Building host
+2026-12-15 04:26:58 | Configuring WebHost
+2026-12-15 04:27:15 | Startup constructor started
+2026-12-15 04:27:18 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-15 04:27:18 | Startup constructor completed successfully
+2026-12-15 04:27:19 | ConfigureServices started
+2026-12-15 04:27:24 | ConfigureServices completed successfully
+2026-12-15 04:27:27 | Configure pipeline started
+2026-12-15 05:53:54 | Program.Main started
+2026-12-15 05:53:54 | Building host
+2026-12-15 05:54:00 | Configuring WebHost
+2026-12-15 05:54:22 | Startup constructor started
+2026-12-15 05:54:27 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-15 05:54:27 | Startup constructor completed successfully
+2026-12-15 05:54:31 | ConfigureServices started
+2026-12-15 05:54:40 | ConfigureServices completed successfully
+2026-12-15 05:54:42 | Configure pipeline started
+2026-12-15 06:30:18 | Program.Main started
+2026-12-15 06:30:18 | Building host
+2026-12-15 06:30:22 | Configuring WebHost
+2026-12-15 06:30:30 | Startup constructor started
+2026-12-15 06:30:33 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-15 06:30:33 | Startup constructor completed successfully
+2026-12-15 06:30:34 | ConfigureServices started
+2026-12-15 06:30:39 | ConfigureServices completed successfully
+2026-12-15 06:30:43 | Configure pipeline started
+2026-12-15 07:08:13 | Program.Main started
+2026-12-15 07:08:14 | Building host
+2026-12-15 07:08:17 | Configuring WebHost
+2026-12-15 07:08:27 | Startup constructor started
+2026-12-15 07:08:29 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-15 07:08:29 | Startup constructor completed successfully
+2026-12-15 07:08:30 | ConfigureServices started
+2026-12-15 07:08:35 | ConfigureServices completed successfully
+2026-12-15 07:08:40 | Configure pipeline started
+2026-12-15 07:24:59 | Program.Main started
+2026-12-15 07:24:59 | Building host
+2026-12-15 07:25:01 | Configuring WebHost
+2026-12-15 07:25:08 | Startup constructor started
+2026-12-15 07:25:11 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-15 07:25:11 | Startup constructor completed successfully
+2026-12-15 07:25:12 | ConfigureServices started
+2026-12-15 07:25:17 | ConfigureServices completed successfully
+2026-12-15 07:25:19 | Configure pipeline started
+2026-12-16 04:27:06 | Program.Main started
+2026-12-16 04:27:06 | Building host
+2026-12-16 04:27:12 | Configuring WebHost
+2026-12-16 04:27:28 | Startup constructor started
+2026-12-16 04:27:31 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 04:27:32 | Startup constructor completed successfully
+2026-12-16 04:27:33 | ConfigureServices started
+2026-12-16 04:27:41 | ConfigureServices completed successfully
+2026-12-16 04:27:44 | Configure pipeline started
+2026-12-16 07:10:50 | Program.Main started
+2026-12-16 07:10:50 | Building host
+2026-12-16 07:10:54 | Configuring WebHost
+2026-12-16 07:11:14 | Startup constructor started
+2026-12-16 07:11:17 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 07:11:17 | Startup constructor completed successfully
+2026-12-16 07:11:19 | ConfigureServices started
+2026-12-16 07:11:27 | ConfigureServices completed successfully
+2026-12-16 07:11:30 | Configure pipeline started
+2026-12-16 07:14:44 | Program.Main started
+2026-12-16 07:14:45 | Building host
+2026-12-16 07:14:47 | Configuring WebHost
+2026-12-16 07:14:58 | Startup constructor started
+2026-12-16 07:15:02 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 07:15:02 | Startup constructor completed successfully
+2026-12-16 07:15:03 | ConfigureServices started
+2026-12-16 07:15:06 | ConfigureServices completed successfully
+2026-12-16 07:15:09 | Configure pipeline started
+2026-12-16 08:05:52 | Program.Main started
+2026-12-16 08:05:53 | Building host
+2026-12-16 08:05:56 | Configuring WebHost
+2026-12-16 08:06:10 | Startup constructor started
+2026-12-16 08:06:15 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 08:06:15 | Startup constructor completed successfully
+2026-12-16 08:06:16 | ConfigureServices started
+2026-12-16 08:06:22 | ConfigureServices completed successfully
+2026-12-16 08:06:24 | Configure pipeline started
+2026-12-16 09:09:43 | Program.Main started
+2026-12-16 09:09:43 | Building host
+2026-12-16 09:09:45 | Configuring WebHost
+2026-12-16 09:09:53 | Startup constructor started
+2026-12-16 09:09:55 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 09:09:55 | Startup constructor completed successfully
+2026-12-16 09:09:56 | ConfigureServices started
+2026-12-16 09:10:05 | ConfigureServices completed successfully
+2026-12-16 09:10:08 | Configure pipeline started
+2026-12-16 09:51:09 | Program.Main started
+2026-12-16 09:51:10 | Building host
+2026-12-16 09:51:14 | Configuring WebHost
+2026-12-16 10:15:30 | Program.Main started
+2026-12-16 10:15:31 | Building host
+2026-12-16 10:15:33 | Configuring WebHost
+2026-12-16 10:15:43 | Startup constructor started
+2026-12-16 10:15:48 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 10:15:48 | Startup constructor completed successfully
+2026-12-16 10:15:49 | ConfigureServices started
+2026-12-16 10:15:54 | ConfigureServices completed successfully
+2026-12-16 10:15:59 | Configure pipeline started
+2026-12-16 10:24:07 | Program.Main started
+2026-12-16 10:24:07 | Building host
+2026-12-16 10:24:11 | Configuring WebHost
+2026-12-16 10:24:20 | Startup constructor started
+2026-12-16 10:24:22 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 10:24:23 | Startup constructor completed successfully
+2026-12-16 10:24:24 | ConfigureServices started
+2026-12-16 10:24:32 | ConfigureServices completed successfully
+2026-12-16 10:24:34 | Configure pipeline started
+2026-12-16 10:26:37 | Program.Main started
+2026-12-16 10:26:38 | Building host
+2026-12-16 10:26:41 | Configuring WebHost
+2026-12-16 10:26:52 | Startup constructor started
+2026-12-16 10:26:55 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 10:26:55 | Startup constructor completed successfully
+2026-12-16 10:26:55 | ConfigureServices started
+2026-12-16 10:27:05 | ConfigureServices completed successfully
+2026-12-16 10:27:08 | Configure pipeline started
+2026-12-16 10:38:47 | Program.Main started
+2026-12-16 10:38:47 | Building host
+2026-12-16 10:38:50 | Configuring WebHost
+2026-12-16 10:39:01 | Startup constructor started
+2026-12-16 10:39:08 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 10:39:08 | Startup constructor completed successfully
+2026-12-16 10:39:10 | ConfigureServices started
+2026-12-16 10:39:20 | ConfigureServices completed successfully
+2026-12-16 10:39:24 | Configure pipeline started
+2026-12-16 10:40:58 | Program.Main started
+2026-12-16 10:40:59 | Building host
+2026-12-16 10:41:01 | Configuring WebHost
+2026-12-16 10:41:13 | Startup constructor started
+2026-12-16 10:41:16 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 10:41:17 | Startup constructor completed successfully
+2026-12-16 10:41:18 | ConfigureServices started
+2026-12-16 10:41:22 | ConfigureServices completed successfully
+2026-12-16 10:41:27 | Configure pipeline started
+2026-12-16 10:47:06 | Program.Main started
+2026-12-16 10:47:06 | Building host
+2026-12-16 10:47:07 | Configuring WebHost
+2026-12-16 10:47:17 | Startup constructor started
+2026-12-16 10:47:22 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 10:47:22 | Startup constructor completed successfully
+2026-12-16 10:47:24 | ConfigureServices started
+2026-12-16 10:47:29 | ConfigureServices completed successfully
+2026-12-16 10:47:31 | Configure pipeline started
+2026-12-16 10:56:46 | Program.Main started
+2026-12-16 10:56:46 | Building host
+2026-12-16 10:56:49 | Configuring WebHost
+2026-12-16 10:56:59 | Startup constructor started
+2026-12-16 10:57:05 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 10:57:05 | Startup constructor completed successfully
+2026-12-16 10:57:07 | ConfigureServices started
+2026-12-16 10:57:16 | ConfigureServices completed successfully
+2026-12-16 10:57:19 | Configure pipeline started
+2026-12-16 12:25:35 | Program.Main started
+2026-12-16 12:25:36 | Building host
+2026-12-16 12:25:39 | Configuring WebHost
+2026-12-16 12:25:47 | Startup constructor started
+2026-12-16 12:25:50 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 12:25:50 | Startup constructor completed successfully
+2026-12-16 12:25:52 | ConfigureServices started
+2026-12-16 12:25:57 | ConfigureServices completed successfully
+2026-12-16 12:26:03 | Configure pipeline started
+2026-12-16 12:56:16 | Program.Main started
+2026-12-16 12:56:16 | Building host
+2026-12-16 12:56:18 | Configuring WebHost
+2026-12-16 12:56:29 | Startup constructor started
+2026-12-16 12:56:32 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-16 12:56:32 | Startup constructor completed successfully
+2026-12-16 12:56:34 | ConfigureServices started
+2026-12-16 12:56:39 | ConfigureServices completed successfully
+2026-12-16 12:56:42 | Configure pipeline started
+2026-12-17 04:12:08 | Program.Main started
+2026-12-17 04:12:08 | Building host
+2026-12-17 04:12:11 | Configuring WebHost
+2026-12-17 04:12:51 | Startup constructor started
+2026-12-17 04:12:54 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-17 04:12:54 | Startup constructor completed successfully
+2026-12-17 04:12:55 | ConfigureServices started
+2026-12-17 04:12:59 | ConfigureServices completed successfully
+2026-12-17 04:13:00 | Configure pipeline started
+2026-12-17 04:48:05 | Program.Main started
+2026-12-17 04:48:05 | Building host
+2026-12-17 04:48:07 | Configuring WebHost
+2026-12-17 04:48:20 | Startup constructor started
+2026-12-17 04:48:23 | HOST_DEFAULT_SWITCH_IP = '192.168.1.50'
+2026-12-17 04:48:23 | Startup constructor completed successfully
+2026-12-17 04:48:24 | ConfigureServices started
+2026-12-17 04:48:29 | ConfigureServices completed successfully
+2026-12-17 04:48:30 | Configure pipeline started

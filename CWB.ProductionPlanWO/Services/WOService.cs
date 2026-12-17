@@ -90,6 +90,7 @@ namespace CWB.ProductionPlanWO.Services
         private readonly IInv_Trans_ListRepository _Inv_Trans_ListRepository;
         private readonly IInput_Resrv_ListRepository _Input_Resrv_ListRepository;
         private readonly IProcPlanConsolidationMappingRepository _ProcplanConsolidationRepository;
+        private readonly INC_Disposal_ListRepository _nC_Disposal_ListRepository;
         public WOService(
             ILoggerManager logger, IMapper mapper, IUnitOfWork unitOfWork
             , IWorkOrderRepository workOrderRepository , IPOLogRepository pOLogRepository
@@ -110,7 +111,7 @@ namespace CWB.ProductionPlanWO.Services
             IMc_Timeslot_ListRepository Mc_Timeslot_ListRepository,ITempMc_Timeslot_ListRepository TempMc_Timeslot_ListRepository,
             INon_Plan_Wk_ListRepository Non_Plan_Wk_ListRepository,IWO_Wait_ListRepository WO_Wait_ListRepository,ITempWO_Wait_ListRepository TempWO_Wait_ListRepository,IWO_Bookout_LogRepository WO_Bookout_LogRepository,ITimeslot_SettingRepository Timeslot_SettingRepository,ITimeslot_ListRepository Timeslot_ListRepository,IRwk_ListRepository Rwk_ListRepository,IOpr_ListRepository Opr_ListRepository,ITempOpr_ListRepository TempOpr_ListRepository,IShop_Insp_LogRepository Shop_Insp_LogRepository,ISubCon_ListRepository SubCon_ListRepository,ITempSubCon_ListRepository TempSubCon_ListRepository, IMc_Wait_ListRepository Mc_Wait_ListRepository,IMatl_Issue_SettingsRepository Matl_Issue_SettingsRepository,IMatl_Issue_ListRepository Matl_Issue_ListRepository,
             ITempMc_Wait_ListRepository TempMc_Wait_ListRepository, INon_Plan_Wk_type_ListRepository Non_Plan_Wk_type_ListRepository, ITime_Slot_AllocationRepository Time_Slot_AllocationRepository,IConsolidatedWoMappingRepository consolidatedWoMappingRepository, IInv_Trans_ListRepository Inv_Trans_ListRepository,
-            IInput_Resrv_ListRepository Input_Resrv_ListRepository,IProcPlanConsolidationMappingRepository ProcplanConsolidationRepository)
+            IInput_Resrv_ListRepository Input_Resrv_ListRepository,IProcPlanConsolidationMappingRepository ProcplanConsolidationRepository, INC_Disposal_ListRepository nC_Disposal_ListRepository)
         {
             _logger = logger;
             _mapper = mapper;
@@ -189,6 +190,7 @@ namespace CWB.ProductionPlanWO.Services
             _Inv_Trans_ListRepository = Inv_Trans_ListRepository;
             _Input_Resrv_ListRepository = Input_Resrv_ListRepository;
             _ProcplanConsolidationRepository = ProcplanConsolidationRepository;
+            _nC_Disposal_ListRepository = nC_Disposal_ListRepository;
         }
 
         public string HelloWorld()
@@ -1763,6 +1765,8 @@ namespace CWB.ProductionPlanWO.Services
             {
                 var wkord = await _iInsp_Outcome_DetailsRepository.SingleOrDefaultAsync(x => x.Id == wo.Id);
                 wo.NC_Tracking_No = wkord.NC_Tracking_No;
+                
+
                 if (wkord == null)
                 {
                     return workOrdersVM;
@@ -5631,5 +5635,51 @@ namespace CWB.ProductionPlanWO.Services
 
             return finalResult;
         }
+
+
+        public async Task<IEnumerable<NC_Disposal_ListVM>> GetAllNCDisposalList (long tenantId)
+        {
+            var allDocuType = _nC_Disposal_ListRepository.GetRangeAsync(c => c.TenantId == tenantId);
+            return _mapper.Map<IEnumerable<NC_Disposal_ListVM>>(allDocuType);
+        }
+        public async Task<NC_Disposal_ListVM> PostNcDisposal(NC_Disposal_ListVM itemMasterDocList)
+        {
+            var itemMaster = _mapper.Map<NC_Disposal_List>(itemMasterDocList);
+            if (itemMaster.Id == 0)
+            {
+                try
+                {
+                    await _nC_Disposal_ListRepository.AddAsync(itemMaster);
+                }
+                catch (Exception ex)
+                {
+                    Exception exa = ex.InnerException;
+                    string msg = ex.Message;
+                }
+            }
+            else
+            {
+                var itemMasterDoc = await _nC_Disposal_ListRepository.SingleOrDefaultAsync(x => x.Id == itemMaster.Id);
+                if (itemMasterDoc == null)
+                {
+                    return itemMasterDocList;
+                }
+                itemMaster = await _nC_Disposal_ListRepository.UpdateAsync(itemMasterDoc.Id, itemMaster);
+            }
+            try
+            {
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                Exception exa = ex.InnerException;
+                string msg = ex.Message;
+            }
+            itemMasterDocList.NC_Disposal_List_Id = itemMaster.Id;
+            return itemMasterDocList;
+        }
+
+
+
     }
 }

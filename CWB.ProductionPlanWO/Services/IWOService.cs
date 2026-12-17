@@ -237,6 +237,10 @@ namespace CWB.ProductionPlanWO.Services
         Task<IEnumerable<ProcPlanConsolidationMappingVM>> GetallconsolidationProcplan(long tenantId);
         Task<List<ProcPlanConsolidationMappingVM>> PostConsolidationProcplan(List<ProcPlanConsolidationMappingVM> productions);
 
+
+        Task<IEnumerable<NC_Disposal_ListVM>> GetAllNCDisposalList(long tenantId);
+        Task<NC_Disposal_ListVM> PostNcDisposal(NC_Disposal_ListVM itemMasterDocList);
+
         string HelloWorld();
     }
 }

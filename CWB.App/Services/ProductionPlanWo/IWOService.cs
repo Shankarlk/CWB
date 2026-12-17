@@ -65,6 +65,7 @@ namespace CWB.App.Services.ProductionPlanWo
         Task<SetupVariationReasonVM> PostSetupVariationReason(SetupVariationReasonVM childWoRels);
         Task<Inw_Recpt_DetailsVM> PostInw_Recpt_Details(Inw_Recpt_DetailsVM childWoRels);
         Task<Insp_Outcome_DetailsVM> PostNcLog(Insp_Outcome_DetailsVM childWoRels);
+        Task<NC_Disposal_ListVM> PostNcDisposal(NC_Disposal_ListVM childWoRels);
 
         Task<IEnumerable<InwardDocTypeVM>> GetAllInWardDocList();
         Task<Inw_Recpt_Part_NoVM> PostInw_Recpt_Part_No(Inw_Recpt_Part_NoVM inwardDocTypeVM);

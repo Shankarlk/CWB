@@ -81,6 +81,12 @@
                                    type="checkbox" title="Select all"
                                    data-plugin="tippy" data-tippy-placement="top">
                         </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label">Order By So Plan Dt</label>
+                            <input id="chkSoPlanDt" class="form-check-input"
+                                   type="checkbox" title="Select all"
+                                   data-plugin="tippy" data-tippy-placement="top">
+                        </div>
                         <div class="col-md-12 mb-2 text-end" style="margin-top: -2px;">
                             <button id="btnClear" class="btn btn-sm btn-outline-purple" title=""
                                     data-plugin="tippy" data-tippy-placement="top">
@@ -126,75 +132,85 @@
                                             var pr = permissionResult.Where(r => r.Menu3 == "Convert SO to WO").FirstOrDefault();
                                             if (pr.PermissionId >= 3)
                                             {
-                                                <button id="btnAG" class="btn btn-sm btn-outline-purple" title="" disabled style="display: none;">
-                                                    Auto Generate
-                                                    One WO for each Part No for SO Qnty / SO Plan Date
+                                                <button id="btnAG" class="btn btn-sm btn-outline-purple" title="" disabled>
+                                                    @*Auto Generate
+                                                        One WO for each Part No for SO Qnty / SO Plan Date*@
+                                                    Generate WO for
+                                                    Selected
+                                                    SO for Unique Part No
                                                 </button>
                                                 <!-- =============================  -->
                                                 <button id="btnGW" class="btn btn-sm btn-outline-purple" title=""
                                                         data-plugin="tippy" data-tippy-placement="top">
+                                                    @*Generate WO for
+                                                        Selected
+                                                        SO*@
                                                     Generate WO for
-                                                    Selected
-                                                    SO
+                                                    SO Combination Same Part No
                                                 </button>
+                                                @*<button id="btnSocombination" class="btn btn-sm btn-outline-purple" title=""
+                                                            data-plugin="tippy" data-tippy-placement="top">
+                                                        Generate WO for
+                                                        SO Combination
+                                                    </button>*@
+
                                                 <!-- =============================  -->
-                                                <button class="btn btn-sm btn-outline-purple" title=""
-                                                        data-plugin="tippy" data-tippy-placement="top"
-                                                        data-bs-toggle="modal" data-bs-target="#">
-                                                    Conclude Production
-                                                    Planning Session & Exit
-                                                </button>
-                                                <!-- =============================  -->
-                                                <button class="btn btn-sm btn-outline-purple" title=""
-                                                        onclick="showLoadingScreen()" id="initiateDetaileBtn" disabled>
-                                                    Initiate Detailed
-                                                    Production Planning
-                                                </button>
+
                                             }
-                                            else
+                                            <!--else
                                             {
                                                 <button id="btnAGP" class="btn btn-sm btn-outline-purple" title="" disabled style="display: none;">
                                                     Auto Generate
                                                     One WO for each Part No for SO Qnty / SO Plan Date
-                                                </button>
-                                                <!-- =============================  -->
-                                                <button id="btnGWP" class="btn btn-sm btn-outline-purple" title=""
-                                                        data-plugin="tippy" data-tippy-placement="top" disabled>
-                                                    Generate WO for
-                                                    Selected
-                                                    SO
-                                                </button>
-                                                <!-- =============================  -->
-                                                <button class="btn btn-sm btn-outline-purple" title=""
-                                                        data-plugin="tippy" data-tippy-placement="top"
-                                                        data-bs-toggle="modal" data-bs-target="#">
-                                                    Conclude Production
-                                                    Planning Session & Exit
-                                                </button>
-                                                <!-- =============================  -->
-                                                <button class="btn btn-sm btn-outline-purple" title=""
+                                                </button>-->
+                                            <!-- =============================  -->
+                                            <!--<button id="btnGWP" class="btn btn-sm btn-outline-purple" title=""
+                                                    data-plugin="tippy" data-tippy-placement="top" disabled>
+                                                Generate WO for
+                                                Selected
+                                                SO
+                                            </button>-->
+                                            <!-- =============================  -->
+                                            <!--<button class="btn btn-sm btn-outline-purple" title=""
+                                                    data-plugin="tippy" data-tippy-placement="top"
+                                                    data-bs-toggle="modal" data-bs-target="#">
+                                                Conclude Production
+                                                Planning Session & Exit
+                                            </button>-->
+                                            <!-- =============================  -->
+                                            <!--<button class="btn btn-sm btn-outline-purple" title=""
                                                         onclick="showLoadingScreen()" id="initiateDetaileBtnP" disabled>
                                                     Initiate Detailed
                                                     Production Planning
                                                 </button>
-                                            }
+                                            }-->
                                         }
 
 
                                     }
                                     else
                                     {
-                                        <button id="btnAG" class="btn btn-sm btn-outline-purple" title="" disabled style="display: none;">
-                                            Auto Generate
-                                            One WO for each Part No for SO Qnty / SO Plan Date
+                                        <button id="btnAG" class="btn btn-sm btn-outline-purple" title="" disabled>
+                                            @*Auto Generate
+                                                One WO for each Part No for SO Qnty / SO Plan Date*@
+                                            Generate WO for
+                                            Selected
+                                            SO for Unique Part No
                                         </button>
                                         <!-- =============================  -->
                                         <button id="btnGW" class="btn btn-sm btn-outline-purple" title=""
                                                 data-plugin="tippy" data-tippy-placement="top">
+                                            @*Generate WO for
+                                                Selected
+                                                SO*@
                                             Generate WO for
-                                            Selected
-                                            SO
+                                            SO Combination for Same Part No
                                         </button>
+                                        @*<button id="btnSocombination" class="btn btn-sm btn-outline-purple" title=""
+                                                    data-plugin="tippy" data-tippy-placement="top">
+                                                Generate WO for
+                                                SO Combination
+                                            </button>*@
                                         <!-- =============================  -->
                                     }
                                     <!-- =============================  -->
@@ -494,10 +510,10 @@
                     <hr>
                     <!-- ========================= -->
                     @*<div class="col-md-2 mb-2" style="margin-top: 33px;">
-            <label class="form-label"> Single WO</label>
-            <input class="form-check-input mt-1" type="radio" title="" data-plugin="tippy" id="singleWoradio"
-                   name="radioWO" value="1" data-tippy-placement="top">
-        </div>*@
+                            <label class="form-label"> Single WO</label>
+                            <input class="form-check-input mt-1" type="radio" title="" data-plugin="tippy" id="singleWoradio"
+                                   name="radioWO" value="1" data-tippy-placement="top">
+                        </div>*@
                     <!-- ========================= -->
                     <div class="col-md-2 mb-2" style="margin-top: 33px;">
                         <label class="form-label"> Equal Dispatches</label>
@@ -572,38 +588,38 @@
                     </div>
                     <!-- ========================= -->
                     @*<div class="col-md-12 mb-2 text-end">
-                        <input id="p2SalesOrderId" type="text" hidden>
-                        <input id="p2WOid" type="text" hidden>
-                        <input id="p2PartId" type="text" hidden>
-                        <input id="p2PartType" type="text" hidden>
-                        <input id="p2WoNumber" type="text" hidden>
-                        <input id="p2Status" type="text" hidden>
-                        <input id="p2ReloadOption" type="text" hidden>
-                        <button class="btn btn-primary btn-sm" id="MultipleWo">Generate WO</button>
-                    </div>*@
+                            <input id="p2SalesOrderId" type="text" hidden>
+                            <input id="p2WOid" type="text" hidden>
+                            <input id="p2PartId" type="text" hidden>
+                            <input id="p2PartType" type="text" hidden>
+                            <input id="p2WoNumber" type="text" hidden>
+                            <input id="p2Status" type="text" hidden>
+                            <input id="p2ReloadOption" type="text" hidden>
+                            <button class="btn btn-primary btn-sm" id="MultipleWo">Generate WO</button>
+                        </div>*@
                     <!-- ========================= -->
                     <!-- ========================= -->
                     <!-- ========================= -->
                     @*<div class="col-md-12 mb-2 text-end"
-             id="recombineSection"
-             style="display:none;">
+                             id="recombineSection"
+                             style="display:none;">
 
-            <label class="form-label me-2 fw-bold">
-                Recombine to Single WO
-            </label>
-            <input id="p2ParentWOId" type="hidden">
-            <input class="form-check-input me-3"
-                   type="radio"
-                   id="recombineWO"
-                   name="recombinewo"
-                   value="4">
+                            <label class="form-label me-2 fw-bold">
+                                Recombine to Single WO
+                            </label>
+                            <input id="p2ParentWOId" type="hidden">
+                            <input class="form-check-input me-3"
+                                   type="radio"
+                                   id="recombineWO"
+                                   name="recombinewo"
+                                   value="4">
 
-            <button class="btn btn-danger btn-sm"
-                    id="btnRecombineWO">
-                Recombine
-            </button>
+                            <button class="btn btn-danger btn-sm"
+                                    id="btnRecombineWO">
+                                Recombine
+                            </button>
 
-        </div>*@
+                        </div>*@
                     <!-- ========================= -->
                     <div class="col-md-12 mb-2">
                         <div class="table-responsive table-he-250">
@@ -635,27 +651,27 @@
                     </div>
                     <!--<div class="col-md-12 mb-3"  id="makefromroutingpopup2">
 
-    <div class="row">-->
+                    <div class="row">-->
                     <!-- Make From -->
                     <!-- Routing -->
                     <!--<div class="col-md-6">
-                <label class="form-label fw-bold">Routing</label>
+                                <label class="form-label fw-bold">Routing</label>
 
-                <select class="form-select form-select-sm" id="ddlRoutingpopup2">
+                                <select class="form-select form-select-sm" id="ddlRoutingpopup2">
 
-                </select>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Make From</label>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Make From</label>
 
-                <select class="form-select form-select-sm" id="ddlMakeFrompopup2">
+                                <select class="form-select form-select-sm" id="ddlMakeFrompopup2">
 
 
-                </select>
-            </div>
-        </div>
+                                </select>
+                            </div>
+                        </div>
 
-    </div>-->
+                    </div>-->
                     <!-- ========================= -->
                 </div>
             </div>
@@ -1122,7 +1138,6 @@
 </div>
 
 <!-----popup3-For-NewWO----->
-
 <!----edit for splitwo-->
 <div class="modal fade" id="popupEditSplitWo" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
      aria-labelledby="EditSplitWoBackdropLabel" aria-hidden="true">
@@ -1530,13 +1545,103 @@
     </div>
 </div>
 <!-----popup20----->
+<!---Popuumissing Details--->
+
+<div class="modal fade" id="soCombinationModal" tabindex="-1" role="dialog"
+     aria-labelledby="soCombinationModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="soCombinationModalLabel">
+                    SO Combination Control
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <p class="small mb-3">
+                    Following Part No(s) are available in multiple SOs.
+                    This dialog box allows for selective combination of SO into a single WO.
+                    Each resulting Parent WO will have all its child WOs accordingly aligned
+                    (there will be no combining of Child WO for same part across WO).
+                </p>
+                <div class="col-md-12">
+                    <div class="table-responsive table-he-330">
+                        <table class="table table-sm table-bordered w-100 text-center"
+                               id="tblSOCombination">
+
+                            <thead class="  table-info th-sti">
+                                <tr class="table-border-bottom">
+                                    <th>WO</th>
+                                    <th>SO</th>
+                                    <th>Customer</th>
+                                    <th>Part No / Desc</th>
+                                    <th>SO Qty</th>
+                                    <th>SO Plan Date</th>
+                                    <th>WO Plan Date</th>
+                                    <th>Qty on Hand</th>
+                                    <th>WO Qty</th>
+
+                                </tr>
+                            </thead>
+
+                            <tbody id="tblSOCombinationBody">
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-3">
+
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-primary btn-sm"
+                                id="btnGenerateSeparateWO">
+                            Generate separate WO<br />for each SO
+                        </button>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-primary btn-sm"
+                                id="btnGenerateCombinedWO">
+                            Generate One combined<br />WO for each Part No
+                        </button>
+                    </div>
+
+                    @*<div class="col-md-6 text-end">
+                            <button type="button" class="btn btn-primary btn-sm"
+                                    id="btnCombineSelectedSO">
+                                Combine Selected SO to WO
+                            </button>
+
+
+                        </div>*@
+
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12 text-end">
+
+
+                        <button type="button" class="btn btn-primary btn-sm"
+                                id="btnUndoSOChanges">
+                            Undo all changes
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
 <!---Popupmissing Details--->
 <div id="missing-details" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="standard-modalLabel"
      aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="standard-modalLabel">Missing Details</h4>
+                <h4 class="modal-title" id="standard-modalLabel">Missing Details </h4>
                 @*<button type="button" id="AddDeptClose" class="btn-close" data-bs-dismiss="modal"
                     aria-label="Close"></button>*@
             </div>
@@ -1580,98 +1685,6 @@
     </div>
     <!-- /.modal-dialog -->
 </div>
-<!---Popuumissing Details--->
-
-<div class="modal fade" id="soCombinationModal" tabindex="-1" role="dialog"
-     aria-labelledby="soCombinationModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-    <div class="modal-dialog modal-xl" >
-        <div class="modal-content">
-
-            <div class="modal-header">
-                <h5 class="modal-title font-weight-bold" id="soCombinationModalLabel">
-                    SO Combination Control
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                  
-                </button>
-            </div>
-
-            <div class="modal-body">
-
-                <p class="small mb-3">
-                    Following Part No(s) are available in multiple SOs.
-                    This dialog box allows for selective combination of SO into a single WO.
-                    Each resulting Parent WO will have all its child WOs accordingly aligned
-                    (there will be no combining of Child WO for same part across WO).
-                </p>
-                <div class="col-md-12">
-                    <div class="table-responsive table-he-330">
-                        <table class="table table-sm table-bordered w-100 text-center"
-                               id="tblSOCombination">
-
-                            <thead class="  table-info th-sti">
-                                <tr class="table-border-bottom">
-                                    <th>WO</th>
-                                    <th>SO</th>
-                                    <th>Customer</th>
-                                    <th>Part No / Desc</th>
-                                    <th>SO Qty</th>
-                                    <th>SO Plan Date</th>
-                                    <th>WO Plan Date</th>
-                                    <th>Qty on Hand</th>
-                                    <th>WO Qty</th>
-                                   
-                                </tr>
-                            </thead>
-
-                            <tbody id="tblSOCombinationBody">
-                            </tbody>
-
-                        </table>
-                    </div>
-                </div>
-                <div class="row mt-3">
-
-                    <div class="col-md-3">
-                        <button type="button" class="btn btn-primary btn-sm"
-                                id="btnGenerateSeparateWO">
-                            Generate separate WO<br />for each SO
-                        </button>
-                    </div>
-
-                    <div class="col-md-3">
-                        <button type="button" class="btn btn-primary btn-sm"
-                                id="btnGenerateCombinedWO">
-                            Generate One combined<br />WO for each Part No
-                        </button>
-                    </div>
-
-                    @*<div class="col-md-6 text-end">
-                        <button type="button" class="btn btn-primary btn-sm"
-                                id="btnCombineSelectedSO">
-                            Combine Selected SO to WO
-                        </button>
-
-                        
-                    </div>*@
-
-                </div>
-                <div class="row mt-3">
-                    <div class="col-md-12 text-end">
-                        
-
-                        <button type="button" class="btn btn-primary btn-sm"
-                                id="btnUndoSOChanges">
-                            Undo all changes
-                        </button>
-                    </div>
-                </div>
-
-                </div>
-            </div>
-    </div>
-</div>
-
 <template id="SOCombinationRow">
     <tr data-part-id="{partId}" data-sales-order-id="{salesOrderId}">
         <td>{woNumber}</td>
@@ -1683,7 +1696,7 @@
         <td>{woPlanDate}</td>
         <td>{qtyOnHand}</td>
         <td>{calcWOQty}</td>
-        
+
     </tr>
 </template>
 
@@ -1792,7 +1805,7 @@
                                    data-plancompletiondatestr="{planCompletionDateStr}"
                                    data-requiredquantity="{requiredQuantity}"
                                    data-calwoqty="{calcWOQty}"
-                                    data-planwoqty="{planWOQnty}"
+                                   data-planwoqty="{planWOQnty}"
                                    data-qtyonhand="{qtyOnHand}"
                                    data-balsoqty="{balSoQnty}"
                                    data-routingid="{routingId}"
@@ -1817,9 +1830,9 @@
                                    data-plancompletiondatestr="{planCompletionDateStr}"
                                    data-requiredquantity="{requiredQuantity}"
                                    data-calwoqty="{calcWOQty}"
-                                    data-planwoqty="{planWOQnty}"
+                                   data-planwoqty="{planWOQnty}"
                                    data-qtyonhand="{qtyOnHand}"
-                                    data-balsoqty="{balSoQnty}"
+                                   data-balsoqty="{balSoQnty}"
                                    data-routingid="{routingId}"
                                    data-startopno="{startingOpNo}"
                                    data-endopno="{endingOpNo}"
@@ -1868,7 +1881,7 @@
                            data-requiredquantity="{requiredQuantity}"
                            data-calwoqty="{calcWOQty}"
                            data-planwoqty="{planWOQnty}"
-                            data-qtyonhand="{qtyOnHand}"
+                           data-qtyonhand="{qtyOnHand}"
                            data-balsoqty="{balSoQnty}"
                            data-routingid="{routingId}"
                            data-startopno="{startingOpNo}"
@@ -1892,8 +1905,8 @@
                            data-plancompletiondatestr="{planCompletionDateStr}"
                            data-requiredquantity="{requiredQuantity}"
                            data-calwoqty="{calcWOQty}"
-                            data-planwoqty="{planWOQnty}"
-                            data-qtyonhand="{qtyOnHand}"
+                           data-planwoqty="{planWOQnty}"
+                           data-qtyonhand="{qtyOnHand}"
                            data-balsoqty="{balSoQnty}"
                            data-routingid="{routingId}"
                            data-startopno="{startingOpNo}"
@@ -1917,9 +1930,9 @@
                            data-plancompletiondatestr="{planCompletionDateStr}"
                            data-requiredquantity="{requiredQuantity}"
                            data-calwoqty="{calcWOQty}"
-                            data-planwoqty="{planWOQnty}"
-                                   data-qtyonhand="{qtyOnHand}"
-                            data-balsoqty="{balSoQnty}"
+                           data-planwoqty="{planWOQnty}"
+                           data-qtyonhand="{qtyOnHand}"
+                           data-balsoqty="{balSoQnty}"
                            data-routingid="{routingId}"
                            data-startopno="{startingOpNo}"
                            data-endopno="{endingOpNo}"
@@ -2045,7 +2058,7 @@
                     }
                     <!-- item-->
                     <a href="javascript:void(0);" onclick="DeleteSplitWo(this)" class="dropdown-item" data-workorderid={woid}
-                                   data-parent={parentWoId}>Delete</a>
+                       data-parent={parentWoId}>Delete</a>
                 </div>
             </div>
         </td>

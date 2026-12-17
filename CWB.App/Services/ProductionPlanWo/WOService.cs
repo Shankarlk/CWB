@@ -423,6 +423,18 @@ namespace CWB.App.Services.ProductionPlanWo
             childWoRels.TenantId = tenantId;
             return await RestHelper<Insp_Outcome_DetailsVM>.PostAsync(uri, childWoRels, headers);
         }
+
+        public async Task<NC_Disposal_ListVM> PostNcDisposal(NC_Disposal_ListVM childWoRels)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/postncdisposal");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            childWoRels.TenantId = tenantId;
+            return await RestHelper<NC_Disposal_ListVM>.PostAsync(uri, childWoRels, headers);
+        }
+
+
+
+
         public async Task<Inw_Recpt_Part_NoVM> PostInw_Recpt_Part_No(Inw_Recpt_Part_NoVM childWoRels)
         {
             var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/postinwrecptpartno");

@@ -80,7 +80,6 @@
                                                         <th>Units</th>
                                                         @*<th>RCA / CA Status</th>*@
                                                         <th>W/f Cust. Feedback </th>
-                                                        <th>W/f Level 1 Decision </th>
                                                         <th>W/f Level 2 Appvl </th>
                                                         <th>Ageing (Days) </th>
                                                         <th></th>
@@ -92,15 +91,15 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-12" hidden>
+                                <div class="col-md-12">
                                     <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
-                                            data-bs-target="#popup10">
-                                        Popup 10
+                                            data-bs-target="#popup20">
+                                       View Non Conformance Log
                                     </button>
-                                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                    @*<button class="btn btn-sm btn-primary" data-bs-toggle="modal"
                                             data-bs-target="#popup14">
                                         Popup 14
-                                    </button>
+                                    </button>*@
                                 </div>
                                 <!-- =========== -->
                             </div>
@@ -243,88 +242,97 @@
                     <span id="P10SpanHeading">PO Line Item Inward</span> NC Disposal Decision <br>
                     for Part No / Desc : <span id="Span10Partno"></span> from Supplier <span id="Span10Supp"></span> <br>
                     <span id="Span10RoutingDiv">Routing : <span id="Span10Routing"></span> Opr No : <span id="Span10OprNo"></span></span>
+                    <span id="Span10ShopDiv" hidden=""> Shop : <span id="Span10shopSpan"></span> Machine : <span id="Span10MachineSpan"></span></span>
+                     
                 </h5>
                 <button type="button" class="btn-close" id="P10BtnCLose"></button>
             </div>
             <div class="modal-body">
                 <div class="row">
-                    <div class="col-md-3 mb-2" style="margin-top: -2px;">
-                        <label class="form-label">NC Refernece No </label>
-                        <div class="input-group">
-                            <input class="form-control form-control-sm" type="text" title=""
-                                   data-plugin="tippy" data-tippy-placement="top"
-                                   placeholder="Enter DC Reference" id="P10NcRef" readonly>
 
-                        </div>
+                    <label class="col-md-6 form-label mb-2">
+                        NC Reference No
+                    </label>
+                    <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                         data-tippy=""
+                         data-original-title="">
+                        <input type="text" class="form-control form-control-sm w-50" id="P10NcRef"
+                               readonly>
                     </div>
-                    <!-- ========================= -->
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label"> Ballon No</label>
-                        <div class="input-group">
-                            <input class="form-control form-control-sm" type="text" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P10BallNo" readonly>
+                    <label class="col-md-6 form-label mb-2">
+                        Ballon No
+                    </label>
+                    <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                         data-tippy=""
+                         data-original-title="">
+                        <input type="text" placeholder="Balloon No" class="form-control form-control-sm w-25" id="P10BallNo" readonly>
+                    </div>
+                    <label class="col-md-6 form-label mb-2">
+                        NC Balloon / Feature Description *
+                    </label>
+                    <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                         data-tippy=""
+                         data-original-title="">
+                        <input type="text" placeholder="Balloon Feature Description" class="form-control form-control-sm w-75" id="P10NcBaldesc" readonly>
+                    </div>
+                    <label class="col-md-6 form-label mb-2">
+                        Non Conformance (NC) Description *
+                    </label>
+                    <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                         data-tippy=""
+                         data-original-title="">
+                        <input type="text" placeholder="NC Description " class="form-control form-control-sm w-75" id="P10NcDesc" readonly>
+                    </div>
+                    <label class="col-md-6 form-label mb-2">
+                        NC Present Location
+                    </label>
+                    <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                         data-tippy=""
+                         data-original-title="">
+                        <input type="text" class="form-control form-control-sm w-75" id="P10NcLocation" readonly>
 
-                        </div>
                     </div>
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label">NC Balloon / Feature Description .</label>
-                        <div class="input-group">
-                            <input class="form-control form-control-sm" type="text" title=""
-                                   data-plugin="tippy" value="0" data-tippy-placement="top" placeholder=""
-                                   id="P10NcBaldesc" readonly>
+                    <label class="col-md-6 form-label mb-2">
+                        NC Quantity *
+                    </label>
+                    <div class="col-md-6 mb-2 d-flex" data-plugin="tippy" data-tippy-placement="top"
+                         data-tippy=""
+                         data-original-title="">
+                        <input type="text" class="form-control form-control-sm w-25" id="P10NcQnty" readonly>
+                        <span id="P10UnitVM" class="m-1">Units</span>
+                    </div>
+                    <label class="col-md-6 form-label mb-2">
+                        NC Value
+                    </label>
+                    <div class="col-md-6 mb-2" data-plugin="tippy" data-tippy-placement="top"
+                         data-tippy=""
+                         data-original-title="">
+                        <input type="text" class="form-control form-control-sm w-75" id="P10NcValue" readonly>
 
-                        </div>
                     </div>
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label">Non Conformance (NC) Description</label>
-                        <div class="input-group">
-                            <input class="form-control form-control-sm" type="text" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P10NcDesc" readonly>
 
+                    <div class="row" id="divBySupplier10">
+                        <label class="col-md-6 form-label mb-2">
+                            NC declared by Supplier
+                        </label>
+                        <div class="col-md-6 mb-2 d-flex">
+                            <input class="form-check-input mt-1" type="checkbox"
+                                   id="P10NcDesclaredBySup" disabled>
                         </div>
                     </div>
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label">NC Present Location</label>
-                        <div class="input-group">
-                            <input class="form-control form-control-sm" type="text" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P10NcPartNo" readonly="">
-                        </div>
+
+
+                    <label class="col-md-12 form-label mb-2">
+                        Containment Action taken & outcome 
+                        & Team Members
+                    </label>
+                    <div class="col-md-12" data-plugin="tippy" data-tippy-placement="top">
+                        <textarea class="form-control form-control-sm w-75"
+                                  id="P10ContainmentActionandteam"
+                                  placeholder="Enter Containment Actions taken" style="height:55px;"
+                                  rows="3" readonly></textarea>
                     </div>
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label">NC Quantity </label>
-                        <div class="input-group">
-                            <input class="form-control form-control-sm" type="text" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P10NcQnty" readonly="">
-                        </div>
-                    </div>
-                    <div class="col-md-3 mb-2">
-                        <label class="form-label">NC Value </label>
-                        <div class="input-group">
-                            <input class="form-control form-control-sm" type="text" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P10NcValue" readonly="">
-                        </div>
-                    </div>
-                    <div class="col-md-3 mb-2">
-                        <div class="d-flex align-items-center justify-content-end">
-                            <label class="form-label me-2 mb-0">NC declared by Supplier </label>
-                            <input class="form-check-input mt-2" type="checkbox" title=""
-                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                   id="P10NCChkBySup">
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <label class="form-label">Containment Action taken & outcome </label>
-                        <div class="input-group">
-                            <textarea class="form-control form-control-sm" type="text" title=""
-                                      data-plugin="tippy" data-tippy-placement="top" placeholder=""
-                                      id="P10Containt" readonly="" style="height: 55px;"> </textarea>
-                        </div>
-                    </div>
+ 
                     <!-- ========================= -->
                     <!-- ========================= -->
                     <hr class="mt-1">
@@ -387,7 +395,7 @@
                     </div>
 
 
-                    <div class="col-md-7 mb-2 mt-2" id="P10DivDesc">
+                    @*<div class="col-md-7 mb-2 mt-2" id="P10DivDesc">
                         <div class="d-flex align-items-center justify-content-center">
                             <label class="form-label me-2">NC Disposal Decision (Level 1) *</label>
                             <div class="input-group">
@@ -429,19 +437,61 @@
                     <div class="col-md-12 text-end">
                         <input type="text" id="P10NcDecId" hidden />
                         <button class="btn btn-primary btn-sm" id="P10Save">Save</button>
+                    </div>*@@*<div class="col-md-7 mb-2 mt-2" id="P10DivDesc">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <label class="form-label me-2">NC Disposal Decision (Level 1) *</label>
+                            <div class="input-group">
+                                <select class="form-select form-select-sm w-50" aria-label="form-select-sm" title="" id="P10NClvl1"
+                                        data-plugin="tippy" data-tippy-placement="top">
+                                    <option value="0">--Select--</option>
+                                    <option value="1">Accepted / Bookout</option>
+                                    <option value="2">Reinspect & Bookout</option>
+                                    <option value="3">Concessionally Accepted & Bookout</option>
+                                    <option value="4">Rework</option>
+                                    <option value="5" id="SendRm">Send to Supplier for Rework</option>
+                                    <option value="6" id="SendbehaRm">Rework on behalf of Supplier</option>
+                                    <option value="7">Scrap & dispose</option>
+                                    <option value="8" id="SCmp">Scrap & Convert to new part</option>
+                                    <option value="8" id="SAssy">Scrap & Salvage Child Parts</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
+                    <div class="col-md-2 mb-2">
+                    </div>
+                    <div class="col-md-3 mb-2 mt-2 d-flex align-items-end justify-content-end" id="P10DivDescVm">
+                        <div>
+                            <input class="form-control form-control-sm ml-2 w-50" type="text" title=""
+                                   data-plugin="tippy" data-tippy-placement="top" placeholder=""
+                                   id="P10NClvl1VM" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-7 mb-2 mt-2" id="P10DivInsDesc">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <label class="form-label">Instructions / Actions (Level - 1) *</label>
+                            <div class="input-group">
+                                <textarea class="form-control form-control-sm" type="text" title=""
+                                          data-plugin="tippy" data-tippy-placement="top" placeholder=""
+                                          id="P10NCInslvl1" style="height: 40px;"> </textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12 text-end">
+                        <input type="text" id="P10NcDecId" hidden />
+                        <button class="btn btn-primary btn-sm" id="P10Save">Save</button>
+                    </div>*@
                     <div class="row" id="FullRedoDiv">
-                        <div class="col-md-6 mb-2" id="P10DivRedo">
+                        @*<div class="col-md-6 mb-2" id="P10DivRedo">
                             <div class="d-flex align-items-center justify-content-fornt">
                                 <label class="form-label me-2 mb-0">Redo RCA / CA </label>
                                 <input class="form-check-input mt-2" type="checkbox" title=""
                                        data-plugin="tippy" data-tippy-placement="top" placeholder=""
                                        id="P10RedoChkl1">
                             </div>
-                        </div>
-                        <div class="col-md-3 mb-2">
-                        </div>
-                        <div class="col-md-3 mb-2 mt-2" id="P10DivDesc2VM">
+                        </div>*@
+                        @*<div class="col-md-3 mb-2">
+                        </div>*@
+                        @*<div class="col-md-3 mb-2 mt-2" id="P10DivDesc2VM">
                             <div class=" d-flex align-items-end justify-content-end">
                                 <div>
                                     <input class="form-control form-control-sm ml-2 w-50" type="text" title=""
@@ -449,7 +499,7 @@
                                            id="P10NCInslvl2VM" readonly>
                                 </div>
                             </div>
-                        </div>
+                        </div>*@
                         <div class="col-md-7 mb-2 mt-2" id="P10DivDesc2">
                             <div class="d-flex align-items-center justify-content-center">
                                 <label class="form-label me-2">NC Disposal Decision (Level 2) *</label>
@@ -465,13 +515,13 @@
                                         <option value="6" id="2SendbehaRm">Rework on behalf of Supplier</option>
                                         <option value="7">Scrap & dispose</option>
                                         <option value="8" id="2SCmp" hidden>Scrap & Convert to new part</option>
-                                        <option value="8" id="2SAssy" hidden>Scrap & Salvage Child Parts</option>
+                                        <option value="9" id="2SAssy" hidden>Scrap & Salvage Child Parts</option>
                                     </select>
                                 </div>
                             </div>
                         </div>
                         @*<div class="col-md-1 mb-2">
-                            </div>*@
+            </div>*@
                         <div class="col-md-7 mb-2" id="P10DivInssDesc2">
                             <div class="d-flex align-items-center justify-content-center">
                                 <label class="form-label">Instructions / Actions (Level - 2) *</label>
@@ -490,7 +540,7 @@
 
                     </div>
                     <hr class="mt-2">
-                    <div class="row">
+                    <div class="row" style="display:none;">
                         <div class="col-md-12 d-flex">
                             <button class="btn btn-secondary btn-sm w-50" data-bs-toggle="modal"
                                     data-bs-target="#UploadDocumnet" id="#">
@@ -510,27 +560,27 @@
                         </div>
                     </div>
                     <!--<hr class="mt-2">
-                    <div class="row">
-                        <div class="col-md-12">-->
+    <div class="row">
+        <div class="col-md-12">-->
                     <!-- <h5>Part Inspection Plan Documents</h5> -->
                     <!--<button class="btn btn-primary btn-sm w-50" data-bs-toggle="modal"
-                                    data-bs-target="#PartInspectionDocPop" id="#">
-                                View Part Inspection Plan
-                                Documents
-                            </button>
-                        </div>
-                    </div>-->
+                    data-bs-target="#PartInspectionDocPop" id="#">
+                View Part Inspection Plan
+                Documents
+            </button>
+        </div>
+    </div>-->
                     <!--<hr class="mt-2">
-                    <div class="row">
-                        <div class="col-md-12">-->
+    <div class="row">
+        <div class="col-md-12">-->
                     <!-- <h5>Inspection Reports provided by Supplier</h5> -->
                     <!--<button class="btn btn-primary btn-sm w-50" data-bs-toggle="modal"
-                                    data-bs-target="#InspectionDocPop" id="#">
-                                View Inspection Reports from
-                                Supplier
-                            </button>
-                        </div>
-                    </div>-->
+                    data-bs-target="#InspectionDocPop" id="#">
+                View Inspection Reports from
+                Supplier
+            </button>
+        </div>
+    </div>-->
                 </div>
             </div>
         </div>
@@ -1118,6 +1168,123 @@
     </div><!-- /.modal-dialog -->
 </div>
 
+
+<div class="modal fade" id="popup20" tabindex="-1"  data-bs-backdrop="static" data-bs-keyboard="false"  aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" >
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="p20ModalTitle">
+                    Non Conformance Log
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- Filters -->
+                <!-- First Row: Search Filters -->
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <label for="p20FromDate">From Date</label>
+                        <input type="date" class="form-control form-control-sm" id="p20FromDate">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="p20ToDate">To Date</label>
+                        <input type="date" class="form-control form-control-sm" id="p20ToDate">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="p20PartNo">Part No / Desc</label>
+                        <input type="text" class="form-control form-control-sm"
+                               id="p20PartNo" placeholder="Part No / Desc">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="p20NcLocation">NC Location</label>
+                        <input type="text" class="form-control form-control-sm"
+                               id="p20NcLocation" placeholder="NC Location">
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for="p20Machine">Machine</label>
+                        <input type="text" class="form-control form-control-sm"
+                               id="p20Machine" placeholder="Machine">
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for="p20PartType">Part Type</label>
+                        <input type="text" class="form-control form-control-sm"
+                               id="p20PartType" placeholder="Part Type">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="p20InternalDecision">Internal Decision</label>
+                        <input type="text" class="form-control form-control-sm"
+                               id="p20InternalDecision" placeholder="Internal Decision">
+                    </div>
+
+                </div>
+
+                <!-- Second Row: Checkbox Filters and Clear Button -->
+                <div class="row mt-3 align-items-center">
+
+                    <div class="col-md-2">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="p20EscalatedCustomer">
+                            <label class="form-check-label" for="p20EscalatedCustomer">
+                                Escalated to Customer
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="p20RepeatNC">
+                            <label class="form-check-label" for="p20RepeatNC">
+                                Repeat NC
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8 text-right">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="p20ClearFilter">
+                            Clear Filter
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <!-- Closed NC Records Table -->
+                <div class="table-responsive table-he-250">
+                    <table class="table table-sm table-bordered w-100 text-center" id="NcGridClose">
+                        <thead class="table-info th-sti">
+                            <tr  class="table-border-bottom">
+                                <th>NC Date</th>
+                                <th>NC Location / Machine</th>
+                                <th>Part No / Desc</th>
+                                <th>Feature / Balloon No</th>
+                                <th>NC Description</th>
+                                <th>Part Type</th>
+                                <th>Total NC Qnty</th>
+                                <th>Customer Feedback</th>
+                                <th>Internal Decision</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <template id="NcGridRow">
 
     <tr>
@@ -1132,7 +1299,7 @@
         <td>{unit}</td>
 
         <td>{wfCustFeedBack}</td>
-        <td>{lvldesc}</td>
+        
         <td>{lvlAppro}</td>
         <td>{noOfDays}</td>
         <td>
@@ -1174,44 +1341,64 @@
                                 <a href="javascript:void(0);"
                                    class="dropdown-item descision-level"
                                    data-bs-toggle="modal"
-                                   data-balno="{balloon_No}"
                                    data-partno="{inw_Recpt_Part_No_Name}"
+                                   data-balno="{balloon_No}"
                                    data-partid="{inw_Recpt_Part_No_Id}"
                                    data-parttype="{partType}"
-                                   data-divhide="Y"
+                                   data-unit="{unit}"
                                    data-locnam="{locationName}"
                                    data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
                                    data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
-                                   data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}" data-headid="{inw_Recpt_Header_Id}" data-inspid="{inw_Insp_Log_Id}"
+                                   data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
+                                   data-team="{team_members}" data-containaction="{containment_Action}" data-input="{input_Finish}"
+                                   data-supplier="{suppliername}" data-user="{enteredUser}" data-time="{ncDateStr}"
+                                   data-consent="{cust_Decision_Reqd}"
+                                   data-custrequest="{cust_Dec_Request}"
+                                   data-requestdate="{cust_Request_date}"
+                                   data-feedbackdate="{cust_feedback_date}"
+                                   data-feedbackid="{cust_feedback_Id}"
+                                   data-feedbackdesc="{cust_Feedback_Desc}"
+                                   data-disposalid="{nC_Disp_Decision_Id}"
+                                   data-disposalinstruction="{nC_Disp_Instruction}"
                                    data-bs-target="#popup10">
-                                   NC Disposal Decision
+                                    NC Disposal Decision
                                 </a>
                             }
 
-                            
+
                         }
 
-                       
 
-                       
+
+
                     }
                     else
                     {
-                            <a href="javascript:void(0);"
-                               class="dropdown-item descision-level"
-                               data-bs-toggle="modal"
-                               data-balno="{balloon_No}"
-                               data-partno="{inw_Recpt_Part_No_Name}"
-                               data-partid="{inw_Recpt_Part_No_Id}"
-                               data-parttype="{partType}"
-                               data-divhide="Y"
-                               data-locnam="{locationName}"
-                               data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
-                               data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
-                               data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}" data-headid="{inw_Recpt_Header_Id}" data-inspid="{inw_Insp_Log_Id}"
-                               data-bs-target="#popup10">
-                                        NC Disposal Decision
-                            </a>
+                        <a href="javascript:void(0);"
+                         class="dropdown-item descision-level"
+                         data-bs-toggle="modal"
+                         data-partno="{inw_Recpt_Part_No_Name}"
+                         data-balno="{balloon_No}"
+                         data-partid="{inw_Recpt_Part_No_Id}"
+                         data-parttype="{partType}"
+                         data-unit="{unit}"
+                         data-locnam="{locationName}"
+                         data-baldesc="{balloon_No_Dir}" data-ncdes="{nC_Descrip}" data-declsup="{decl_by_Supplier}"
+                         data-nctrack="{nC_Tracking_No}" data-qnty="{nC_Qnty}"
+                         data-loc="{storage_Location}" data-id="{insp_Outcome_Details_Id}"
+                         data-team="{team_members}" data-containaction="{containment_Action}" data-input="{input_Finish}"
+                         data-supplier="{suppliername}" data-user="{enteredUser}" data-time="{ncDateStr}"
+                         data-consent="{cust_Decision_Reqd}"
+                          data-custrequest="{cust_Dec_Request}"
+                       data-requestdate="{cust_Request_date}"
+                       data-feedbackdate="{cust_feedback_date}"
+                       data-feedbackid="{cust_feedback_Id}"
+                       data-feedbackdesc="{cust_Feedback_Desc}"
+                       data-disposalid="{nC_Disp_Decision_Id}"
+                          data-disposalinstruction="{nC_Disp_Instruction}"
+                         data-bs-target="#popup10">
+                            NC Disposal Decision
+                        </a>
                     }
 
 
@@ -1288,7 +1475,22 @@
     </tr>
 </template>
 
+<template id="NcGridRowClose">
 
+    <tr>
+       
+        <td>{ncDateStr}</td>
+        <td>{locationName}</td>
+        <td>{inw_Recpt_Part_No_Name}</td>
+        <td>{feature_Descrip} /{balloon_No}</td>
+        <td>{nC_Descrip}</td>
+        <td>{partType}</td>
+        <td>{nC_Qnty}</td>
+        <td>{feedbackname}</td>
+        <td>{decisionname}</td>
+        <td hidden>{nC_Cust_ID}</td>
+    </tr>
+</template>
 
 @section Scripts {
     <script src="~/js/NcAwaitingDecision.js"></script>

@@ -1975,6 +1975,22 @@ namespace CWB.ProductionPlanWO.Controllers
             return Ok(result);
         }
 
-
+        [HttpPost]
+        [Route(ApiRoutes.WO.PostNcDisposal)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(NC_Disposal_ListVM))]
+        public async Task<IActionResult> PostNcDisposal([FromBody] NC_Disposal_ListVM workOrdersVM)
+        {
+            var result = await _woSerivce.PostNcDisposal(workOrdersVM);
+            return Ok(result);
+        }
+        [HttpGet]
+        [Route(ApiRoutes.WO.GetAllNCDisposalList)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(List<NC_Disposal_ListVM>))]
+        [Authorize(Roles = Roles.ADMIN)]
+        public async Task<IActionResult> GetAllNCDisposalList(long tenantId)
+        {
+            var allwo = await _woSerivce.GetAllNCDisposalList(tenantId);
+            return Ok(allwo);
+        }
     }
 }
