@@ -124,7 +124,7 @@
                                     <strong>Number of WO</strong>
                                 </div>
 
-                                <table class="table table-bordered">
+                                <table class="table table-bordered  table-sm mb-0" style="font-size:13px;">
 
                                     <thead>
                                         <tr>
@@ -144,8 +144,7 @@
 
                                         <tr>
                                             <td>
-                                                Ready for Production (Material Available)<br />
-                                                with Machine Slot Allocated
+                                                Ready for Production (Material Available) with Machine Slot Allocated
                                             </td>
                                             <td class="text-center" id="ReadAssy">0</td>
                                             <td class="text-center" id="ReadCMp">0</td>
@@ -153,8 +152,7 @@
 
                                         <tr>
                                             <td>
-                                                WO Released waiting for Material<br />
-                                                (McTimeslot allocated in prev Simulation)
+                                                WO Released waiting for Material   (McTimeslot allocated in prev Simulation)
                                             </td>
                                             <td class="text-center" id="WAssy">0</td>
                                             <td class="text-center" id="WCmp">0</td>
@@ -188,7 +186,7 @@
                                     </div>
                                 </div>*@
 
-                            <div class="row m-5">
+                            <div class="row m-2">
                                 <div class="d-grid gap-2">
                                     <button class="btn btn-outline-primary" id="simulate">
                                         Simulate
@@ -215,12 +213,12 @@
                                         <button class="btn btn-outline-primary " data-bs-target="#" data-bs-toggle="modal" id="UpdateSimulaion" style="display:none;">Update Production Completion Status</button>
                                     </div>
                                 </div>*@
-                            <div class="row m-5">
+                            <div class="row m-2">
                                 <div class="d-grid gap-2">
                                     <button class="btn btn-outline-primary ms-3" data-bs-target="#Popup8" data-bs-toggle="modal">Edit/New Non-Plan Work</button>
                                 </div>
                             </div>
-                            <div class="row m-5">
+                            <div class="row m-2">
                                 <div class="d-grid gap-2">
                                     <button class="btn btn-outline-primary ms-2" data-bs-target="#Popup13" data-bs-toggle="modal">Update Mc Non-Availability</button>
                                 </div>
@@ -839,7 +837,7 @@
                     </div>
                     <!-- -----------------  -->
                     <div class="col-md-6 mt-2">
-                        <button class="btn btn-sm btn-purple" id="UpdateMOQ">
+                        <button class="btn btn-sm btn-purple" id="UpdateMOQ" style="display:none;">
                             Update All
                             Purchase Qnty < MOQ to MOQ
                         </button>
@@ -4614,11 +4612,11 @@
                        data-partdesc="{partDesc}" data-qnty="{calc_Proc_Qnty}" data-calcdate="{calcReceiptDateStr}" data-woids="{woIds} " data-procplanid="{procPlanId}"
                        data-bs-toggle="modal" data-bs-target="#Popup90">Show WO details</a>
                     <!-- item-->
-                    <a href="javascript:void(0);"
+                    @*<a href="javascript:void(0);"
                        class="dropdown-item editProcPlan" data-partid="{partId}" data-partno="{partNo}" data-moq="{minimumOrderQuantity}" data-uom="{uomName}"
                        data-partdesc="{partDesc}" data-suppid="{supplierId}" data-qnty="{calc_Proc_Qnty}" data-calcdate="{calcReceiptDateStr}"
                        data-price="{price}" data-woid="{procPlanId}" data-supplierid="{supplierId}"
-                       data-bs-toggle="modal" data-bs-target="#popup100">Edit</a>
+                       data-bs-toggle="modal" data-bs-target="#popup100">Edit</a>*@
                 </div>
             </div>
         </td>
@@ -4973,7 +4971,7 @@
                     <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal"
                        data-bs-target="#">Change WO Plan Qnty</a>
 
-                    <a href="javascript:void(0);"
+                    @*<a href="javascript:void(0);"
                        class="dropdown-item  editwo" onclick="EditWo(this)"
                        data-ppid={productionPlanId}
                        data-workorderid={woId}
@@ -4995,7 +4993,7 @@
                        data-qtyonhand={qtyOnHand}
                        data-combinedwo={combined_WO}
                        data-testdata={testData}
-                       data-wostatus={status}>Edit</a>
+                       data-wostatus={status}>Edit</a>*@
 
 
 

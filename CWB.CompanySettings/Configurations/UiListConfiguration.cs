@@ -277,7 +277,9 @@ namespace CWB.CompanySettings.Configurations
     new UiList { Id = 148, MenuLevelId = 4, TopLevel = 'N', UI_Type = "Popup", UI_Name_Label = "Part List", UI_Part_linked_to = 132, Approval_Allowed = 'N', View_Allowed = 'Y', Add_Edit_Allowed = 'N', Delete_Allowed = 'N', TenantId = 3 },
     new UiList { Id = 149, MenuLevelId = 4, TopLevel = 'N', UI_Type = "Popup", UI_Name_Label = "Courier List", UI_Part_linked_to = 132, Approval_Allowed = 'N', View_Allowed = 'Y', Add_Edit_Allowed = 'N', Delete_Allowed = 'N', TenantId = 3 },
     new UiList { Id = 150, MenuLevelId = 4, TopLevel = 'N', UI_Type = "Popup", UI_Name_Label = "Inv / DC", UI_Part_linked_to = 132, Approval_Allowed = 'N', View_Allowed = 'Y', Add_Edit_Allowed = 'N', Delete_Allowed = 'N', TenantId = 3 },
-    new UiList { Id = 151, MenuLevelId = 3, TopLevel = 'N', UI_Type = "Popup", UI_Name_Label = "Dispatch QntyFinal", UI_Part_linked_to = 136, Approval_Allowed = 'N', View_Allowed = 'Y', Add_Edit_Allowed = 'N', Delete_Allowed = 'N', TenantId = 3 }
+    new UiList { Id = 151, MenuLevelId = 3, TopLevel = 'N', UI_Type = "Popup", UI_Name_Label = "Dispatch QntyFinal", UI_Part_linked_to = 136, Approval_Allowed = 'N', View_Allowed = 'Y', Add_Edit_Allowed = 'N', Delete_Allowed = 'N', TenantId = 3 },
+    new UiList { Id = 152, MenuLevelId = 4, TopLevel = 'N', UI_Type = "Tab", UI_Name_Label = "NC Work Completion Status", UI_Part_linked_to = 84, Approval_Allowed = 'N', View_Allowed = 'Y', Add_Edit_Allowed = 'N', Delete_Allowed = 'N', TenantId = 1 },
+    new UiList { Id = 153, MenuLevelId = 4, TopLevel = 'N', UI_Type = "Tab", UI_Name_Label = "Scrap Note Approval / Closure", UI_Part_linked_to = 84, Approval_Allowed = 'N', View_Allowed = 'Y', Add_Edit_Allowed = 'N', Delete_Allowed = 'N', TenantId = 1 }
 
     );
             builder.HasIndex(c => c.TenantId).HasDatabaseName("UiList_TenantId");

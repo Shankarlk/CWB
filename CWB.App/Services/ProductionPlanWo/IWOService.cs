@@ -54,6 +54,11 @@ namespace CWB.App.Services.ProductionPlanWo
 
         Task<bool> DeleteSubCon(long doctypeId);
         Task<bool> DeleteProcplan(long doctypeId);
+        Task<bool> DeleteBom(long doctypeId);
+        Task<bool> DeleteConsolidatedprocPlan(long doctypeId);
+        Task<bool> DeleteProductionConsolidationReference(long doctypeId);
+        Task<bool> DeleteCombinedWO(long doctypeId);
+        Task<bool> DeleteProductionWO(long doctypeId);
         Task<bool> DeleteWo(long doctypeId);
         Task<bool> DeleteWoSoRel(long doctypeId);
         Task<bool> Deleteproductionplansplitwo(long doctypeId);

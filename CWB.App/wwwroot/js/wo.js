@@ -5,6 +5,7 @@ var originalSelectedSOData = [];
 var tempSelectedSOData = [];
 var soCombinationGroups = [];
 var allSalesOrders = [];
+
 const WoOrdStatus = {
     1: "w/f Detailed Prodn Planning",
     2: "w/f WO Release",
@@ -240,10 +241,9 @@ function loadmissingdetails(data) {
         );
     }
 }
-
-
+ 
 $(document).ready(function () {
-
+    
     $('#chkP20RoutPrice').change(function () {
         if ($(this).is(':checked')) {
             var qnt = $("#P20UnitRout").val();
@@ -406,6 +406,7 @@ $(document).ready(function () {
 
                 let wo = data.created;
                 loadWO();
+               
                 //SalesorderId.forEach(function (arr, outerIndex) {
                 //    arr.forEach(function (ele, i) {
                 //        if (ele === data.partId) {
@@ -437,7 +438,7 @@ $(document).ready(function () {
                     data: JSON.stringify(WoSOMethod),
                     dataType: "json",
                     success: function (result) {
-
+                        loadSO();
                         window.locationre = result.url;
                     }
                 });

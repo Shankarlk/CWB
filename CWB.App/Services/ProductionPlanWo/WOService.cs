@@ -312,6 +312,36 @@ namespace CWB.App.Services.ProductionPlanWo
             var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
             return await RestHelper<bool>.GetAsync(uri, headers);
         }
+        public async Task<bool> DeleteBom(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/delbom/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
+        public async Task<bool> DeleteConsolidatedprocPlan(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/delconsolidatedprocplan/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
+        public async Task<bool> DeleteProductionWO(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/delproductionwo/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
+        public async Task<bool> DeleteProductionConsolidationReference(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/delproductionconsolidationreference/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
+        public async Task<bool> DeleteCombinedWO(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/Delcombinedwo/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
         public async Task<bool> DeleteWo(long doctypeId)
         {
             var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/deletewo/{doctypeId}");

@@ -513,7 +513,46 @@ namespace CWB.ProductionPlanWO.Controllers
             var result = await _woSerivce.Deleteprocplan(Id);
             return Ok(result);
         }
-
+        [HttpGet]
+        [Route(ApiRoutes.WO.DeleteBom)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(bool))]
+        public async Task<IActionResult> DeleteBom(long Id)
+        {
+            var result = await _woSerivce.DeleteBom(Id);
+            return Ok(result);
+        }
+        [HttpGet]
+        [Route(ApiRoutes.WO.DeleteConsolidatedProcplan)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(bool))]
+        public async Task<IActionResult> DeleteConsolidatedProcplan(long Id)
+        {
+            var result = await _woSerivce.DeleteConsolidatedProcplan(Id);
+            return Ok(result);
+        }
+        [HttpGet]
+        [Route(ApiRoutes.WO.DeleteProduionPlanWO)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(bool))]
+        public async Task<IActionResult> DeleteProduionPlanWO(long Id)
+        {
+            var result = await _woSerivce.DeleteProduionPlanWO(Id);
+            return Ok(result);
+        }
+        [HttpGet]
+        [Route(ApiRoutes.WO.DeleteProductionConsolidationReference)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(bool))]
+        public async Task<IActionResult> DeleteProductionConsolidationReference(long Id)
+        {
+            var result = await _woSerivce.DeleteProductionConsolidationReference(Id);
+            return Ok(result);
+        }
+        [HttpGet]
+        [Route(ApiRoutes.WO.DeleteCombinedwo)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(bool))]
+        public async Task<IActionResult> DeleteCombinedwo(long Id)
+        {
+            var result = await _woSerivce.DeleteCombinedwo(Id);
+            return Ok(result);
+        }
         [HttpGet]
         [Route(ApiRoutes.WO.DeleteWo)]
         [Produces(AppContentTypes.ContentType, Type = typeof(bool))]
