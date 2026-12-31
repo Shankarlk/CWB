@@ -99,6 +99,22 @@ namespace CWB.Masters.Configurations.ItemMaster
                 .IsUnicode(true)
                 .HasMaxLength(255);*/
             builder
+                .Property(t => t.Data_Apprvd)
+                .HasColumnName("Data_Apprvd")
+                .IsRequired()
+                .HasDefaultValue('N');
+            builder
+                .Property(t => t.Manf_Part_Info_Chg)
+                .HasColumnName("Manf_Part_Info_Chg")
+                .IsRequired()
+                .HasDefaultValue('Y');
+            builder
+                .Property(t => t.FistTimeDataEntry)
+                .HasColumnName("FistTimeDataEntry")
+                .IsRequired()
+                .HasDefaultValue('Y');
+
+            builder
                 .Property(m => m.TenantId)
                 .HasColumnName("TenantId")
                 .IsRequired();

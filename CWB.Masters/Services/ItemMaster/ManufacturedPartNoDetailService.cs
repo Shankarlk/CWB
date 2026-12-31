@@ -11,6 +11,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using CWB.Masters.Domain.ItemMaster;
+//using static CWB.Masters.MastersUtils.ApiRoutes;
 
 namespace CWB.Masters.Services.ItemMaster
 {
@@ -25,13 +26,17 @@ namespace CWB.Masters.Services.ItemMaster
         private readonly IUOMRepository _uOMRepository;
         private readonly IMasterPartRepository _masterPartRepository;
         private readonly IPartStatusChangeLogRepository _partStatusChangeLogRepository;
-
+        private readonly IItemMasterDataChangeLogRepository _itemMasterDataChangeLogrRepository;
+        private readonly IDivisionRepository _divisionRepository;
+        private readonly ICompanyRepository _companyRepository;
         public ManufacturedPartNoDetailService(ILoggerManager logger, IMapper mapper, IUnitOfWork unitOfWork,
             IManufacturedPartNoDetailRepository manufacturedPartNoDetailRepository
             , IMPMakeFromRepository mpMakeFromRepository
             , IMPBOMRepository mpBOMRepository
             ,IUOMRepository uomRepository
-            , IMasterPartRepository masterPartRepository, IPartStatusChangeLogRepository partStatusChangeLogRepository)
+            , IMasterPartRepository masterPartRepository, IPartStatusChangeLogRepository partStatusChangeLogRepository
+            , IItemMasterDataChangeLogRepository itemMasterDataChangeLogRepository, IDivisionRepository divisionRepository,ICompanyRepository companyRepository )
+
         {
             _logger = logger;
             _mapper = mapper;
@@ -42,6 +47,11 @@ namespace CWB.Masters.Services.ItemMaster
             _uOMRepository = uomRepository;
             _masterPartRepository = masterPartRepository;
             _partStatusChangeLogRepository = partStatusChangeLogRepository;
+            _itemMasterDataChangeLogrRepository = itemMasterDataChangeLogRepository;
+            _divisionRepository = divisionRepository;
+            _companyRepository = companyRepository;
+
+
         }
 
         public IEnumerable<ManufacturedPartNoDetailVM> GetManufacturedPartNoDetailsByTypeTenant(long ManufPartType, string companyName, long tenantID)
@@ -98,6 +108,8 @@ namespace CWB.Masters.Services.ItemMaster
 
             try
             {
+                var companies =  _companyRepository.GetRangeAsync(x=>x.TenantId==manufacturedPartNoDetailVM.TenantId);
+                var uoms = _uOMRepository.GetRangeAsync(m => m.Id > -1);
                 var manufacturedpartnodetail = _mapper.Map<ManufacturedPartNoDetail>(manufacturedPartNoDetailVM);
                 var masterPart = _mapper.Map<Domain.ItemMaster.MasterPart>(manufacturedPartNoDetailVM);
 
@@ -128,9 +140,76 @@ namespace CWB.Masters.Services.ItemMaster
                         TenantId = masterPart.TenantId
                     };
                     await _partStatusChangeLogRepository.AddAsync(partStatus);
+                    string parttype = "";
+                    string customer = "";
+                    string revisiondate = "";
+                    string finalpartnosoldtocustomer = "";
+                    string uom = "";
+                    string finishedweight = "";
+                    string reorderlevel = "";
+                    string reorderqnty = "";
+                    string pricesettledwithcustomer = "";
+                    
+                    
+                    if(manufacturedPartNoDetailVM.ManufacturedPartType==1)
+                    {
+                        parttype = "Manufactured Child part";
+                    }
+                    else
+                    {
+                        parttype = "Asswmbly";
+                    }
+                    var company = companies.Where(x => x.Id == manufacturedPartNoDetailVM.CompanyId).FirstOrDefault();
+                    customer = company.Name;
+                    var Uom = uoms.Where(x => x.Id == manufacturedPartNoDetailVM.UOMId).FirstOrDefault();
+                    
+
+                    revisiondate = manufacturedPartNoDetailVM.RevDate.ToString();
+                    uom = Uom.Name;
+                    finishedweight = manufacturedPartNoDetailVM.FinishedWeight.ToString();
+                   
+                    if(manufacturedPartNoDetailVM.FinalPartNosoldtoCustomer==1)
+                    {
+                        finalpartnosoldtocustomer = "Y";
+                        reorderlevel = manufacturedPartNoDetailVM.ReorderLevel;
+                        reorderqnty = manufacturedPartNoDetailVM.ReorderQnty;
+                        pricesettledwithcustomer = manufacturedPartNoDetailVM.PriceSettledwithCustomer_INR.ToString();
+
+                    }
+                    else
+                    {
+                        finalpartnosoldtocustomer = "N";
+                        reorderlevel = "";
+                        reorderqnty = "";
+                        pricesettledwithcustomer = "";
+                    }
+
+                    ItemMasterDataChangeLog changeLog = new ItemMasterDataChangeLog()
+                    {
+                        Id = 0,
+                        PartId = (int)createdMasterPartId,
+                        Changed_by = "First Time Entry",
+                        ChangedDate = DateTime.UtcNow.AddHours(5).AddMinutes(30),
+                        FieldName = "Part Type" + "/" + "Customer" + "/" + "Part No " + "/" +
+                        "Revision no" + "/" + "Revisions Date" + "/" + "part Description" + "/" + "Finalpart sold to cutomer" + "/" + "UOm" + "/" +
+                        "Finishedweight" + "/" + "Reorder Level" + "/" + "Reorder qnty" + "/" + "Price Settled with Customer",
+                        PreviousValues = parttype + "/" + customer + "/" + manufacturedPartNoDetailVM.PartNo + "/" + revisiondate + "/" + uom + "/" + finishedweight + "/" +
+                        reorderlevel + "/" + reorderqnty + "/" + pricesettledwithcustomer,
+                        ReasonForChange = "First Time Entry",
+                        TenantId = manufacturedPartNoDetailVM.TenantId
+
+                        //await _partStatusChangeLogRepository.AddAsync(partStatus);
+
+
+                    };
+                    await _itemMasterDataChangeLogrRepository.AddAsync(changeLog);
+
+
                     await _unitOfWork.CommitAsync();
                     createdStatusLogId = partStatus.Id;
                 }
+                
+                
                 else
                 {
                     // EXISTING MASTER PART
@@ -232,6 +311,14 @@ namespace CWB.Masters.Services.ItemMaster
             var allDocuType = _partStatusChangeLogRepository.GetRangeAsync(d => d.TenantId == tenantId);
             return _mapper.Map<IEnumerable<PartStatusChangeLogVM>>(allDocuType);
         }
+
+        public async Task<IEnumerable<ItemMasterDataChangeLogVM>> GetItemMasterDataChangeLog(long tenantId)
+        {
+            var allDocuType = _itemMasterDataChangeLogrRepository.GetRangeAsync(d => d.TenantId == tenantId);
+            return _mapper.Map<IEnumerable<ItemMasterDataChangeLogVM>>(allDocuType);
+            
+        }
+
 
         public async Task<MPMakeFromVM> MPMakeFrom(MPMakeFromVM mpMakeFromVM)
         {

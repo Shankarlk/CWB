@@ -6,6 +6,7 @@ using CWB.Masters.Repositories.ItemMaster;
 using CWB.Masters.Repositories.Machines;
 using CWB.Masters.Repositories.OperationList;
 using CWB.Masters.Repositories.Routings;
+using CWB.Masters.Repositories.DocumentMaster;
 using CWB.Masters.Services.Company;
 using CWB.Masters.Services.DocumentManagement;
 using CWB.Masters.Services.Failures;
@@ -13,7 +14,9 @@ using CWB.Masters.Services.ItemMaster;
 using CWB.Masters.Services.Machines;
 using CWB.Masters.Services.OperationList;
 using CWB.Masters.Services.Routings;
+using CWB.Masters.Services.DocumentMaster;
 using Microsoft.Extensions.DependencyInjection;
+using CWB.Masters.ViewModels.ItemMaster;
 
 namespace CWB.Masters.MastersUtils
 {
@@ -78,6 +81,10 @@ namespace CWB.Masters.MastersUtils
             services.AddTransient<IFailureRepository, FailureRepository>();
             services.AddTransient<IDocumentManagementService, DocumentManagementService>();
             services.AddTransient<IFailureServices, FailureService>();
+            services.AddTransient<IDocMasterRepository, DocMasterRepository>();
+            services.AddTransient<IDocMasterService, DocMasterService>();
+            services.AddTransient<IItemMasterDataChangeLogRepository, ItemMasterDataChangeLogRepository>();
+            services.AddTransient<IItemMasterDataChangeLogService, ItemMasterDataChangeLogService>();
         }
     }
 }

@@ -11,6 +11,11 @@ using CWB.Masters.Domain.Routings;
 using CWB.Masters.ViewModels.DocumentManagement;
 using CWB.Masters.Domain.DocumentManagement;
 using CWB.Masters.ViewModels.FailureError;
+using CWB.Masters.Domain.DocumentMaster;
+using CWB.Masters.ViewModels.DocumentMaster;
+
+
+
 
 namespace CWB.Masters.MastersUtils
 {
@@ -229,6 +234,9 @@ namespace CWB.Masters.MastersUtils
                 .ForMember(s => s.ReorderLevel, s => s.MapFrom(src => src.ReorderLevel))
                 .ForMember(s => s.FinalPartNosoldtoCustomer, s => s.MapFrom(src => src.FinalPartNosoldtoCustomer))
                 .ForMember(s => s.PriceSettledwithCustomer_INR, s => s.MapFrom(src => src.PriceSettledwithCustomer_INR))
+                .ForMember(s => s.Data_Apprvd, s => s.MapFrom(src => src.Data_Apprvd))
+                .ForMember(s => s.Manf_Part_Info_Chg, s => s.MapFrom(src => src.Manf_Part_Info_Chg))
+                .ForMember(s => s.FistTimeDataEntry, s => s.MapFrom(src => src.FistTimeDataEntry))
                 .ForMember(s => s.ReorderQnty, s => s.MapFrom(src => src.ReorderQnty));
             /**.ForMember(s => s.PartDescription, s => s.MapFrom(src => src.PartDescription))
             .ForMember(s => s.RevNo, s => s.MapFrom(src => src.RevNo))
@@ -247,6 +255,9 @@ namespace CWB.Masters.MastersUtils
                 .ForMember(s => s.ReorderLevel, s => s.MapFrom(src => src.ReorderLevel))
                 .ForMember(s => s.FinalPartNosoldtoCustomer, s => s.MapFrom(src => src.FinalPartNosoldtoCustomer))
                 .ForMember(s => s.PriceSettledwithCustomer_INR, s => s.MapFrom(src => src.PriceSettledwithCustomer_INR))
+                .ForMember(s => s.Data_Apprvd, s => s.MapFrom(src => src.Data_Apprvd))
+                .ForMember(s => s.Manf_Part_Info_Chg, s => s.MapFrom(src => src.Manf_Part_Info_Chg))
+                .ForMember(s => s.FistTimeDataEntry, s => s.MapFrom(src => src.FistTimeDataEntry))
                 .ForMember(s => s.ReorderQnty, s => s.MapFrom(src => src.ReorderQnty));
 
             /** .ForMember(s => s.PartDescription, s => s.MapFrom(src => src.PartDescription))
@@ -862,6 +873,54 @@ namespace CWB.Masters.MastersUtils
                 .ForMember(s => s.RefDocReasonListId, s => s.MapFrom(src => src.Id))
                 .ForMember(s => s.DocReason, s => s.MapFrom(src => src.DocReason))
                 .ForMember(s => s.TenantId, s => s.MapFrom(src => src.TenantId));
+
+            CreateMap<DocMasterVM, DocMaster>()
+                .ForMember(s => s.Id, s => s.MapFrom(src => src.DocMasterId))
+                .ForMember(s => s.IM_Global_Upload, s => s.MapFrom(src => src.IM_Global_Upload))
+                .ForMember(s => s.IM_Global_Approval, s => s.MapFrom(src => src.IM_Global_Approval))
+                .ForMember(s => s.Rout_Global_Upload, s => s.MapFrom(src => src.Rout_Global_Upload))
+                .ForMember(s => s.Rout_Global_Approval, s => s.MapFrom(src => src.Rout_Global_Approval))
+                .ForMember(s => s.TenantId, s => s.MapFrom(src => src.TenantId));
+            CreateMap<DocMaster,DocMasterVM>()
+                .ForMember(s => s.DocMasterId,s => s.MapFrom(src => src.Id))
+                .ForMember(s => s.IM_Global_Upload,s => s.MapFrom(src => src.IM_Global_Upload))
+                .ForMember(s => s.IM_Global_Approval, s => s.MapFrom(src => src.IM_Global_Approval))
+                .ForMember(s => s.Rout_Global_Upload,s => s.MapFrom(src => src.Rout_Global_Upload))
+                .ForMember(s => s.Rout_Global_Approval, s => s.MapFrom(src => src.Rout_Global_Approval))
+                .ForMember(s => s.TenantId, s => s.MapFrom(src => src.TenantId));
+
+            CreateMap<ItemMasterDataChangeLogVM,ItemMasterDataChangeLog>()
+                .ForMember(s => s.Id, s =>s.MapFrom(src => src.ItemMasterDataChangeLogId))
+                .ForMember(s => s.PartId, s=>s.MapFrom(src =>src.PartId))
+                .ForMember(s => s.Changed_by, s=>s.MapFrom(src =>src.Changed_by))
+                .ForMember(s => s.ChangedDate, s => s.MapFrom(src => src.ChangedDate))
+                .ForMember(s => s.FieldName, s => s.MapFrom(src => src.FieldName))
+                .ForMember(s => s.PreviousValues, s => s.MapFrom(src => src.PreviousValues))
+                .ForMember(s => s.ReasonForChange, s => s.MapFrom(src => src.ReasonForChange))
+                .ForMember(s => s.Approved_by, s => s.MapFrom(src => src.Approved_by))
+                .ForMember(s => s.Approved_date, s =>s.MapFrom(src =>src.Approved_date))
+                .ForMember(s => s.ApproverComment, s => s.MapFrom(src => src.ApproverComment))
+                .ForMember(s => s.TenantId, s => s.MapFrom(src => src.TenantId));
+            CreateMap<ItemMasterDataChangeLog, ItemMasterDataChangeLogVM>()
+                .ForMember(s => s.ItemMasterDataChangeLogId, s =>s.MapFrom(src => src.Id))
+                .ForMember(s => s.PartId,s =>s.MapFrom(src =>src.PartId))
+                .ForMember(s => s.Changed_by, s => s.MapFrom(src => src.Changed_by))
+                .ForMember(s => s.ChangedDate, s => s.MapFrom(src => src.ChangedDate))
+                .ForMember(s => s.FieldName, s => s.MapFrom(src => src.FieldName))
+                .ForMember(s => s.PreviousValues, s => s.MapFrom(src => src.PreviousValues))
+                .ForMember(s => s.ReasonForChange, s => s.MapFrom(src => src.ReasonForChange))
+                .ForMember(s => s.Approved_by, s => s.MapFrom(src => src.Approved_by))
+                .ForMember(s => s.Approved_date, s => s.MapFrom(src => src.Approved_date))
+                .ForMember(s => s.ApproverComment, s => s.MapFrom(src => src.ApproverComment))
+                .ForMember(s => s.TenantId, s => s.MapFrom(src => src.TenantId));
+
+
+
+
+
+
+
+
         }
     }
 }

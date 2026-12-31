@@ -193,6 +193,18 @@ namespace CWB.Masters.Controllers
         /// </summary>
         /// <param name="tenantID"></param>
         /// <returns></returns>
+        /// 
+
+        [HttpGet]
+        [Route(ApiRoutes.ManufacturedPartNoDetail.GetItemMasterDataChangeLog)]
+        [Produces(AppContentTypes.ContentType, Type = typeof(List<ItemMasterDataChangeLogVM>))]
+        public async Task<IActionResult> GetItemMasterDataChangeLog(long tenantId)
+        {
+            var companyTypes = await _manufacturedPartNoDetailService.GetItemMasterDataChangeLog(tenantId);
+            return Ok(companyTypes);
+        }
+
+
         [HttpGet]
         [Route(ApiRoutes.ManufacturedPartNoDetail.GetMPMakeFromList)]
         [Produces(AppContentTypes.ContentType, Type = typeof(List<MPMakeFromVM>))]

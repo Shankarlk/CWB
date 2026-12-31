@@ -76,6 +76,7 @@ namespace CWB.App.Services.Masters
         Task<IEnumerable<ItemMasterPartVM>> ItemMasterParts();
         Task<IEnumerable<ItemMasterPartVM>> MasterPartList();
         Task<IEnumerable<PartStatusChangeLogVM>> GetPartStatus();
+        Task<IEnumerable<ItemMasterDataChangeLogVM>> GetItemMasterDataChangeLog();
         Task<IEnumerable<ItemMasterContentVM>> ItemMasterContents();
         Task<ItemMasterDocListVM> PostItemMasteDocList(ItemMasterDocListVM masterDocListVM);
         Task<bool> DeleteItemMasterDocList(long itemMasterDocListId);
@@ -116,5 +117,7 @@ namespace CWB.App.Services.Masters
         Task<bool> CheckDocTypeInDocList(long docTypeid);
         Task<ManufacturedPartNoDetailVM> GetManuPartdetails(int partId);
          Task<IEnumerable<CwbUserVM>> AllUsers();
+
+        Task<ItemMasterDataChangeLogVM> PostItemMasterDataChangeLog(ItemMasterDataChangeLogVM itemMasterDataChangeLogVM);
     }
 }

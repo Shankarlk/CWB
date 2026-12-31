@@ -26,6 +26,9 @@ namespace CWB.Masters.ViewModels.ItemMaster
         public int PriceSettledwithCustomer_INR { get; set; }
 
         public int LeadTimeManf { get; set; }
+        public char Data_Apprvd { get; set; }
+        public char Manf_Part_Info_Chg { get; set; }
+        public int FistTimeDataEntry { get; set; }
         public long TenantId { get; set; }
     }
 }

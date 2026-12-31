@@ -419,6 +419,15 @@ namespace CWB.App.Services.Masters
             var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
             return await RestHelper<List<PartStatusChangeLogVM>>.GetAsync(uri, headers);
         }
+
+        public async Task<IEnumerable<ItemMasterDataChangeLogVM>> GetItemMasterDataChangeLog()
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbms/getitemmasterdatachangelog/{tenantId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<List<ItemMasterDataChangeLogVM>>.GetAsync(uri, headers);
+        }
+
+
         //itemmasterpartsbyid
         public async Task<MasterPartVM> ItemMasterPartById(int partid)
         {
@@ -566,6 +575,14 @@ namespace CWB.App.Services.Masters
             var uri = new Uri(_apiUrls.Gateway + $"/cwbidentity/AllUsers");
             var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
             return await RestHelper<List<CwbUserVM>>.GetAsync(uri, headers);
+        }
+        public async Task<ItemMasterDataChangeLogVM> PostItemMasterDataChangeLog(ItemMasterDataChangeLogVM itemMasterDataChangeLogVM)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbms/postitemmasterdatachangelog");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            itemMasterDataChangeLogVM.TenantId = tenantId;
+            return await RestHelper<ItemMasterDataChangeLogVM>.PostAsync(uri, itemMasterDataChangeLogVM, headers);
+
         }
     }
 }

@@ -134,6 +134,7 @@
             public const string GetMPMakeFrom = Base + "/getmakefrom/{Id}";
             public const string RemMakeFrom = Base + "/remmakefrom";
             public const string GetPartStatus = Base + "/getpartstatus/{tenantId}";
+            public const string GetItemMasterDataChangeLog = Base + "/getitemmasterdatachangelog/{tenantId}";
 
             public const string GetMPBOMList = Base + "/boms/{partId}";//pass manufPartId from MPBOMs
             public const string GetMPBOM = Base + "/getbom/{Id}";
@@ -237,6 +238,18 @@
             public const string CheckDocTypeName = Base + "/checkdoctypename/{docTypeName}";
             public const string CheckExtnName = Base + "/checkextnname/{extnName}";
             public const string DocumentTypeInDoclist = Base + "/doctypeindoclist/{docTypeid}/{tenantId}";
+        }
+
+        public static class DocumentMaster
+        {
+            public const string PostDocumentMaster = Base + "/postdocmaster";
+            public const string GetDocMaster = Base + "/getdocmaster/{tenantId}";
+
+        }
+
+        public static class ItemMasterDataChangeLog
+        {
+            public const string PostItemMasterDataChangeLog = Base + "/postitemmasterdatachangelog";
         }
     }
 }

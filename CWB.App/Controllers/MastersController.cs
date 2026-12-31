@@ -548,6 +548,18 @@ namespace CWB.App.Controllers
                 ModelState.AddModelError("PartNo", "Part No already exists. Please enter a different Part No.");
                 return BadRequest(ModelState);
             }
+
+            if(model.PartId==0)
+            {
+                model.FistTimeDataEntry = 0;
+                model.Data_Apprvd = 'N';
+            }
+            else
+            {
+                model.FistTimeDataEntry = 1;
+                model.Data_Apprvd = 'N';
+            }
+
             var result = await _mastersService.ManufacturedPartNoDetail(model);
             if(model.PartId == 0)
             {
@@ -558,6 +570,7 @@ namespace CWB.App.Controllers
                 postinvmaster.Dt_time = DateTime.Now;
                 var invmaster = await _woService.PostInventory_Master(postinvmaster);
             }
+            
             return Ok(result);
         }
 
@@ -735,6 +748,65 @@ namespace CWB.App.Controllers
             }
             return Json(findpart);
         }
+        [HttpGet]
+        public async Task<IActionResult> ItemMasterDataChangeLog(int partId)
+        {
+            var mfpdlist = await _mastersService.GetItemMasterDataChangeLog();
+            var findpart = mfpdlist.Where(e => e.PartId == partId).ToList();
+            //return Json(findpart);
+            foreach (var item in findpart)
+            {
+                item.Changed_by = (item.Changed_by ?? string.Empty) + " / " +
+                    item.ChangedDate.ToString("dd-MM-yyyy hh:mm tt");
+
+                //item.Changed_by = (item.Changed_by ?? string.Empty);
+
+                item.FieldName = (item.FieldName ?? string.Empty) + " / " +
+                    (item.PreviousValues ?? string.Empty);
+
+                item.ReasonForChange = item.ReasonForChange ?? string.Empty;
+
+                item.Approved_by = (item.Approved_by ?? string.Empty) + " / " +
+                    item.Approved_date.ToString("dd-MM-yyyy hh:mm tt");
+
+                item.ApproverComment = item.ApproverComment ?? string.Empty;
+            }
+            
+
+            return Json(findpart);
+        }
+
+        public async Task<IActionResult> ItemMasterDataChangeForApprover(int partId)
+        {
+            var mfpdlist = await _mastersService.GetItemMasterDataChangeLog();
+            var findpart = mfpdlist.Where(e => e.PartId == partId).ToList();
+            foreach (var item in findpart)
+            {
+                item.Changed_by = (item.Changed_by ?? string.Empty);
+                //(item.PreviousValues ?? string.Empty);
+                // item.Changed_by = (item.Changed_by ?? string.Empty)+"/"+
+                //(item.PreviousValues ?? string.Empty);
+
+                //item.Changed_by = (item.Changed_by ?? string.Empty)+"/"+
+                //    item.ChangedDate.ToString("dd-MM-yyyy hh:mm tt");
+
+                if(item.Changed_by == "First Time Entry")
+                {
+                   item.FirstTimeEntry = 'Y';
+                }
+                else
+                {
+                   item.FirstTimeEntry = 'N';
+                }
+
+                item.Changed_by = (item.Changed_by ?? string.Empty) + "/" +
+                  item.ChangedDate.ToString("dd-MM-yyyy hh:mm tt");
+
+
+            }
+            return Json(findpart);
+        }
+
 
         //partpurchasesbypartNo
 

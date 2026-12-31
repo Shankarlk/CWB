@@ -1,0 +1,65 @@
+2026-12-21 05:04:37.3456 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 05:04:38.5405 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 05:04:38.9147 INFO Hosting environment: Production
+2026-12-21 05:04:38.9910 INFO Content root path: /app
+2026-12-21 05:05:10.6604 ERROR Consume exception
+2026-12-21 05:11:06.3527 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 05:11:07.0593 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 05:11:07.4849 INFO Hosting environment: Production
+2026-12-21 05:11:07.6492 INFO Content root path: /app
+2026-12-21 05:11:07.7067 ERROR Consume exception
+2026-12-21 05:13:49.6075 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 05:13:50.0884 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 05:13:50.2377 INFO Hosting environment: Production
+2026-12-21 05:13:50.5214 ERROR Consume exception
+2026-12-21 05:13:50.7077 INFO Content root path: /app
+2026-12-21 05:24:08.5123 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 05:24:09.3483 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 05:24:09.7053 INFO Hosting environment: Production
+2026-12-21 05:24:09.9974 INFO Content root path: /app
+2026-12-21 05:24:40.7108 ERROR Consume exception
+2026-12-21 06:57:14.8294 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 06:57:15.5183 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 06:57:15.7202 INFO Hosting environment: Production
+2026-12-21 06:57:17.5082 INFO Content root path: /app
+2026-12-21 06:57:17.7417 ERROR Consume exception
+2026-12-21 07:01:49.5829 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 07:01:50.0648 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 07:01:50.1480 INFO Hosting environment: Production
+2026-12-21 07:01:50.3610 INFO Content root path: /app
+2026-12-21 07:01:50.5314 ERROR Consume exception
+2026-12-21 09:19:20.7918 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 09:19:21.0615 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 09:19:21.8087 INFO Hosting environment: Production
+2026-12-21 09:19:22.1593 INFO Content root path: /app
+2026-12-21 09:19:22.3446 ERROR Consume exception
+2026-12-21 09:23:46.4811 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 09:23:46.8711 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 09:23:47.5580 INFO Hosting environment: Production
+2026-12-21 09:23:47.5981 INFO Content root path: /app
+2026-12-21 09:23:47.6793 ERROR Consume exception
+2026-12-21 11:36:04.4571 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 11:36:05.4205 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 11:36:05.9211 INFO Hosting environment: Production
+2026-12-21 11:36:06.7943 INFO Content root path: /app
+2026-12-21 11:36:07.1701 ERROR Consume exception
+2026-12-21 11:59:53.6872 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 11:59:54.5537 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 11:59:54.6422 INFO Hosting environment: Production
+2026-12-21 11:59:55.4055 INFO Content root path: /app
+2026-12-21 11:59:55.9101 ERROR Consume exception
+2026-12-21 12:17:09.1976 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 12:17:09.8744 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 12:17:10.5684 INFO Hosting environment: Production
+2026-12-21 12:17:10.8575 INFO Content root path: /app
+2026-12-21 12:17:10.9755 ERROR Consume exception
+2026-12-21 12:24:27.9648 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 12:24:28.3466 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 12:24:28.4623 INFO Hosting environment: Production
+2026-12-21 12:24:28.8096 INFO Content root path: /app
+2026-12-21 12:24:29.0923 ERROR Consume exception
+2026-12-21 12:33:15.6493 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-21 12:33:15.8629 INFO Application started. Press Ctrl+C to shut down.
+2026-12-21 12:33:15.9194 INFO Hosting environment: Production
+2026-12-21 12:33:16.1988 INFO Content root path: /app
+2026-12-21 12:33:16.4754 ERROR Consume exception

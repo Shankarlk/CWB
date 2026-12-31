@@ -31,8 +31,11 @@ namespace CWB.Masters.Domain.ItemMaster
           public MasterPartType MasterPartType { get; set; }
           public PartStatus Status { get; set; }
           public string? StatusChangeReason { get; set; }*/
-
+        public char Data_Apprvd { get; set; }
+        public char Manf_Part_Info_Chg { get; set; }
+        public int FistTimeDataEntry { get; set; }
         public long TenantId { get; set; }
+
 
 
     }

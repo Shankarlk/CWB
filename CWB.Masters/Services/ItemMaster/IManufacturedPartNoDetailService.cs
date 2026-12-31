@@ -9,6 +9,7 @@ namespace CWB.Masters.Services.ItemMaster
         Task<ManufacturedPartNoDetailVM> ManufacturedPartNoDetail(ManufacturedPartNoDetailVM manufacturedPartNoDetailVM);
         IEnumerable<ManufacturedPartNoDetailVM> GetManufacturedPartNoDetailsByTypeTenant(long manPartTypeId, string companyName, long tenantID);
         Task<IEnumerable<PartStatusChangeLogVM>> GetPartStatusChangelog(long tenantId);
+        Task<IEnumerable<ItemMasterDataChangeLogVM>> GetItemMasterDataChangeLog(long tenantId);
         IEnumerable<ManufacturedPartNoDetailVM> GetAllManufacturedPartNoDetailsByTypeTenant(long tenantID);
 
         Task<MPMakeFromVM> MPMakeFrom(MPMakeFromVM manufacturedPartNoDetailVM);

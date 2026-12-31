@@ -1,4 +1,6 @@
-﻿let existingpartdata = [] ;
+﻿//const { info } = require("toastr");
+
+let existingpartdata = [] ;
 let custRM = [];
 let ownRM = [];
 let ownRMSelected = false;
@@ -575,6 +577,28 @@ $(document).ready(function () {
             console.log(error);
         })
     });
+
+    $('#DataChangeHistroryPopup').on('hidden.bs.modal', function (event) {
+        document.getElementById('Dchistrorybtn').style.filter = 'none';
+    });
+
+    $('#DataChangeHistroryPopup').on('shown.bs.modal', function (event) {
+        var manufPartId = $("#PartId").val();
+        document.getElementById('Dchistrorybtn').style.filter = 'blur(5px)';
+        api.getbulk("/masters/ItemMasterDataChangeLog?partId=" + parseInt(manufPartId)).then((data) => {
+            var tablebody = $("#DataChangeLogGrid tbody");
+            $(tablebody).html("");//empty tbody
+            for (i = 0; i < data.length; i++) {
+                $(tablebody).append(AppUtil.ProcessTemplateDataNew("DataChangeLogGridRow", data[i], i));
+            }
+
+            
+
+        }).catch((error) => {
+            console.log(error);
+        })
+    });
+
     $('#RefDocReason').on('shown.bs.modal', function (event) {
         loadReasonDropDown();
     });
@@ -3028,3 +3052,65 @@ data-bs-toggle="modal"
 
     }
 }
+
+$('#ItemMasterDataApprovalPopup').on('show.bs.modal', function (event) {
+    var manufPartId = $("#PartId").val();
+    var manufPartNo = $("#PartNo").val();
+    var manfPartDesc = $("#PartDescription").val();
+    var manfPart = manufPartNo + manfPartDesc;
+    var manfpartype = $("#ManufacturedPartType option:selected").text();
+   
+    //var manffield =  $("#FieldsName").val();
+
+    //var manfviewPartNo = $("ViewPartNo").val();
+   
+    document.getElementById('approvedataitemmaster');
+    api.getbulk("/masters/ItemMasterDataChangeForApprover?partId=" + parseInt(manufPartId)).then((data) => {
+        if (data && data.length > 0) {
+            var lastRecord = data[data.length - 1];
+            console.log(lastRecord);
+            $("#ViewPartNo").val(manfPart);
+
+            $("#UIName").val(manfpartype.replace(/\s+/g, '')+"info");
+            $("#FieldsName").val(lastRecord.fieldName);
+
+           
+
+            //if (lastRecord.changed_by == "First Time Entry") {
+
+            //    $("#PreValues").val("First Time Entry");
+            //}
+            //else {
+            //  //  $("#Changed").val(lastRecord.Changed_by);
+            //}
+
+
+            //$("#ChangeValue").val(lastRecord.reasonForChange);
+
+            
+            if (lastRecord.firstTimeEntry == 'Y') {
+                $("#PreValues").val("First Time Entry");
+                $("#ChangeValue").val(lastRecord.reasonForChange);
+                
+            }
+            else {
+                
+            }
+            $("#Changed").val(lastRecord.changed_by);
+           // $("#Changed").val(lastRecord.FirstTimeEntry);
+           // $("approverComment").val(lastRecord);
+        }
+    });
+
+    
+});
+
+
+
+    
+         
+
+
+
+
+

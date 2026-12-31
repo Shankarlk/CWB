@@ -10,7 +10,11 @@
         permissionResult = Newtonsoft.Json.JsonConvert.DeserializeObject<List<CWB.App.Models.EmployeeMaster.Role_UI_ListVM>>(permissionsJson);
 
     }
+    var approvePermissionId = permissionResult?
+        .FirstOrDefault(r => r.Menu3 == "Item Master Approve")?.PermissionId ?? 0;
+    bool canApproveItemMaster = approvePermissionId == 5;
 }
+ 
 
 @{
     bool isViewMode = ViewBag.ReadOnly == true;
@@ -231,6 +235,10 @@
                         <input type="text" id="Status" name="Status" asp-for="Status"
                                class="form-control form-control-sm me-2" readonly />
 
+
+
+
+
                         <!-- Two stacked buttons -->
                         <div class="d-flex flex-column">
                             @if (!isViewMode || (ViewBag.IsApproveMode == true && canApprove))
@@ -247,19 +255,205 @@
                                 </button> } @* Status history *@
                             @if (!isViewMode)
                             {
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-secondary p-1"
-                                        id="historybtn"
-                                        data-plugin="tippy"
-                                        data-tippy-placement="top"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#ChangeListPopup"
-                                        title="View Status History">
+                                @*<button type="button"
+                            class="btn btn-sm btn-outline-secondary p-1"
+                            id="historybtn"
+                            data-plugin="tippy"
+                            data-tippy-placement="top"
+                            data-bs-toggle="modal"
+                            data-bs-target="#ChangeListPopup"
+                            title="View Status History">
 
-                                    <i class="fa fa-history"></i>
-                                </button>}
+                        <i class="fa fa-history"></i>
+                    </button>*@
+                            }
                         </div>
                     </div>
+                    @if ( Model.PartId == 0)
+                    {
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ItemMasterDataApprovalPopup" id="approvedataitemmaster" disabled>First Time Data Entry</button>
+
+
+                    }
+
+
+                    @if (Model.FistTimeDataEntry == 1 && Model.Data_Apprvd == 'N' && !canApproveItemMaster)
+                    {
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ItemMasterDataApprovalPopup" id="approvedataitemmaster" disabled>Data Changed - Requires Approval</button>
+
+
+                    }
+                    @if ((Model.FistTimeDataEntry == 1 && canApproveItemMaster && Model.Data_Apprvd == 'N' )||( Model.FistTimeDataEntry == 0 && canApproveItemMaster && Model.Data_Apprvd == 'N'))
+
+                    {
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ItemMasterDataApprovalPopup" id="approvedataitemmaster">Data approval</button>
+                    }
+
+                    @if (Model.Data_Apprvd == 'Y')
+                    {
+
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ItemMasterDataApprovalPopup" id="approvedataitemmaster" disabled>Data approved</button>
+                    }
+
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary p-1" id="Dchistrorybtn" data-pluggin="tippy" data-tippy-placement="top"
+                            data-bs-toggle="modal" data-bs-target="#DataChangeHistroryPopup" tite="Data Change Log History">
+                        <i class="fa fa-history"></i>
+                    </button>
+
+
+
+                    <div class="modal fade" id="DataChangeHistroryPopup" tabindex="-1"
+                         role="dialog" aria-labelledby="DataChangeHistoryLabel"
+                         aria-hidden="true">
+
+                        <div class="modal-dialog modal-lg">
+
+                            <div class="modal-content">
+
+                                <!-- Modal Header -->
+                                <div class="modal-header">
+
+                                    <h5 class="modal-title" id="DataChangeHistoryLabel">
+                                        Data Change Log Part No / Desc
+                                    </h5>
+
+                                    <button type="button" class="btn-close"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Close">
+                                    </button>
+
+                                </div>
+
+                                <!-- Modal Body -->
+                                <div class="modal-body">
+
+                                    <div class="row">
+
+                                        <div class="table-responsive mb-2 table-he-250">
+
+                                            <table class="table table-bordered table-sm w-100 table-center"
+                                                   id="DataChangeLogGrid">
+
+                                                <thead class="table-info th-sti">
+
+                                                    <tr class="table-border-bottom">
+                                                        <th>Change Date / User</th>
+                                                        <th>Data Changed</th>
+                                                        <th>Reason</th>
+                                                        <th>Approval Date / User</th>
+                                                        <th>Approver Comment</th>
+                                                    </tr>
+
+                                                </thead>
+
+                                                <tbody id="DataChangeLogBody">
+
+                                                    <tr>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+
+                                                </tbody>
+
+                                            </table>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="modal fade" id="ItemMasterDataApprovalPopup" tabindex="-1" aria-hidden="false" data-bs-backdrop="static">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal=title">Item Master Data Change Approval</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row mb-3">
+                                        <label class="col-md-5">Part NO/Description </label>
+                                        <div class="col-md-7">
+                                           
+                                            <input class="form-control form-control-sm" type="text" id="ViewPartNo" disabled/>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <label class="col-md-5">UI Name Where Data Changed</label>
+                                        <div class="col-md-7">
+                                           
+                                            <input class="form-control form-control-sm" type="text" id="UIName" readonly/>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <label class="col-md-5">Field Names(Where DataChanged)</label>
+                                        <div class="col-md-7">
+                                           
+                                            <input class="form-control form-control-sm" type="text" id="FieldsName" readonly/>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <label class="col-md-5">PreviousValue(s)(before Change)</label>
+                                        <div class="col-md-7">
+                                           
+                                            <textarea class="form-control form-control-sm w-75"  id="PreValues" style="height:55px;" rows="3" disabled></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <label class="col-md-5">Reason for Change for each value </label>
+                                        <div class="col-md-7">
+                                            
+                                            <input class="form-control form-control-sm" type="text" id="ChangeValue" readonly />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <label class="col-md-5">Changed by/Date-Time</label>
+                                        <div class="col-md-7">
+                                            
+                                            <input class="form-control form-control-sm" type="text" id="Changed" disabled />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <label class="col-md-5">Approver Comment</label>
+                                        <div class="col-md-7">
+                                            <textarea class="form-control"
+                                                      id="approverComment"
+                                                      rows="2"
+                                                      placeholder="Enter Comment"></textarea>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-primary"
+                                            id="btnApproveItemMasterData">
+                                        Approve
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
+
+
+
 
                     <!-- Hidden fields -->
                     <input asp-for="StatusChangeReason" name="StatusChangeReason"
@@ -818,4 +1012,23 @@
         <td>{changeReason}</td>
     </tr>
 </template>
+
+<template id="DataChangeLogGridRow">
+    <tr>
+        <td>{changed_by}</td>
+        <td>{fieldName}</td>
+        <td>{reasonForChange}</td>
+        <td>{approved_by}</td>
+        <td>{approverComment}</td>
+    </tr>
+</template>
+
+@section scripts {
+    <script>
+ window.isAdmin = @(permissionResult == null ? "true" : "false");
+
+        window.approvePermissionId = @(permissionResult?
+        .FirstOrDefault(r => r.Menu3 == "Item Master Approve")?.PermissionId ?? 0);
+    </script>
+}
 

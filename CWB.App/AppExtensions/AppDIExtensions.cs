@@ -37,6 +37,7 @@ namespace CWB.App.AppExtensions
                 var topic = config["KAFKA_TOPIC"] ?? "email-events";
                 return new KafkaEmailProducer(bootstrap, topic);
             });
+            services.AddTransient<IDocMasterService, DocMasterService>();
 
 
         }

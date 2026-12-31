@@ -33,7 +33,7 @@ services:
       - "80"
       - "443"
     volumes:
-      - ./filestorage/Active:/filestorage/Active
+      - ./filestorage/Active:/filestorage/Active172
       - ./filestorage/Archive:/filestorage/Archive
       - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - ${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro

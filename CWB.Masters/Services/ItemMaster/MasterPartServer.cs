@@ -153,7 +153,7 @@ namespace CWB.Masters.Services.ItemMaster
                     manufObj.RevDate = mpVm.RevDate;
                     manufObj.RevNo = mpVm.RevNo;
                     manufObj.MasterPartType = mpVm.MasterPartType.ToString();
-
+                    
                 }
             }
             return manufObj;

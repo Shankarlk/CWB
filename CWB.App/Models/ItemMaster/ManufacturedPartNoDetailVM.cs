@@ -43,5 +43,8 @@ namespace CWB.App.Models.ItemMaster
         public long TenantId { get; set; }
         public char Inv_Trans { get; set; }
         public char Linked_to_BOM { get; set; }
+        public char Data_Apprvd { get; set; }
+        public char Manf_Part_Info_Chg { get; set; }
+        public int FistTimeDataEntry { get; set; }
     }
 }
