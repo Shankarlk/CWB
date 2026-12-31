@@ -186,6 +186,13 @@ namespace CWB.App.Controllers
         {
             return View();
         }
+
+        [Route("~/N@#c&&C^&")]
+        public IActionResult NCWorkCompletion()
+        {
+            return View();
+        }
+
         public IActionResult partwiseSimulationExpode()
         {
             return View();
@@ -301,8 +308,23 @@ namespace CWB.App.Controllers
                     }
                 }
             }
-            salesorders = salesorders.Where(x=>x.Status!=6).OrderBy(x => x.RequiredByDate ).ToList();//restricting of so hold records using status 
+
+
+            // Get occurrence count for each PartId
+            var partCounts = salesorders
+                .GroupBy(x => x.PartId)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            // Order by Part occurrence count descending,
+            // then by RequiredByDate
+            salesorders = salesorders
+                .OrderByDescending(x => partCounts[x.PartId])
+                .ThenBy(x => x.RequiredByDate)
+                .ToList();
+
             return Ok(salesorders);
+
+            
         }
         [HttpGet]
         public async Task<IActionResult> AllSoallocation()
@@ -8314,18 +8336,22 @@ namespace CWB.App.Controllers
                                         }
                                         var uom = (await _masterService.GetUOMs()).FirstOrDefault(x => x.UOMId == ptype.UOMId);
                                         decimal intermediateResult = 0;
+                                        decimal calcintermediateResult = 0;
                                         if (ptype.MasterPartType == "ManufacturedPart")
                                         {
                                             intermediateResult = item.PlanWOQnty / grouped.QntyperInput;
+                                            calcintermediateResult = item.CalcWOQty / grouped.QntyperInput;
                                         }
                                         else if (ptype.MasterPartType == "RawMaterial" && uom.Name != "Nos")
                                         {
                                             ///var manufPartweight = await _masterService.GetManufPart(grouped.PartId);
                                             intermediateResult = item.PlanWOQnty * Convert.ToDecimal(mf.FinishedWeight);
+                                            calcintermediateResult = item.CalcWOQty * Convert.ToDecimal(mf.FinishedWeight);
                                         }
                                         else if (ptype.MasterPartType == "RawMaterial" && uom.Name == "Nos")
                                         {
                                             intermediateResult = item.PlanWOQnty / grouped.QntyperInput;
+                                            calcintermediateResult = item.CalcWOQty / grouped.QntyperInput;
                                         }
 
 
@@ -8374,7 +8400,7 @@ namespace CWB.App.Controllers
                                                     {
                                                         PartId = grouped.PartId,
                                                         PartType = ptype.MasterPartType,
-                                                        Calc_Proc_Qnty = intermediateResult,
+                                                        Calc_Proc_Qnty = calcintermediateResult,
                                                         Plan_Proc_Qnty = intermediateResult,
                                                         UOMId = ptype.UOMId,
                                                         PlanReceiptDate = (DateTime)item.PlanCompletionDate,
@@ -8395,7 +8421,7 @@ namespace CWB.App.Controllers
                                                     ParentWoId = item.WoId,
                                                     Child_Part_No_ID = grouped.PartId,
                                                     Child_Part_No_Type = ptype.MasterPartType.ToString(),
-                                                    Calc_Qnty = (int)Math.Ceiling(intermediateResult),
+                                                    Calc_Qnty = (int)Math.Ceiling(calcintermediateResult),
                                                     Plan_Qnty = (int)Math.Ceiling(intermediateResult),
                                                     //Plan_Start_Dt = planstartdt,
                                                     Plan_Compl_Dt = item.PlanCompletionDate.GetValueOrDefault(),
@@ -9616,18 +9642,22 @@ namespace CWB.App.Controllers
                                 }
                                 var uom = (await _masterService.GetUOMs()).FirstOrDefault(x => x.UOMId == ptype.UOMId);
                                 decimal intermediateResult = 0;
+                                decimal calcintermediateresult = 0;
                                 if (ptype.MasterPartType == "ManufacturedPart")
                                 {
                                     intermediateResult = item.PlanWOQnty / grouped.QntyperInput;
+                                    calcintermediateresult = item.CalcWOQty / grouped.QntyperInput;
                                 }
                                 else if (ptype.MasterPartType == "RawMaterial" && uom.Name != "Nos")
                                 {
                                     ///var manufPartweight = await _masterService.GetManufPart(grouped.PartId);
                                     intermediateResult = item.PlanWOQnty * Convert.ToDecimal(mf.FinishedWeight);
+                                    calcintermediateresult = item.CalcWOQty * Convert.ToDecimal(mf.FinishedWeight);
                                 }
                                 else if (ptype.MasterPartType == "RawMaterial" && uom.Name == "Nos")
                                 {
                                     intermediateResult = item.PlanWOQnty / grouped.QntyperInput;
+                                    calcintermediateresult = item.CalcWOQty / grouped.QntyperInput;
                                 }
 
 
@@ -9676,7 +9706,7 @@ namespace CWB.App.Controllers
                                             {
                                                 PartId = grouped.PartId,
                                                 PartType = ptype.MasterPartType,
-                                                Calc_Proc_Qnty = intermediateResult,
+                                                Calc_Proc_Qnty = calcintermediateresult,
                                                 Plan_Proc_Qnty = intermediateResult,
                                                 UOMId = ptype.UOMId,
                                                 PlanReceiptDate = (DateTime)item.PlanCompletionDate,
@@ -9697,7 +9727,7 @@ namespace CWB.App.Controllers
                                             ParentWoId = item.ParentWoId,
                                             Child_Part_No_ID = grouped.PartId,
                                             Child_Part_No_Type = ptype.MasterPartType.ToString(),
-                                            Calc_Qnty = (int)Math.Ceiling(intermediateResult),
+                                            Calc_Qnty = (int)Math.Ceiling(calcintermediateresult),
                                             Plan_Qnty = (int)Math.Ceiling(intermediateResult),
                                             //Plan_Start_Dt = planstartdt,
                                             Plan_Compl_Dt = item.PlanCompletionDate.GetValueOrDefault(),
@@ -10595,7 +10625,7 @@ namespace CWB.App.Controllers
             var updatedproductions = _woService.ProductionPlanWoPostConsolidation(productions);
             var groupedco = productions.GroupBy(x => new { x.PartId, x.PartType }).Where(g => g.Count() > 1) //  ONLY duplicates
             .ToList();
-            List<Input_Resrv_ListVM> inpputreservelist = new List<Input_Resrv_ListVM>();
+           
             foreach (var group in groupedco)
             {
                 var key = group.Key;
@@ -10609,7 +10639,7 @@ namespace CWB.App.Controllers
                 DateTime? minCompletionDate = group.Min(x => x.PlanCompletionDate);
                 DateTime? socompletiondate = group.Min(x => x.SoComplDate);
                 long uniqwoid = long.Parse(DateTime.UtcNow.ToString("yyyyMMddHHmmssfffff"));
-
+                List<Input_Resrv_ListVM> inpputreservelist = new List<Input_Resrv_ListVM>();
                 List<ProductionPlan_WoVM> consolidatedproduction = new List<ProductionPlan_WoVM>();
                 ProductionPlan_WoVM cwo = new ProductionPlan_WoVM()
                 {
@@ -10785,8 +10815,9 @@ namespace CWB.App.Controllers
 
                             }
                         }
-                        var postinputreservelist = await _woService.PostInputReservelist(inpputreservelist);
+                       
                     }
+                    var postinputreservelist = await _woService.PostInputReservelist(inpputreservelist);
                 }
                 var newWoId = procdutionpost.First().WoId;
                 List<ConsolidatedWoMappingVM> mapping = new List<ConsolidatedWoMappingVM>();
@@ -10924,6 +10955,16 @@ namespace CWB.App.Controllers
         [HttpPost]
         public async Task<IActionResult>  RedoDetailedPlanning()
         {
+            var workdetails = await _plantService.GetPlantWD(13);
+            var holidaylist = await _plantService.GetHolidays(13);
+            string weekOff1 = workdetails.WeeklyOff1;
+            string weekOff2 = workdetails.WeeklyOff2;
+            int noofweeklyoff = workdetails.NoOfWeeklyOff;
+            var mcworkdetails = await _plantService.GetPlantWD(13);
+            var mcholidaylist = await _plantService.GetHolidays(13);
+            string mcweekOff1 = mcworkdetails.WeeklyOff1;
+            string mcweekOff2 = mcworkdetails.WeeklyOff2;
+            var departments = await _departmentService.GetDepartments(1);
             var allproductionwo = await _woService.AllProductionPlan_Wo();
             var bomlist = await _woService.GetAllBomlist();
             var inputreservelist = await _woService.GetallInputreservelist();
@@ -10936,18 +10977,102 @@ namespace CWB.App.Controllers
             var parents = filteredlist.Where(x => x.Parentlevel == 'Y').ToList();
             var children = filteredlist.Where(x => x.Parentlevel == 'N').ToList();
             List<ProductionPlan_WoVM> parentwos = new List<ProductionPlan_WoVM>();//redo workorders
-            foreach(var parent in parents)
+            foreach (var child in children)
+            {
+                if (child.Combined_WO != 'Y' && child.SplitParentWoId == 0)
+                {
+                    var getparent = allproductionwo.Where(x => x.WoId == child.ParentWoId).FirstOrDefault();
+                    if (getparent != null)
+                    {
+                       // parentwos.Add(getparent);
+                        parents.Add(getparent);
+                    }
+                }
+                else if (child.Combined_WO == 'Y' && child.SplitParentWoId == 0)
+                {
+                    var combinedrecord = consolidatedwomapping.Where(x => x.CombinedWoId == child.WoId).ToList();
+                    foreach (var comb in combinedrecord)
+                    {
+                        if (comb.ParentWoId == 0)
+                        {
+                            var getparent = allproductionwo.Where(x => x.WoId == comb.WoId).FirstOrDefault();
+                            if (getparent != null)
+                            {
+                               // parentwos.Add(getparent);
+                                parents.Add(getparent);
+                            }
+                        }
+                        else
+                        {
+                            var getparent = allproductionwo.Where(x => x.WoId == comb.ParentWoId).FirstOrDefault();
+                            if (getparent != null)
+                            {
+                                //parentwos.Add(getparent);
+                                parents.Add(getparent);
+                            }
+                        }
+                    }
+                }
+                else if (child.SplitParentWoId > 0)
+                {
+                    var getsplitparent = allproductionwo.Where(x => x.WoId == child.SplitParentWoId).FirstOrDefault();
+                    if (getsplitparent != null)
+                    {
+                        if (getsplitparent.Combined_WO == 'Y')
+                        {
+                            var combinedrecord = consolidatedwomapping.Where(x => x.CombinedWoId == getsplitparent.WoId).ToList();
+                            foreach (var comb in combinedrecord)
+                            {
+                                if (comb.ParentWoId == 0)
+                                {
+                                    var getparent = allproductionwo.Where(x => x.WoId == comb.WoId).FirstOrDefault();
+                                    if (getparent != null)
+                                    {
+                                      //  parentwos.Add(getparent);
+                                        parents.Add(getparent);
+                                    }
+                                }
+                                else
+                                {
+                                    var getparent = allproductionwo.Where(x => x.WoId == comb.ParentWoId).FirstOrDefault();
+                                    if (getparent != null)
+                                    {
+                                        //parentwos.Add(getparent);
+                                        parents.Add(getparent);
+                                    }
+                                }
+                            }
+
+                        }
+                        else
+                        {
+                           // parentwos.Add(getsplitparent);
+                            parents.Add(getsplitparent);
+                        }
+                    }
+
+                }
+
+               
+
+
+            }
+            foreach (var parent in parents)
             {
                 parentwos.Add(parent);
 
-                var getchildrenparent = allproductionwo.Where(x => x.ParentWoId == parent.WoId || x.WoId == parent.WoId).ToList();
+                var getchildrenparent = allproductionwo.Where(x => (x.ParentWoId == parent.WoId || x.WoId == parent.WoId) && x.SplitParentWoId == 0).ToList();
                 //delete bom
                 foreach(var data in getchildrenparent)
                 {
                     var bomrecords = bomlist.Where(x => x.ProcPlanId == data.ProductionPlanId).ToList();
 
-                    //delete bomrecords
-                    // first level of delete is completed
+                    foreach(var bom in bomrecords)
+                    {
+                        await _woService.DeleteBom(bom.BomListId);
+                    }
+
+                    
                 }
 
 
@@ -10955,28 +11080,1740 @@ namespace CWB.App.Controllers
                 foreach(var item in getchildrenparent)
                 {
                     var procplans = procplan.Where(x => x.WorkOrderId == item.WoId).ToList();
+                     
                     //  /// second for each data delete procplan and consolidated procplan
                     foreach (var proc in procplans)
                     {
-                         //based on type of Procurment  
-                         ///1. if normal or normal split delete both 
-                         /// 2. if combined delete the reference record both in procplan table and consolidatedprocplan record
+                        var checkrefrence = consolidatedrmbof.Where(x => x.ProcPlanId == proc.ProcPlanId).FirstOrDefault();
+                        if(checkrefrence!=null)
+                        {
+                            await _woService.DeleteConsolidatedprocPlan(proc.ProcPlanId);
+                        }
                          
+                        var getsplittedprocplans = procplan.Where(x => x.ParentProcplanId == proc.ProcPlanId).ToList();
+                        foreach(var split in getsplittedprocplans)
+                        {
+                            await _woService.DeleteProcplan(split.ProcPlanId);
+                        }
+                        
+                          
+                        // before deleting in main table  we need to check if it exists in consolidated table 
+                        await _woService.DeleteProcplan(proc.ProcPlanId);
+                                                 
                     }
-
+                    // delete reference in consolidated table 
                 }
                 foreach(var alloc in getchildrenparent)
                 {
+
+                    if(alloc.For_Ref=='N')
+                    {
+                        //normal wo delete 
+                        await _woService.Deleteforreryalloc(alloc.WoId);
+                    }
+                    else
+                    {
+                        var combined = consolidatedwomapping.Where(x => x.WoId == alloc.WoId).FirstOrDefault();
+                        if(combined!=null)
+                        {
+                            var getcombinedrecord = allproductionwo.Where(x => x.WoId == combined.CombinedWoId).FirstOrDefault();
+                            if(getcombinedrecord!=null)
+                            {
+                                if(getcombinedrecord.For_Ref=='N')
+                                {
+                                    // do not delete combinedwo allocation
+                                }
+                                else
+                                {
+                                      // do not delete combinedsplitw wo allocation
+                                }
+                            }
+                        }
+                        else
+                        {
+                            //normal splitted recods 
+                            var getsplittedrecords = allproductionwo.Where(x => x.SplitParentWoId == alloc.WoId).ToList();
+                            foreach(var split in  getsplittedrecords)
+                            {
+                                await _woService.Deleteforreryalloc(split.WoId);
+                            }
+                        }
+                    }
+
                     //based on wo type we ned to delete allocation records 
                     ///1. wo type 
                 }
                 //
-              
+
                 /// third for each data delete allocation
                 /// after all delete the main wos 
 
+                foreach (var wo in getchildrenparent)
+                {
+                    var checkreference = consolidatedwomapping.Where(x => x.WoId == wo.WoId).FirstOrDefault();
+                    if(checkreference!=null)
+                    {
+                        await _woService.DeleteProductionConsolidationReference(wo.WoId);
+                    }
+                    var getsplittedrecords = allproductionwo.Where(x => x.SplitParentWoId == wo.WoId).ToList();
+                    foreach (var split in getsplittedrecords)
+                    {
+                        await _woService.DeleteProductionWO(split.ProductionPlanId);
+                    }
+                    await _woService.DeleteProductionWO(wo.ProductionPlanId);
+                    //if (wo.For_Ref == 'N')
+                    //{
+                    //    //normal wo delete 
+                    //    await _woService.DeleteProductionWO(wo.ProductionPlanId);
+                    //    // consolidation record deleteapi
+
+                    //}
+                    //else
+                    //{
+                    //    var combined = consolidatedwomapping.Where(x => x.WoId == wo.WoId).FirstOrDefault();
+                    //    if (combined != null)
+                    //    {
+                    //        var getcombinedrecord = allproductionwo.Where(x => x.WoId == combined.CombinedWoId).FirstOrDefault();
+                    //        if (getcombinedrecord != null)
+                    //        {
+                    //            if (getcombinedrecord.For_Ref == 'N')
+                    //            {
+                    //                // do not delete combinedwo 
+                    //            }
+                    //            else
+                    //            {
+                    //                // do not delete combinedsplitw wo  
+                    //            }
+                    //        }
+                    //    }
+                    //    else
+                    //    {
+                    //        //normal splitted recods 
+                           
+                    //    }
+                    //}
+
+                    //based on wo type we ned to delete allocation records 
+                    ///1. wo type 
+                }
+            }
+
+            consolidatedwomapping = await _woService.Getallconsolidationproductionwo();
+            consolidatedrmbof = await _woService.Getallconsolidationprocplan();
+            //combined procplan records clean up
+            var combinedprocplanrecords = procplan.Where(x => x.Combined == 'Y' && x.ParentProcplanId == 0).ToList();
+            foreach(var co in combinedprocplanrecords)
+            {
+                var checforreference = consolidatedrmbof.Where(x => x.ConsolidatedProcPlanId == co.ProcPlanId).ToList();
+                if(checforreference.Any())
+                {
+
+                }
+                else
+                {
+                    if(co.For_Ref==0)
+                    {
+                        await _woService.DeleteProcplan(co.ProcPlanId);
+                    }
+                    else
+                    {
+                        var getsplitted = procplan.Where(x => x.ParentProcplanId == co.ProcPlanId).ToList();
+                        if(getsplitted.Any())
+                        {
+                            foreach(var split in getsplitted)
+                            {
+                                await _woService.DeleteProcplan(split.ProcPlanId);
+                            }
+                            await _woService.DeleteProcplan(co.ProcPlanId);
+                        }
+                    }
+                }
+               // var getrefprocplans
+            }
+            //clean up of allocation and  wo records is pending   
+
+            var combinedrecords = allproductionwo.Where(x => x.Combined_WO == 'Y').ToList();
+            foreach(var co in combinedrecords)
+            {
+                if(co.For_Ref=='N')
+                {
+                    //first check for  in consolidation table 
+                    var data = consolidatedwomapping.Where(x => x.CombinedWoId == co.WoId).ToList();
+                    if(data.Any())
+                    {
+
+                    }
+                    else
+                    {
+                        await _woService.Deleteforreryalloc(co.WoId);
+                        await _woService.DeleteProductionWO(co.ProductionPlanId);
+                       // await _woService.de
+                    }
+
+                }
+                else
+                {
+                    // combined splitted records 
+                    var data = consolidatedwomapping.Where(x => x.CombinedWoId == co.WoId).ToList();
+                    if (data.Any())
+                    {
+
+                    }
+                    else
+                    {
+                        //first get splitted records 
+                        var getcobinedsplittedrecords = allproductionwo.Where(x => x.SplitParentWoId == co.WoId).ToList();
+                        foreach(var splitdata in getcobinedsplittedrecords)
+                        {
+                            await _woService.Deleteforreryalloc(splitdata.WoId);
+                            await _woService.DeleteProductionWO(splitdata.ProductionPlanId);
+                        }
+                        await _woService.DeleteProductionWO(co.ProductionPlanId);
+                        // await _woService.de
+                    }
+                }
+            }
+
+
+            parentwos = parentwos.GroupBy(x => x.Sim_Seq_No).Select(x => x.First()).ToList();
+
+
+
+
+            List<ProductionPlan_WoVM> productions = new List<ProductionPlan_WoVM>();
+            foreach (var item in parentwos)
+            {
+
+                
+                    ManufacturedPartNoDetailVM mf = await _masterService.GetManufPart((int)item.PartId);
+                    //DateTime planstartdt = DateTime.Now;
+                    double stepCapacityMinutes = 0;
+                    long capacityrequired = 0;
+                var resultList = await _routingService.Routings(mf.ManufacturedPartNoDetailId);
+                var prefferedrouting = resultList.OrderByDescending(x => x.PreferredRouting).FirstOrDefault();
+                DateTime planstartdt = item.PlanCompletionDate.Value;
+                var data = 0;
+                   if(mf.ManufacturedPartType==1)
+                      {
+                    var makefromlist = await _masterService.GetMPMakeFromListByPartId(mf.ManufacturedPartNoDetailId.ToString());
+                    var preffrred = makefromlist.OrderByDescending(x=>x.PreferedRawMaterial).FirstOrDefault();
+                    data = preffrred.MPPartId;
+                        }
+                    else
+                    {
+                    data = 0;
+                    }
+
+                    if (mf.ManufacturedPartType == 2 || mf.ManufacturedPartType == 1)
+                    {
+
+                       
+                        int minutes = 0;
+
+                        int noofhr = 0;
+                        int departmentshifts = 0;
+                        int subconminutes = 0;
+                        int transporttime = 0;
+                        int paralleltransporttime = 0;
+                        int parallelminutes = 0;
+                        int parallelinhousmaxoperationtime = 0;
+                        int parallelinhousesetuptime = 0;
+                        int parallelsubconsetuptime = 0;
+                        int parallelsubconcycletime = 0;
+                        int totalparalelinhousedays = 0;
+                        int parallelsubconminutes = 0;
+                        int inHouseDaysFinal = 0;
+
+                        // var department = departments.FirstOrDefault(d => d.DepartmentId == machine.MachineDepartmentId);
+                        List<dynamic> machines = new List<dynamic>();
+                        //foreach (var rote in prefferedrouting)
+                        //{
+                        var result = await _routingService.RoutingSteps(prefferedrouting.RoutingId);
+                        // var stepmachine = await _routingService.StepMachines((int)oneroutingstep.StepId);
+
+                        foreach (var step in result)
+                        {
+                            //if (step.StepNextSequence == 1)
+                            //{
+                            //if(step.ste)
+
+                            var stepdetails = await _routingService.StepMachines((int)step.StepId);
+                            if (stepdetails.Count() != 0)
+                            {
+                                var processingTimeSum = stepdetails
+                                                .GroupBy(sd => sd.RoutingStepId)
+                                                .Select(g => new
+                                                {
+                                                    RoutingStepId = g.Key,
+                                                    TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FloorToFloorTime).TotalMinutes / sd.NoOfPartsPerLoading)
+                                                });
+                                var setuptimeSum = stepdetails
+                                               .GroupBy(sd => sd.RoutingStepId)
+                                               .Select(g => new
+                                               {
+                                                   RoutingStepId = g.Key,
+                                                   TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.SetupTime).TotalMinutes)
+                                               });
+                                var FirstPiecetimeSum = stepdetails
+                                               .GroupBy(sd => sd.RoutingStepId)
+                                               .Select(g => new
+                                               {
+                                                   RoutingStepId = g.Key,
+                                                   TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FirstPieceProcessingTime).TotalMinutes)
+                                               });
+                                foreach (var Machines in stepdetails)
+                                {
+                                    var machine = await _machineService.GetMachine((int)Machines?.MachineId);
+                                    machines.Add(new
+                                    {
+                                        MachineId = machine.MachineMachineId,
+                                        DepartmentId = machine.MachineDepartmentId
+                                    });
+                                }
+                                foreach (var min in processingTimeSum)
+                                {
+                                    minutes += (int)min.TotalProcessingTime;
+                                }
+                                foreach (var min in setuptimeSum)
+                                {
+                                    minutes += (int)min.TotalProcessingTime;
+                                }
+                                foreach (var min in FirstPiecetimeSum)
+                                {
+                                    minutes += (int)min.TotalProcessingTime;
+                                }
+
+
+                                foreach (var machine in stepdetails)
+                                {
+                                    double setup =
+                                        TimeSpan.Parse(machine.SetupTime).TotalMinutes;
+
+                                    double firstPiece =
+                                        TimeSpan.Parse(machine.FirstPieceProcessingTime).TotalMinutes;
+
+                                    double cycle =
+                                        TimeSpan.Parse(machine.FloorToFloorTime).TotalMinutes;
+
+                                    int qtyPerLoad =
+                                        machine.NoOfPartsPerLoading <= 0
+                                            ? 1
+                                            : machine.NoOfPartsPerLoading;
+
+                                    int simultaneous =
+                                        step.NumberOfSimMachines <= 0
+                                            ? 1
+                                            : step.NumberOfSimMachines;
+
+                                    double capacityMinutes =
+                                        setup
+                                        + firstPiece
+                                        + ((double)item.CalcWOQty / simultaneous)
+                                            * (cycle / qtyPerLoad);
+
+                                    stepCapacityMinutes += capacityMinutes;
+                                }
+                            }
+                            else
+                            {
+                                var sub = await _routingService.SubCons((int)step.StepId);
+                                var subfirst = sub.FirstOrDefault();
+                                if (subfirst == null)
+                                {
+                                    continue; //  VERY IMPORTANT
+                                }
+                                var subworks = await _routingService.SubConWSS((int)step.StepId, subfirst.SubConDetailsId);
+                                var processingTimeSum = subworks
+                                            .GroupBy(sd => sd.RoutingStepId)
+                                            .Select(g => new
+                                            {
+                                                RoutingStepId = g.Key,
+                                                TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FloorToFloorTime).TotalMinutes / sd.NoOfPartsPerLoading <= 0
+                                    ? 1
+                                    : sd.NoOfPartsPerLoading)
+                                            });
+                                var steptimesum = subworks
+                                       .GroupBy(sd => sd.RoutingStepId)
+                                       .Select(g => new
+                                       {
+                                           RoutingStepId = g.Key,
+                                           TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.SetupTime).TotalMinutes)
+                                       });
+                                transporttime += Convert.ToInt32(subfirst.TransportTime);
+                                foreach (var min in processingTimeSum)
+                                {
+                                    subconminutes += (int)min.TotalProcessingTime;
+                                }
+
+                                double cycleTime = processingTimeSum.Sum(x => x.TotalProcessingTime);
+
+                                double setupTime = steptimesum.Sum(x => x.TotalProcessingTime);
+                                double capacityMinutes = setupTime + (transporttime * 60) + (item.CalcWOQty * cycleTime);
+                                stepCapacityMinutes += capacityMinutes;
+                            }
+
+                        }
+                        //}
+                        if (machines.Any())
+                        {
+                            var machineDeptGroups = machines.GroupBy(m => m.DepartmentId).Select(g => new
+                            {
+                                DepartmentId = g.Key,
+                                Machines = g.Count()
+                            });
+                            var productionDepartments = machineDeptGroups.Select(g => g.DepartmentId).Distinct().Select(id => departments
+                                    .FirstOrDefault(d => d.DepartmentId == id && d.ProdDept == 1))
+                                .Where(d => d != null)
+                                .ToList();
+                            var shiftList = productionDepartments.Select(d => d.NoOfShifts).Distinct().ToList();
+                            if (shiftList != null)
+                            {
+                                if (shiftList.Count == 1)
+                                {
+                                    departmentshifts = shiftList.First();
+                                }
+                                else
+                                {
+                                    // fallback if departments have different shifts
+                                    departmentshifts = shiftList.Max();
+                                }
+                            }
+                            else { departmentshifts = 1; }
+                            // int noofhr = 0;
+                            if (departmentshifts >= 1)
+                            {
+                                noofhr += (int)Math.Ceiling(
+                                    (TimeSpan.Parse(workdetails.FirstShiftDuration).TotalMinutes) - ConvertBreakToMinutes(workdetails.First_Shift_Break_duration));
+                                // TimeSpan.Parse(workdetails.First_Shift_Break_duration)).TotalMinutes);
+                            }
+
+                            if (departmentshifts >= 2)
+                            {
+                                noofhr += (int)Math.Ceiling(
+                                    (TimeSpan.Parse(workdetails.SecondShiftDuration).TotalMinutes) - ConvertBreakToMinutes(workdetails.Sec_Shift_Break_duration));
+                                //TimeSpan.Parse(workdetails.Sec_Shift_Break_duration)).TotalMinutes);
+                            }
+
+                            if (departmentshifts == 3)
+                            {
+                                noofhr += (int)Math.Ceiling(
+                                    (TimeSpan.Parse(workdetails.ThirdShiftDuration).TotalMinutes) - ConvertBreakToMinutes(workdetails.Third_Shift_Break_duration));
+                                //TimeSpan.Parse(workdetails.Third_Shift_Break_duration)).TotalMinutes);
+                            }
+                            //if (workdetails.NoOfShifts == 1)
+                            //{
+                            //    noofhr = 420;
+                            //}
+                            //else
+                            //{
+                            //    noofhr = 840;
+                            //}
+                            parallelminutes = (parallelinhousmaxoperationtime * item.CalcWOQty) + parallelinhousesetuptime;
+                            double totalinhousparalelminutes = (double)parallelminutes / noofhr;
+                            totalparalelinhousedays = (int)Math.Ceiling(totalinhousparalelminutes);
+                            int totalInHouseMinutes = minutes * item.CalcWOQty;
+
+                            double inHouseDays = (double)totalInHouseMinutes / noofhr;
+                            inHouseDaysFinal = (int)Math.Ceiling(inHouseDays);
+
+                        }
+                        else
+                        {
+                            inHouseDaysFinal = 0;
+                            totalparalelinhousedays = 0;
+
+                        }
+
+                        int transportMinutes = transporttime * 60;
+
+
+                        int totalSubconMinutes = subconminutes * item.CalcWOQty + transportMinutes;
+                        double subconDays = (double)totalSubconMinutes / 1440; // 1440 = 24 hrs
+
+                        int subconDaysFinal = (int)Math.Ceiling(subconDays);
+                        // double parallelsubcondays = (double)parallelsubconminutes / 1440;
+                        parallelsubconminutes = (parallelsubconsetuptime + (item.CalcWOQty * parallelsubconcycletime) + paralleltransporttime);
+
+                        double totalparallelsubcondays = (double)parallelsubconminutes / 1440;
+                        int finalparallelsubcondays = (int)Math.Ceiling(totalparallelsubcondays);
+
+                        // int totalRequiredMinutes = minutes * item.CalcWOQty;
+                        // double requiredDays = (double)totalRequiredMinutes / noofhr;
+                        //int assyTime = (minutes * item.CalcWOQty) / noofhr;
+                        //int assyTimeInDays = assyTime / 1440;
+                        capacityrequired = (long)Math.Ceiling((double)stepCapacityMinutes / 60);
+                        int assyTimeInDays = inHouseDaysFinal + subconDaysFinal + totalparalelinhousedays + finalparallelsubcondays;
+                        //  int assyTimeInDays = (int)Math.Ceiling(requiredDays);
+                        DateTime completionDate = item.PlanCompletionDate.Value;
+
+                        planstartdt = GetPreviousWorkingDays(
+                         completionDate,
+                         holidaylist.ToList(),
+                         weekOff1,
+                         weekOff2,
+                         assyTimeInDays, 0,
+                         "Y", noofweeklyoff);
+                        //  planstartdt = item.PlanCompletionDate.Value.AddDays(-assyTimeInDays);
+                    }
+                    ProductionPlan_WoVM production = new ProductionPlan_WoVM
+                    {
+                        WONumber = item.WONumber,
+                        WoId = item.WoId,
+                        Calc_Capacity_Reqd = item.Calc_Capacity_Reqd,
+                        SalesOrderId = item.SalesOrderId,
+                        PartId = item.PartId,
+                        PartType = item.PartType,
+                        Parentlevel = item.Parentlevel,
+                        BuildToStock = item.BuildToStock,
+                        TestData = item.TestData,
+                        CalcWOQty = item.CalcWOQty,
+                        PlanWOQnty = item.PlanWOQnty+ item.AddnOtyUser,
+                        PlanStartDate = planstartdt,
+                        PlanCompletionDate = item.PlanCompletionDate,
+                        SoComplDate = item.SoComplDate,
+                        RoutingId = prefferedrouting.RoutingId,
+                        StartingOpNo = item.StartingOpNo,
+                        EndingOpNo = item.EndingOpNo,
+                        For_Ref = 'N',
+                        ReloadOption = "",
+                        TenantId = item.TenantId,
+                        Consolidation_Flag = 0,
+                        Input_Part_No = data,
+                        Sim_Seq_No = item.Sim_Seq_No,
+                        WOLevel = 0
+                    };
+                    productions.Add(production);
+                  
+                
 
             }
+            var procdutionpost = await _woService.ProductionPlanWoPost(productions);
+            try
+            {
+                if (procdutionpost.Any())
+                {
+                    List<ProcPlanVM> listprocplan = new List<ProcPlanVM>();
+                    List<BOMListVM> listbom = new List<BOMListVM>();
+                    List<ProductionPlan_WoVM> childwos = new List<ProductionPlan_WoVM>();
+                    List<ChildWoRelVM> childWoRels = new List<ChildWoRelVM>();
+                    List<McTimeListVM> mcTimeListVMs = new List<McTimeListVM>();
+                    List<Input_Resrv_ListVM> inpputreservelist = new List<Input_Resrv_ListVM>();
+                    
+                    int totalLeadTime = 0;
+                    foreach (var item in procdutionpost)
+                    {
+                        if (item.TestData == 'Y')
+                        {
+                            ManufacturedPartNoDetailVM mf = await _masterService.GetManufPart((int)item.PartId);
+                            var resultList = await _routingService.Routings(mf.ManufacturedPartNoDetailId);
+                            var prefferedrouting = resultList.OrderByDescending(x => x.PreferredRouting).FirstOrDefault();
+                            int noofhr = 0;
+                            int minutes = 0;
+                            int subconminutes = 0;
+                            int transporttime = 0;
+                            int paralleltransporttime = 0;
+                            int parallelminutes = 0;
+                            int parallelinhousmaxoperationtime = 0;
+                            int parallelinhousesetuptime = 0;
+                            int parallelsubconsetuptime = 0;
+                            int parallelsubconcycletime = 0;
+                            int parallelsubconminutes = 0;
+                            int totalparalelinhousedays = 0;
+                            int inHouseDaysFinal = 0;
+                            List<dynamic> machines = new List<dynamic>();
+                            //foreach (var rote in resultList)
+                            //{
+                            var result = await _routingService.RoutingSteps(prefferedrouting.RoutingId);
+                            foreach (var step in result)
+                            {
+
+                                var stepdetails = await _routingService.StepMachines((int)step.StepId);
+                                if (stepdetails.Count() != 0)
+                                {
+                                    var processingTimeSum = stepdetails
+                                                    .GroupBy(sd => sd.RoutingStepId)
+                                                    .Select(g => new
+                                                    {
+                                                        RoutingStepId = g.Key,
+                                                        TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FloorToFloorTime).TotalMinutes / sd.NoOfPartsPerLoading)
+                                                    });
+                                    var setuptimeSum = stepdetails
+                                      .GroupBy(sd => sd.RoutingStepId)
+                                      .Select(g => new
+                                      {
+                                          RoutingStepId = g.Key,
+                                          TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.SetupTime).TotalMinutes)
+                                      });
+                                    var FirstPiecetimeSum = stepdetails
+                                                   .GroupBy(sd => sd.RoutingStepId)
+                                                   .Select(g => new
+                                                   {
+                                                       RoutingStepId = g.Key,
+                                                       TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FirstPieceProcessingTime).TotalMinutes)
+                                                   });
+                                    foreach (var Machines in stepdetails)
+                                    {
+                                        var machine = await _machineService.GetMachine((int)Machines?.MachineId);
+                                        machines.Add(new
+                                        {
+                                            MachineId = machine.MachineMachineId,
+                                            DepartmentId = machine.MachineDepartmentId
+                                        });
+                                    }
+                                    foreach (var min in processingTimeSum)
+                                    {
+                                        minutes += (int)min.TotalProcessingTime;
+                                    }
+                                    foreach (var min in setuptimeSum)
+                                    {
+                                        minutes += (int)min.TotalProcessingTime;
+                                    }
+                                    foreach (var min in FirstPiecetimeSum)
+                                    {
+                                        minutes += (int)min.TotalProcessingTime;
+                                    }
+
+                                }
+                                else
+                                {
+                                    var sub = await _routingService.SubCons((int)step.StepId);
+                                    var subfirst = sub.FirstOrDefault();
+                                    if (subfirst == null)
+                                    {
+                                        continue; //  VERY IMPORTANT
+                                    }
+                                    var subworks = await _routingService.SubConWSS((int)step.StepId, subfirst.SubConDetailsId);
+                                    var processingTimeSum = subworks
+                                                .GroupBy(sd => sd.RoutingStepId)
+                                                .Select(g => new
+                                                {
+                                                    RoutingStepId = g.Key,
+                                                    TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FloorToFloorTime).TotalMinutes / sd.NoOfPartsPerLoading)
+                                                });
+
+                                    transporttime += Convert.ToInt32(subfirst.TransportTime);
+                                    foreach (var min in processingTimeSum)
+                                    {
+                                        subconminutes += (int)min.TotalProcessingTime;
+                                    }
+
+                                }
+
+                            }
+                            // }
+                            int departmentshifts = 0;
+                            if (machines.Any())
+                            {
+                                var machineDeptGroups = machines.GroupBy(m => m.DepartmentId).Select(g => new
+                                {
+                                    DepartmentId = g.Key,
+                                    Machines = g.Count()
+                                });
+                                var productionDepartments = machineDeptGroups.Select(g => g.DepartmentId).Distinct()
+                                    .Select(id => departments.FirstOrDefault(d => d.DepartmentId == id && d.ProdDept == 1))
+                                    .Where(d => d != null).ToList();
+                                var shiftList = productionDepartments.Select(d => d.NoOfShifts).Distinct().ToList();
+                                if (shiftList != null)
+                                {
+                                    if (shiftList.Count == 1)
+                                    {
+                                        departmentshifts = shiftList.First();
+                                    }
+                                    else
+                                    {
+                                        // fallback if departments have different shifts
+                                        departmentshifts = shiftList.Max();
+                                    }
+                                }
+                                else { departmentshifts = 1; }
+                                // int noofhr = 0;
+                                if (departmentshifts >= 1)
+                                {
+                                    noofhr += (int)Math.Ceiling(
+                                        (TimeSpan.Parse(workdetails.FirstShiftDuration).TotalMinutes) - ConvertBreakToMinutes(workdetails.First_Shift_Break_duration));
+                                    // TimeSpan.Parse(workdetails.First_Shift_Break_duration)).TotalMinutes);
+                                }
+
+                                if (departmentshifts >= 2)
+                                {
+                                    noofhr += (int)Math.Ceiling(
+                                        (TimeSpan.Parse(workdetails.SecondShiftDuration).TotalMinutes) - ConvertBreakToMinutes(workdetails.Sec_Shift_Break_duration));
+                                    //TimeSpan.Parse(workdetails.Sec_Shift_Break_duration)).TotalMinutes);
+                                }
+
+                                if (departmentshifts == 3)
+                                {
+                                    noofhr += (int)Math.Ceiling(
+                                        (TimeSpan.Parse(workdetails.ThirdShiftDuration).TotalMinutes) - ConvertBreakToMinutes(workdetails.Third_Shift_Break_duration));
+                                    //TimeSpan.Parse(workdetails.Third_Shift_Break_duration)).TotalMinutes);
+                                }
+                                parallelminutes = (parallelinhousmaxoperationtime * item.CalcWOQty) + parallelinhousesetuptime;
+                                double totalinhousparalelminutes = (double)parallelminutes / noofhr;
+                                totalparalelinhousedays = (int)Math.Ceiling(totalinhousparalelminutes);
+                                int totalInHouseMinutes = minutes * item.CalcWOQty;
+
+                                double inHouseDays = (double)totalInHouseMinutes / noofhr;
+                                inHouseDaysFinal = (int)Math.Ceiling(inHouseDays);
+
+                            }
+                            else
+                            {
+                                inHouseDaysFinal = 0;
+                                totalparalelinhousedays = 0;
+
+                            }
+
+                            int transportMinutes = transporttime * 60;
+
+
+                            int totalSubconMinutes = subconminutes * item.CalcWOQty + transportMinutes;
+                            double subconDays = (double)totalSubconMinutes / 1440; // 1440 = 24 hrs
+
+                            int subconDaysFinal = (int)Math.Ceiling(subconDays);
+                            // double parallelsubcondays = (double)parallelsubconminutes / 1440;
+                            parallelsubconminutes = (parallelsubconsetuptime + (item.CalcWOQty * parallelsubconcycletime) + paralleltransporttime);
+
+                            double totalparallelsubcondays = (double)parallelsubconminutes / 1440;
+                            int finalparallelsubcondays = (int)Math.Ceiling(totalparallelsubcondays);
+
+
+                            int assyTimeInDays = inHouseDaysFinal + subconDaysFinal + totalparalelinhousedays + finalparallelsubcondays;
+                            if (mf.ManufacturedPartType == 1)
+                            {
+                                var mpmakefromlist = await _masterService.GetMPMakeFromListByPartId(mf.ManufacturedPartNoDetailId.ToString());
+
+
+
+                                foreach (var mpmakefrom in mpmakefromlist.Where(x => x.PreferedRawMaterial == true))
+                                {
+                                    //ChildWoRelVM cwo = new ChildWoRelVM()
+                                    //{
+                                    //    WoId = item.WoId,
+                                    //    PartId = mpmakefrom.MPPartId,
+                                    //    Qnty = decimal.TryParse(mpmakefrom.InputWeight, out decimal quantity) ? quantity : 0,
+                                    //    CameFrom = "MakeFromPart"
+                                    //};
+                                    //childWoRels.Add(cwo);
+                                }
+                                var groupedResults = mpmakefromlist.Where(x => x.PreferedRawMaterial == true).GroupBy(x => x.MPPartId)
+                                       .Select(g => new
+                                       {
+                                           PartId = g.Key,
+                                           TotalQuantity = g.Sum(x =>
+                                           {
+                                               decimal quantity;
+                                               return decimal.TryParse(x.InputWeight, out quantity) ? quantity : 0;
+                                           }),
+                                           QntyperInput = g.Sum(x =>
+                                           {
+                                               int qntyperinput;
+                                               return int.TryParse(x.QuantityPerInput, out qntyperinput) ? qntyperinput : 0;
+                                           })
+
+                                       })
+                                        .ToList();
+                                bool allMaterialsAvailable = true;
+                                foreach (var grouped in groupedResults)
+                                {
+                                    var mfpdList = await _masterService.PartPurchasesFor(grouped.PartId);
+                                    var ptype = await _masterService.GetRMPart(grouped.PartId);
+
+                                    if (ptype.MasterPartType == null)
+                                    {
+                                        var manufPart = await _masterService.GetManufPart(grouped.PartId);
+
+                                        if (manufPart != null)
+                                        {
+                                            ptype = new RawMaterialDetailVM
+                                            {
+                                                MasterPartType = manufPart.MasterPartType
+                                            };
+                                        }
+                                    }
+                                    var uom = (await _masterService.GetUOMs()).FirstOrDefault(x => x.UOMId == ptype.UOMId);
+                                    decimal intermediateResult = 0;
+                                    decimal caclintermediateResult = 0;
+                                    if (ptype.MasterPartType == "ManufacturedPart")
+                                    {
+                                        intermediateResult = item.PlanWOQnty / grouped.QntyperInput;
+                                        caclintermediateResult = item.CalcWOQty / grouped.QntyperInput;
+                                    }
+                                    else if (ptype.MasterPartType == "RawMaterial" && uom.Name != "Nos")
+                                    {
+                                        ///var manufPartweight = await _masterService.GetManufPart(grouped.PartId);
+                                        intermediateResult = item.PlanWOQnty * Convert.ToDecimal(mf.FinishedWeight);
+                                        caclintermediateResult = item.CalcWOQty * Convert.ToDecimal(mf.FinishedWeight);
+                                    }
+                                    else if (ptype.MasterPartType == "RawMaterial" && uom.Name == "Nos")
+                                    {
+                                        intermediateResult = item.PlanWOQnty / grouped.QntyperInput;
+                                        caclintermediateResult = item.CalcWOQty / grouped.QntyperInput;
+                                    }
+
+
+                                    totalLeadTime = mfpdList.Sum(x => x.LeadTimeInDays);
+                                    DateTime nextworkdingdate = DateTime.Now;
+                                    nextworkdingdate = nextworkdingdate.AddDays(totalLeadTime);
+                                    // decimal intermediateResult = grouped.TotalQuantity * item.CalcWOQty;
+                                    //var workdetails = await _plantService.GetPlantWD(13);
+                                    //var holidaylist = await _plantService.GetHolidays(13);
+                                    //string weekOff1 = workdetails.WeeklyOff1;
+                                    //string weekOff2 = workdetails.WeeklyOff2;
+                                    DateTime planchildcompletiondt = GetPreviousWorkingDay(item.PlanStartDate, holidaylist.ToList(), weekOff1, weekOff2, 1, "N", noofweeklyoff);
+                                    DateTime planchildstartdt = GetPreviousWorkingDays(planchildcompletiondt, holidaylist.ToList(), weekOff1, weekOff2,
+                                                 assyTimeInDays, 1, "N", noofweeklyoff);
+                                    int criticalpart = 0;
+                                    if (ptype.MasterPartType == "RawMaterial")
+                                    {
+                                        if (nextworkdingdate >= item.PlanStartDate)
+                                        {
+                                            criticalpart = 1;
+                                            await _woService.UpdateProductionPlan_WoCritcalPart(item);
+                                        }
+                                        else
+                                        {
+                                            criticalpart = 0;
+                                        }
+                                    }
+
+                                    decimal requiredQty = intermediateResult;
+
+                                    decimal availableQty = await GetNetAvailableQty(grouped.PartId);
+
+
+                                    if (groupedResults != null)
+                                    {
+                                        long uniqwoid = long.Parse(DateTime.UtcNow.ToString("yyyyMMddHHmmssfffff"));
+                                        decimal shortageQty = Math.Max(0, requiredQty - availableQty);
+                                        if (shortageQty > 0)
+                                        {
+                                            allMaterialsAvailable = false;
+                                            if (ptype.MasterPartType == "RawMaterial")
+                                            {
+                                                var rmpurchasedetails = await _masterService.PartPurchasesFor(grouped.PartId);
+                                                var prefferedrm = rmpurchasedetails.OrderByDescending(x => x.PreferredSupplier).FirstOrDefault();
+                                                ProcPlanVM ppdata = new ProcPlanVM
+                                                {
+                                                    PartId = grouped.PartId,
+                                                    PartType = ptype.MasterPartType,
+                                                    Calc_Proc_Qnty = caclintermediateResult,
+                                                    Plan_Proc_Qnty = intermediateResult,
+                                                    UOMId = ptype.UOMId,
+                                                    PlanReceiptDate = (DateTime)item.PlanCompletionDate,
+                                                    CalcReceiptDate = nextworkdingdate,
+                                                    WorkOrderId = item.WoId,
+                                                    CriticalPart = criticalpart,
+                                                    PO_Flag = 0,
+                                                    SupplierId = prefferedrm.PSupplierId,
+                                                    LeadTimeInDays = prefferedrm.LeadTimeInDays,
+                                                    MinimumOrderQuantity = prefferedrm.MinimumOrderQuantity,
+                                                    Price = Convert.ToDecimal(prefferedrm.Price)
+                                                };
+                                                listprocplan.Add(ppdata);
+                                            }
+
+                                            BOMListVM bomdata = new BOMListVM
+                                            {
+                                                ParentWoId = item.WoId,
+                                                Child_Part_No_ID = grouped.PartId,
+                                                Child_Part_No_Type = ptype.MasterPartType.ToString(),
+                                                Calc_Qnty = (int)Math.Ceiling(caclintermediateResult),
+                                                Plan_Qnty = (int)Math.Ceiling(intermediateResult),
+                                                //Plan_Start_Dt = planstartdt,
+                                                Plan_Compl_Dt = item.PlanCompletionDate.GetValueOrDefault(),
+                                                CalcReceiptDate = nextworkdingdate,
+                                                //Manf_Days_Avl = manfDays,
+                                                ProcPlanId = item.ProductionPlanId,
+                                                ChildWoId = uniqwoid
+                                                //SaNestLevel = Sa_Nest_level
+                                            };
+                                            if (ptype.MasterPartType == "ManufacturedPart")
+                                            {
+                                                double stepCapacityMinutes = 0;
+                                                long capacityrequired = 0;
+                                                var input = 0;
+                                                ManufacturedPartNoDetailVM manuf = await _masterService.GetManufPart((int)bomdata.Child_Part_No_ID);
+                                                if (manuf.ManufacturedPartType == 1)
+                                                {
+                                                    var mpmakefromlistinputs = await _masterService.GetMPMakeFromListByPartId(manuf.ManufacturedPartNoDetailId.ToString());
+
+                                                    var selectedMakeFrom = mpmakefromlistinputs.OrderByDescending(x => x.PreferedRawMaterial).FirstOrDefault();
+                                                    input = selectedMakeFrom.MPPartId;
+
+                                                }
+                                                else
+                                                {
+                                                    input = 0;
+                                                }
+                                                var childresultList = await _routingService.Routings(manuf.ManufacturedPartNoDetailId);
+                                                var childprefferedrouting = childresultList.OrderByDescending(x => x.PreferredRouting).FirstOrDefault();
+                                                var chilstepresult = await _routingService.RoutingSteps(childprefferedrouting.RoutingId);
+                                                var operations = chilstepresult.OrderBy(x => x.StepSequence).ToList();
+                                                foreach (var step in chilstepresult)
+                                                {
+                                                    //if (step.StepNextSequence == 1)
+                                                    //{
+                                                    //if(step.ste)
+
+                                                    var stepdetails = await _routingService.StepMachines((int)step.StepId);
+                                                    if (stepdetails.Count() != 0)
+                                                    {
+
+
+
+                                                        foreach (var machine in stepdetails)
+                                                        {
+                                                            double setup =
+                                                                TimeSpan.Parse(machine.SetupTime).TotalMinutes;
+
+                                                            double firstPiece =
+                                                                TimeSpan.Parse(machine.FirstPieceProcessingTime).TotalMinutes;
+
+                                                            double cycle =
+                                                                TimeSpan.Parse(machine.FloorToFloorTime).TotalMinutes;
+
+                                                            int qtyPerLoad =
+                                                                machine.NoOfPartsPerLoading <= 0
+                                                                    ? 1
+                                                                    : machine.NoOfPartsPerLoading;
+
+                                                            int simultaneous =
+                                                                step.NumberOfSimMachines <= 0
+                                                                    ? 1
+                                                                    : step.NumberOfSimMachines;
+
+                                                            double capacityMinutes =
+                                                                setup
+                                                                + firstPiece
+                                                                + ((double)intermediateResult / simultaneous)
+                                                                    * (cycle / qtyPerLoad);
+
+                                                            stepCapacityMinutes += capacityMinutes;
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        var sub = await _routingService.SubCons((int)step.StepId);
+                                                        var subfirst = sub.FirstOrDefault();
+                                                        if (subfirst == null)
+                                                        {
+                                                            continue; // 🔥 VERY IMPORTANT
+                                                        }
+                                                        var subworks = await _routingService.SubConWSS((int)step.StepId, subfirst.SubConDetailsId);
+                                                        var processingTimeSum = subworks
+                                                                    .GroupBy(sd => sd.RoutingStepId)
+                                                                    .Select(g => new
+                                                                    {
+                                                                        RoutingStepId = g.Key,
+                                                                        TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FloorToFloorTime).TotalMinutes / sd.NoOfPartsPerLoading <= 0
+                                                            ? 1
+                                                            : sd.NoOfPartsPerLoading)
+                                                                    });
+                                                        var steptimesum = subworks
+                                                               .GroupBy(sd => sd.RoutingStepId)
+                                                               .Select(g => new
+                                                               {
+                                                                   RoutingStepId = g.Key,
+                                                                   TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.SetupTime).TotalMinutes)
+                                                               });
+                                                        transporttime += Convert.ToInt32(subfirst.TransportTime);
+                                                        foreach (var min in processingTimeSum)
+                                                        {
+                                                            subconminutes += (int)min.TotalProcessingTime;
+                                                        }
+
+                                                        double cycleTime = processingTimeSum.Sum(x => x.TotalProcessingTime);
+
+                                                        double setupTime = steptimesum.Sum(x => x.TotalProcessingTime);
+                                                        double capacityMinutes = setupTime + (transporttime * 60) + ((double)intermediateResult * cycleTime);
+                                                        stepCapacityMinutes += capacityMinutes;
+                                                    }
+
+                                                }
+                                                capacityrequired = (long)Math.Ceiling((double)stepCapacityMinutes / 60);
+                                                ProductionPlan_WoVM cwo = new ProductionPlan_WoVM()
+                                                {
+                                                    WoId = uniqwoid,//; item.ProductionPlanId ,
+                                                    ParentWoId = item.WoId,
+                                                    Calc_Capacity_Reqd = capacityrequired,
+                                                    SalesOrderId = item.SalesOrderId,
+                                                    PartId = bomdata.Child_Part_No_ID,
+                                                    PartType = 1,
+                                                    Parentlevel = 'N',
+                                                    BuildToStock = item.BuildToStock,
+                                                    TestData = item.TestData,
+                                                    CalcWOQty = bomdata.Calc_Qnty,
+                                                    PlanWOQnty = bomdata.Plan_Qnty,
+                                                    QtyOnHand = 0,
+                                                    //PlanStartDate = item.PlanCompletionDate.GetValueOrDefault(),
+                                                    PlanStartDate = planchildstartdt,
+                                                    PlanCompletionDate = planchildcompletiondt,
+                                                    SoComplDate = item.SoComplDate,
+                                                    RoutingId = childprefferedrouting.RoutingId,
+                                                    StartingOpNo = (int)operations.First().StepId,
+                                                    EndingOpNo = (int)operations.Last().StepId,
+                                                    For_Ref = 'N',
+                                                    ReloadOption = "",
+                                                    TenantId = item.TenantId,
+                                                    Consolidation_Flag = 0,
+                                                    Input_Part_No = input,
+                                                    Sim_Seq_No = item.Sim_Seq_No,
+                                                    WOLevel = item.WOLevel + 1
+
+                                                };
+                                                childwos.Add(cwo);
+                                            }
+                                            listbom.Add(bomdata);
+
+                                            Input_Resrv_ListVM newinput = new Input_Resrv_ListVM()
+                                            {
+                                                PO_NO_ID = 0,
+                                                WO_Id = item.WoId,
+                                                PartId = grouped.PartId,
+                                                Plan_Alloc_Qnty = intermediateResult,
+                                                Allocation_done = 'N',
+                                                Bal_to_Issue = intermediateResult,
+                                                Qnty_Recd = 0,
+                                                Issued = 'N'
+
+
+                                            };
+                                            inpputreservelist.Add(newinput);
+
+                                        }
+                                        else
+                                        {
+                                            Input_Resrv_ListVM newinput = new Input_Resrv_ListVM()
+                                            {
+                                                PO_NO_ID = 0,
+                                                WO_Id = item.WoId,
+                                                PartId = grouped.PartId,
+                                                Plan_Alloc_Qnty = intermediateResult,
+                                                Allocation_done = 'Y',
+                                                Bal_to_Issue = 0,
+                                                Qnty_Recd = intermediateResult,
+                                                Issued = 'N'
+
+
+                                            };
+                                            inpputreservelist.Add(newinput);
+                                        }
+                                    }
+                                }
+                                if (allMaterialsAvailable)
+                                {
+                                    item.QtyOnHand = item.PlanWOQnty;
+                                    await _woService.UpdateProductionPlan_WoAllocatedqntyandstatus(item);
+                                }
+                                else
+                                {
+                                    item.QtyOnHand = 0;
+                                    await _woService.UpdateProductionPlan_WoAllocatedqntyandstatus(item);
+                                }
+                            }
+                            else if (mf.ManufacturedPartType == 2)
+                            {
+                                var bomlst = await _masterService.BOMS(mf.ManufacturedPartNoDetailId.ToString());
+                                foreach (var bomVM in bomlst)
+                                {
+                                    //ChildWoRelVM cwo = new ChildWoRelVM()
+                                    //{
+                                    //    WoId = item.WoId,
+                                    //    PartId = bomVM.BOMPartId,
+                                    //    Qnty = Convert.ToInt32(bomVM.Quantity),
+                                    //    CameFrom = "BOM"
+                                    //};
+                                    //childWoRels.Add(cwo);
+                                }
+                                var bomgroupedResults = bomlst.GroupBy(x => x.BOMPartId)
+                                       .Select(g => new
+                                       {
+                                           PartId = g.Key,
+                                           TotalQuantity = g.Sum(x => x.Quantity)
+                                       })
+                                        .ToList();
+                                bool allMaterialsAvailable = true;
+                                foreach (var bomgrp in bomgroupedResults)
+                                {
+                                    var mp = await _masterService.ItemMasterPartById(bomgrp.PartId);
+
+                                    DateTime completionDate = GetPreviousWorkingDay(
+                item.PlanStartDate,
+                holidaylist.ToList(),
+                weekOff1,
+                weekOff2, 1, "N", noofweeklyoff);
+
+                                    //  DateTime tentativeDate = completionDate.AddDays(-assyTimeInDays);
+                                    DateTime planstartdt = GetPreviousWorkingDays(
+                         completionDate,
+                         holidaylist.ToList(),
+                         weekOff1,
+                         weekOff2,
+                         assyTimeInDays, 1,
+                         "N", noofweeklyoff);
+                                    //DateTime planstartdt = item.PlanCompletionDate.Value.AddDays(-assyTimeInDays);
+                                    int? mainManufacturedpartid = null;
+                                    decimal requiredQty = (decimal)bomgrp.TotalQuantity * item.PlanWOQnty;
+                                    decimal availableQty = await GetNetAvailableQty(bomgrp.PartId);
+
+
+                                    switch (mp.MasterPartType)
+                                    {
+                                        case MasterPartType.ManufacturedPart:
+
+                                            var manufchild = await _masterService.GetManufPart((int)bomgrp.PartId);
+                                            var manfDays = 0;
+                                            int Sa_Nest_level = 0;
+                                            while (!IsWorkDay(planstartdt, holidaylist, weekOff1, weekOff2))
+                                            {
+                                                planstartdt = planstartdt.AddDays(1);
+                                            }
+                                            if (manufchild.ManufacturedPartType == 1)
+                                            {
+                                                mainManufacturedpartid = manufchild.ManufacturedPartNoDetailId;
+                                                DateTime planstdt = planstartdt;
+                                                DateTime plancpldt = item.PlanCompletionDate.GetValueOrDefault();
+                                                manfDays = Math.Max(0, (plancpldt - planstdt).Days);
+                                                var mpmakefromlist = await _masterService.GetMPMakeFromListByPartId(manufchild.ManufacturedPartNoDetailId.ToString());
+                                                foreach (var mpmakefrom in mpmakefromlist)
+                                                {
+                                                    //ChildWoRelVM subcwo = new ChildWoRelVM()
+                                                    //{
+                                                    //    WoId = item.WoId,
+                                                    //    PartId = mpmakefrom.MPPartId,
+                                                    //    Qnty = decimal.TryParse(mpmakefrom.InputWeight, out decimal quantity) ? quantity : 0,
+                                                    //    CameFrom = "BOM"
+                                                    //};
+                                                    //childWoRels.Add(subcwo);
+                                                }
+                                                var groupedResults = mpmakefromlist.GroupBy(x => x.MPPartId)
+                                                    .Select(g => new
+                                                    {
+                                                        PartId = g.Key,
+                                                        TotalQuantity = g.Sum(x =>
+                                                        {
+                                                            decimal quantity;
+                                                            return decimal.TryParse(x.InputWeight, out quantity) ? quantity : 0;
+                                                        })
+                                                    })
+                                                    .ToList();
+                                                foreach (var grouped in groupedResults)
+                                                {
+                                                    var submfpdList = await _masterService.PartPurchasesFor(grouped.PartId);
+                                                    var subptype = await _masterService.GetRMPart(grouped.PartId);
+                                                    totalLeadTime = submfpdList.Sum(x => x.LeadTimeInDays);
+                                                    DateTime subnextworkdingdate = DateTime.Now;
+                                                    subnextworkdingdate = subnextworkdingdate.AddDays(totalLeadTime);
+                                                    decimal intermediateResult = grouped.TotalQuantity * item.CalcWOQty;
+                                                    if (groupedResults != null)
+                                                    {
+                                                        //ProcPlanVM subppdata = new ProcPlanVM
+                                                        //{
+                                                        //    PartId = grouped.PartId,
+                                                        //    PartType = subptype.MasterPartType ?? "ManufacturedPart",
+                                                        //    Calc_Proc_Qnty = (int)intermediateResult,
+                                                        //    UOMId = manufchild.UOMId,
+                                                        //    PlanReceiptDate = item.PlanStartDate,
+                                                        //    CalcReceiptDate = subnextworkdingdate,
+                                                        //    WorkOrderId = item.WoId
+                                                        //};
+                                                        //listprocplan.Add(subppdata);
+                                                        //BOMListVM subbomdata = new BOMListVM
+                                                        //{
+                                                        //    ParentWoId = item.WoId,
+                                                        //    Child_Part_No_ID = grouped.PartId,
+                                                        //    Child_Part_No_Type = subptype.MasterPartType ?? "ManufacturedPart",
+                                                        //    Calc_Qnty = (int)intermediateResult,
+                                                        //    Plan_Qnty = item.CalcWOQty,
+                                                        //    Plan_Start_Dt = planstdt,
+                                                        //    Plan_Compl_Dt = item.PlanCompletionDate.GetValueOrDefault(),
+                                                        //    CalcReceiptDate = subnextworkdingdate,
+                                                        //    //Manf_Days_Avl = manfDays,
+                                                        //    ProcPlanId = item.ProductionPlanId,
+                                                        //    //SaNestLevel = Sa_Nest_level
+                                                        //};
+                                                        //listbom.Add(subbomdata);
+
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                var asyy = await _masterService.GetManufPart((int)bomgrp.PartId);
+                                                if (asyy.ManufacturedPartType == 2)
+                                                {
+                                                    Sa_Nest_level = 1;
+
+                                                }
+                                                else
+                                                {
+                                                    Sa_Nest_level = 2;
+                                                }
+
+                                            }
+                                            string parttype = "";
+                                            if (manufchild.ManufacturedPartType == 1)
+                                            {
+                                                parttype = "ManufacturedPart";
+                                            }
+                                            else
+                                            {
+                                                parttype = "Assembly";
+                                            }
+                                            long uniqwoid = long.Parse(DateTime.UtcNow.ToString("yyyyMMddHHmmssfffff"));
+                                            decimal shortageQty = Math.Max(0, requiredQty - availableQty);
+                                            if (shortageQty > 0)
+                                            {
+                                                allMaterialsAvailable = false;
+                                                BOMListVM bomdata = new BOMListVM
+                                                {
+                                                    ParentWoId = item.WoId,
+                                                    Child_Part_No_ID = bomgrp.PartId,
+                                                    Child_Part_No_Type = parttype,
+                                                    Calc_Qnty = (int)bomgrp.TotalQuantity * item.CalcWOQty,
+                                                    Plan_Qnty = (int)bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    Plan_Start_Dt = planstartdt,
+                                                    Plan_Compl_Dt = planstartdt,
+                                                    CalcReceiptDate = planstartdt,
+                                                    Manf_Days_Avl = manfDays,
+                                                    ProcPlanId = item.ProductionPlanId,
+                                                    SaNestLevel = Sa_Nest_level,
+                                                    ChildWoId = uniqwoid
+                                                };
+                                                listbom.Add(bomdata);
+                                                var input = 0;
+                                                var checkedroutingid = 0;
+                                                double stepCapacityMinutes = 0;
+                                                long capacityrequired = 0;
+                                                List<RoutingStepVM> operations = new List<RoutingStepVM>();
+                                                if (manufchild.ManufacturedPartType == 1 || manufchild.ManufacturedPartType == 2)
+                                                {
+                                                    var childresultList = await _routingService.Routings(manufchild.ManufacturedPartNoDetailId);
+                                                    var childprefferedrouting = childresultList.OrderByDescending(x => x.PreferredRouting).FirstOrDefault();
+                                                    checkedroutingid = childprefferedrouting.RoutingId;
+                                                    var stepresult = await _routingService.RoutingSteps(childprefferedrouting.RoutingId);
+                                                    operations = stepresult.OrderBy(x => x.StepSequence).ToList();
+                                                    foreach (var step in stepresult)
+                                                    {
+
+
+                                                        var stepdetails = await _routingService.StepMachines((int)step.StepId);
+                                                        if (stepdetails.Count() != 0)
+                                                        {
+
+
+
+                                                            foreach (var machine in stepdetails)
+                                                            {
+                                                                double setup =
+                                                                    TimeSpan.Parse(machine.SetupTime).TotalMinutes;
+
+                                                                double firstPiece =
+                                                                    TimeSpan.Parse(machine.FirstPieceProcessingTime).TotalMinutes;
+
+                                                                double cycle =
+                                                                    TimeSpan.Parse(machine.FloorToFloorTime).TotalMinutes;
+
+                                                                int qtyPerLoad =
+                                                                    machine.NoOfPartsPerLoading <= 0
+                                                                        ? 1
+                                                                        : machine.NoOfPartsPerLoading;
+
+                                                                int simultaneous =
+                                                                    step.NumberOfSimMachines <= 0
+                                                                        ? 1
+                                                                        : step.NumberOfSimMachines;
+
+                                                                double capacityMinutes =
+                                                                    setup
+                                                                    + firstPiece
+                                                                    + ((double)bomdata.Plan_Qnty / simultaneous)
+                                                                        * (cycle / qtyPerLoad);
+
+                                                                stepCapacityMinutes += capacityMinutes;
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            var sub = await _routingService.SubCons((int)step.StepId);
+                                                            var subfirst = sub.FirstOrDefault();
+                                                            if (subfirst == null)
+                                                            {
+                                                                continue; // 🔥 VERY IMPORTANT
+                                                            }
+                                                            var subworks = await _routingService.SubConWSS((int)step.StepId, subfirst.SubConDetailsId);
+                                                            var processingTimeSum = subworks
+                                                                        .GroupBy(sd => sd.RoutingStepId)
+                                                                        .Select(g => new
+                                                                        {
+                                                                            RoutingStepId = g.Key,
+                                                                            TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FloorToFloorTime).TotalMinutes / sd.NoOfPartsPerLoading <= 0
+                                                                ? 1
+                                                                : sd.NoOfPartsPerLoading)
+                                                                        });
+                                                            var steptimesum = subworks
+                                                                   .GroupBy(sd => sd.RoutingStepId)
+                                                                   .Select(g => new
+                                                                   {
+                                                                       RoutingStepId = g.Key,
+                                                                       TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.SetupTime).TotalMinutes)
+                                                                   });
+                                                            transporttime += Convert.ToInt32(subfirst.TransportTime);
+                                                            foreach (var min in processingTimeSum)
+                                                            {
+                                                                subconminutes += (int)min.TotalProcessingTime;
+                                                            }
+
+                                                            double cycleTime = processingTimeSum.Sum(x => x.TotalProcessingTime);
+
+                                                            double setupTime = steptimesum.Sum(x => x.TotalProcessingTime);
+                                                            double capacityMinutes = setupTime + (transporttime * 60) + (bomdata.Plan_Qnty * cycleTime);
+                                                            stepCapacityMinutes += capacityMinutes;
+                                                        }
+
+                                                    }
+                                                }
+                                                capacityrequired = (long)Math.Ceiling((double)stepCapacityMinutes / 60);
+                                                ManufacturedPartNoDetailVM manuf1 = await _masterService.GetManufPart((int)bomdata.Child_Part_No_ID);
+                                                if (manuf1.ManufacturedPartType == 1)
+                                                {
+                                                    var mpmakefromlistinputs = await _masterService.GetMPMakeFromListByPartId(manuf1.ManufacturedPartNoDetailId.ToString());
+
+                                                    var selectedMakeFrom = mpmakefromlistinputs.OrderByDescending(x => x.PreferedRawMaterial).FirstOrDefault();
+                                                    input = selectedMakeFrom.MPPartId;
+
+                                                }
+                                                else
+                                                {
+                                                    input = 0;
+                                                }
+                                                ProductionPlan_WoVM cwo = new ProductionPlan_WoVM()
+                                                {
+                                                    WoId = uniqwoid,//procplanid
+                                                    ParentWoId = item.WoId,
+                                                    Calc_Capacity_Reqd = capacityrequired,
+                                                    SalesOrderId = item.SalesOrderId,
+                                                    PartId = bomdata.Child_Part_No_ID,
+                                                    PartType = (int)manufchild.ManufacturedPartType,
+                                                    Parentlevel = 'N',
+                                                    BuildToStock = item.BuildToStock,
+                                                    TestData = item.TestData,
+                                                    CalcWOQty = bomdata.Calc_Qnty,
+                                                    PlanWOQnty = bomdata.Plan_Qnty,
+                                                    PlanStartDate = planstartdt,
+                                                    PlanCompletionDate = completionDate,
+                                                    // PlanCompletionDate = item.PlanCompletionDate.Value.AddDays(-1),
+                                                    SoComplDate = item.SoComplDate,
+                                                    RoutingId = checkedroutingid,
+                                                    StartingOpNo = (int)operations.First().StepId,
+                                                    EndingOpNo = (int)operations.Last().StepId,
+                                                    For_Ref = 'N',
+                                                    ReloadOption = "",
+                                                    TenantId = item.TenantId,
+                                                    Consolidation_Flag = 0,
+                                                    Input_Part_No = input,
+                                                    Sim_Seq_No = item.Sim_Seq_No,
+                                                    WOLevel = item.WOLevel + 1
+                                                };
+                                                childwos.Add(cwo);
+                                                Input_Resrv_ListVM newinput = new Input_Resrv_ListVM()
+                                                {
+                                                    PO_NO_ID = 0,
+                                                    WO_Id = item.WoId,
+                                                    PartId = cwo.PartId,
+                                                    Plan_Alloc_Qnty = cwo.PlanWOQnty,
+                                                    Allocation_done = 'N',
+                                                    Bal_to_Issue = cwo.PlanWOQnty,
+                                                    Qnty_Recd = 0,
+                                                    Issued = 'N'
+
+
+                                                };
+                                                inpputreservelist.Add(newinput);
+                                            }
+                                            else
+                                            {
+                                                Input_Resrv_ListVM newinput = new Input_Resrv_ListVM()
+                                                {
+                                                    PO_NO_ID = 0,
+                                                    WO_Id = item.WoId,
+                                                    PartId = bomgrp.PartId,
+                                                    Plan_Alloc_Qnty = bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    Allocation_done = 'Y',
+                                                    Bal_to_Issue = 0,
+                                                    Qnty_Recd = bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    Issued = 'N'
+
+
+                                                };
+                                                inpputreservelist.Add(newinput);
+                                            }
+                                            break;
+                                        //case MasterPartType.BOM:
+
+                                        //    break;
+                                        case MasterPartType.BOF:
+                                            decimal shortagebofQty = Math.Max(0, requiredQty - availableQty);
+                                            var bofpdList = await _masterService.PartPurchasesFor(bomgrp.PartId);
+                                            var prefferedbof = bofpdList.OrderByDescending(x => x.PreferredSupplier).FirstOrDefault();
+
+                                            //var bofptype = await _masterService.GetRMPart(bomgrp.PartId);
+                                            BoughtOutFinishDetailVM manuf = await _masterService.GetBOFPart(bomgrp.PartId);
+                                            totalLeadTime = prefferedbof.LeadTimeInDays;
+                                            DateTime bofnextworkdingdate = DateTime.Now;
+                                            bofnextworkdingdate = bofnextworkdingdate.AddDays(totalLeadTime);
+                                            int criticalpart = 0;
+                                            if (bofnextworkdingdate >= item.PlanStartDate)
+                                            {
+                                                criticalpart = 1;
+                                                await _woService.UpdateProductionPlan_WoCritcalPart(item);
+                                            }
+                                            else
+                                            {
+                                                criticalpart = 0;
+                                            }
+                                            if (shortagebofQty > 0)
+                                            {
+                                                allMaterialsAvailable = false;
+                                                BOMListVM bofbomdata = new BOMListVM
+                                                {
+                                                    ParentWoId = item.WoId,
+                                                    Child_Part_No_ID = bomgrp.PartId,
+                                                    Child_Part_No_Type = mp.MasterPartType.ToString(),
+                                                    Calc_Qnty = (int)bomgrp.TotalQuantity * item.CalcWOQty,
+                                                    Plan_Qnty = (int)bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    Plan_Compl_Dt = planstartdt,
+                                                    CalcReceiptDate = bofnextworkdingdate,
+                                                    ProcPlanId = item.ProductionPlanId,
+
+                                                };
+                                                listbom.Add(bofbomdata);
+                                                ProcPlanVM ppdata = new ProcPlanVM
+                                                {
+                                                    PartId = bomgrp.PartId,
+                                                    PartType = mp.MasterPartType.ToString(),
+                                                    Calc_Proc_Qnty = bomgrp.TotalQuantity * item.CalcWOQty,
+                                                    Plan_Proc_Qnty = bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    UOMId = manuf.UOMId,
+                                                    PlanReceiptDate = item.PlanStartDate,
+                                                    CalcReceiptDate = bofnextworkdingdate,
+                                                    WorkOrderId = item.WoId,
+                                                    CriticalPart = criticalpart,
+                                                    PO_Flag = 0,
+                                                    SupplierId = prefferedbof.PSupplierId,
+                                                    LeadTimeInDays = prefferedbof.LeadTimeInDays,
+                                                    MinimumOrderQuantity = prefferedbof.MinimumOrderQuantity,
+                                                    Price = Convert.ToDecimal(prefferedbof.Price)
+                                                };
+                                                listprocplan.Add(ppdata);
+                                                Input_Resrv_ListVM newinput = new Input_Resrv_ListVM()
+                                                {
+                                                    PO_NO_ID = 0,
+                                                    WO_Id = item.WoId,
+                                                    PartId = bomgrp.PartId,
+                                                    Plan_Alloc_Qnty = bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    Allocation_done = 'N',
+                                                    Bal_to_Issue = bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    Qnty_Recd = 0,
+                                                    Issued = 'N'
+
+
+                                                };
+                                                inpputreservelist.Add(newinput);
+                                            }
+                                            else
+                                            {
+                                                Input_Resrv_ListVM newinput = new Input_Resrv_ListVM()
+                                                {
+                                                    PO_NO_ID = 0,
+                                                    WO_Id = item.WoId,
+                                                    PartId = bomgrp.PartId,
+                                                    Plan_Alloc_Qnty = bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    Allocation_done = 'Y',
+                                                    Bal_to_Issue = 0,
+                                                    Qnty_Recd = bomgrp.TotalQuantity * item.PlanWOQnty,
+                                                    Issued = 'N'
+
+
+                                                };
+                                                inpputreservelist.Add(newinput);
+                                            }
+
+                                            break;
+                                        case MasterPartType.RawMaterial:
+
+                                            var mfpdList = await _masterService.PartPurchasesFor(bomgrp.PartId);
+                                            var ptype = await _masterService.GetRMPart(bomgrp.PartId);
+                                            var mpmakefromlistrawmaterial = await _masterService.GetMPMakeFromListByPartId(mainManufacturedpartid.ToString());
+                                            var rmQtyPerInput = mpmakefromlistrawmaterial.Where(x => x.MPPartId == ptype.PartId)
+                                                          .Select(x =>
+                                                          {
+                                                              decimal qty;
+                                                              return decimal.TryParse(x.QuantityPerInput, out qty) ? qty : 0;
+                                                          })
+                                                           .FirstOrDefault();
+                                            var uom = (await _masterService.GetUOMs()).FirstOrDefault(x => x.UOMId == ptype.UOMId);
+                                            var calculatedqnty = 0;
+                                            if (uom.Name == "Nos")
+                                            {
+                                                calculatedqnty = ((int)bomgrp.TotalQuantity * item.CalcWOQty);
+                                            }
+                                            else if (uom.Name != "Nos")
+                                            {
+                                                calculatedqnty = ((int)bomgrp.TotalQuantity * item.CalcWOQty);
+                                            }
+                                            totalLeadTime = mfpdList.Sum(x => x.LeadTimeInDays);
+                                            DateTime nextworkdingdate = DateTime.Now;
+                                            nextworkdingdate = nextworkdingdate.AddDays(totalLeadTime);
+
+                                            BOMListVM rmbomdata = new BOMListVM
+                                            {
+                                                ParentWoId = item.WoId,
+                                                Child_Part_No_ID = bomgrp.PartId,
+                                                Child_Part_No_Type = mp.MasterPartType.ToString(),
+                                                // Calc_Qnty = (int)bomgrp.TotalQuantity * item.CalcWOQty,
+                                                Calc_Qnty = calculatedqnty,
+                                                Plan_Qnty = item.CalcWOQty,
+                                                PlanReceiptDate = item.PlanStartDate,
+                                                CalcReceiptDate = nextworkdingdate,
+                                                ProcPlanId = item.ProductionPlanId
+                                            };
+                                            listbom.Add(rmbomdata);
+
+                                            break;
+                                        default:
+                                            break;
+                                    }
+                                }
+                                if (allMaterialsAvailable)
+                                {
+                                    item.QtyOnHand = item.PlanWOQnty;
+                                    await _woService.UpdateProductionPlan_WoAllocatedqntyandstatus(item);
+                                }
+                                else
+                                {
+                                    item.QtyOnHand = 0;
+                                    await _woService.UpdateProductionPlan_WoAllocatedqntyandstatus(item);
+                                }
+                            }
+
+                        }
+
+                        //McTimeList---
+                        ManufacturedPartNoDetailVM mcmf = await _masterService.GetManufPart((int)item.PartId);
+                        //var mcworkdetails = await _plantService.GetPlantWD(13);
+                        //var mcholidaylist = await _plantService.GetHolidays(13);
+                        //string mcweekOff1 = mcworkdetails.WeeklyOff1;
+                        //string mcweekOff2 = mcworkdetails.WeeklyOff2;
+                        var mcresultList = await _routingService.Routings(mcmf.ManufacturedPartNoDetailId);
+                        int mcminutes = 0;
+                        foreach (var rote in mcresultList)
+                        {
+                            var result = await _routingService.RoutingSteps(rote.RoutingId);
+                            foreach (var step in result)
+                            {
+                                var stepdetails = await _routingService.StepMachines((int)step.StepId);
+                                if (stepdetails.Count() != 0)
+                                {
+                                    var processingTimeSum = stepdetails
+                                                .GroupBy(sd => sd.RoutingStepId)
+                                                .Select(g => new
+                                                {
+                                                    RoutingStepId = g.Key,
+                                                    TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FloorToFloorTime).TotalMinutes)
+                                                });
+                                    foreach (var min in processingTimeSum)
+                                    {
+                                        mcminutes = (int)min.TotalProcessingTime;
+                                    }
+                                }
+                                else
+                                {
+                                    var sub = await _routingService.SubCons((int)step.StepId);
+                                    var subfirst = sub.FirstOrDefault();
+                                    if (subfirst == null)
+                                    {
+                                        continue; // 🔥 VERY IMPORTANT
+                                    }
+                                    var subworks = await _routingService.SubConWSS((int)step.StepId, subfirst.SubConDetailsId);
+                                    var processingTimeSum = subworks
+                                                .GroupBy(sd => sd.RoutingStepId)
+                                                .Select(g => new
+                                                {
+                                                    RoutingStepId = g.Key,
+                                                    TotalProcessingTime = g.Sum(sd => TimeSpan.Parse(sd.FloorToFloorTime).TotalMinutes)
+                                                });
+                                    foreach (var min in processingTimeSum)
+                                    {
+                                        mcminutes = (int)min.TotalProcessingTime;
+                                    }
+                                }
+                            }
+                        }
+                        int mcassyTime = (mcminutes * item.CalcWOQty) / ((mcworkdetails?.NoOfShifts ?? 0) > 0 ? mcworkdetails.NoOfShifts : 1);
+                        int mcassyTimeInDays = mcassyTime / 1440;
+                        DateTime mcplanstartdt = item.PlanStartDate;
+                        foreach (var rote in mcresultList)
+                        {
+                            var routingstep = await _routingService.RoutingSteps((int)rote.RoutingId);
+                            foreach (var oneroutingstep in routingstep)
+                            //var oneroutingstep = routingstep.FirstOrDefault();
+                            //if (oneroutingstep != null)
+                            {
+
+                                var stepmachine = await _routingService.StepMachines((int)oneroutingstep.StepId);
+                                var prefferedmachine = stepmachine.OrderByDescending(s => s.PreferredMachine).Take(oneroutingstep.NumberOfSimMachines);
+
+                                foreach (var onestepmachine in prefferedmachine)
+                                //var onestepmachine = stepmachine.FirstOrDefault();
+                                //if (onestepmachine != null)
+                                {
+                                    var machine = await _machineService.GetMachine((int)onestepmachine?.MachineId);
+                                    // var result = await _departmentService.GetDepartments(1);
+                                    //Total_Plan_time = Setup_time + (1st_Pc_Process_time+Cycle time  x (WO_Plan_Qnty-1))/No_of_parts_per_loading
+                                    //TimeSpan.Parse(sd.FirstPieceProcessingTime).TotalMinutes
+
+                                    //var departments = await _departmentService.GetDepartments(1);
+                                    var department = departments.FirstOrDefault(d => d.DepartmentId == machine.MachineDepartmentId);
+                                    TimeSpan setupTimeMinutes = TimeSpan.Parse(onestepmachine.SetupTime);
+                                    TimeSpan floorToFloorTimeMinutes = TimeSpan.Parse(onestepmachine.FloorToFloorTime);
+                                    int noOfShifts = department.NoOfShifts;
+                                    int calcWOQty = item.CalcWOQty;
+                                    int noOfPartsPerLoading = onestepmachine.NoOfPartsPerLoading;
+
+                                    if (noOfPartsPerLoading == 0)
+                                    {
+                                        // throw new DivideByZeroException("NoOfPartsPerLoading cannot be zero.");
+                                        noOfPartsPerLoading = 1;
+                                    }
+                                    double totalPlanTime = setupTimeMinutes.TotalMinutes + ((floorToFloorTimeMinutes.TotalMinutes) * (calcWOQty - 1)) / noOfPartsPerLoading;//+ noOfShifts
+                                    int totalPlanTimeInHoursRounded = (int)Math.Round(totalPlanTime / 60.0, MidpointRounding.AwayFromZero);
+                                    Console.WriteLine($"Total Plan Time (Minutes): {totalPlanTime}");
+                                    Console.WriteLine($"Total Plan Time (Rounded Hours): {totalPlanTimeInHoursRounded}");
+
+                                    McTimeListVM mcTimeList = new McTimeListVM()
+                                    {
+                                        WoId = item.WoId,
+                                        Routing_StepId = oneroutingstep.StepId,
+                                        CompanyId = Convert.ToInt64(oneroutingstep.StepLocation),
+                                        MachineId = onestepmachine.MachineId,
+                                        MachineTypeId = machine.MachineMachineTypeId,
+                                        PlanQnty = item.CalcWOQty,
+                                        TotalPlanTime = totalPlanTimeInHoursRounded,
+                                        McPlanStartTime = mcplanstartdt,
+                                        McPlanEndTime = (DateTime)item.PlanCompletionDate,
+                                    };
+                                    mcTimeListVMs.Add(mcTimeList);
+                                }
+                                //else
+                                if (oneroutingstep.StepLocation == "2")
+                                {
+                                    var sub = await _routingService.SubCons((int)oneroutingstep.StepId);
+                                    var subfirst = sub.FirstOrDefault();
+                                    var subworks = await _routingService.SubConWSS((int)oneroutingstep.StepId, subfirst.SubConDetailsId);
+                                    var onestepmach = subworks.FirstOrDefault();
+                                    //var machine = await _machineService.GetMachine((int)onestepmach?.MachineType);
+                                    // var result = await _departmentService.GetDepartments(1);
+                                    //Total_Plan_time = Setup_time + (1st_Pc_Process_time+Cycle time  x (WO_Plan_Qnty-1))/No_of_parts_per_loading
+                                    //TimeSpan.Parse(sd.FirstPieceProcessingTime).TotalMinutes
+
+                                    //var departments = await _departmentService.GetDepartments(1);
+                                    var department = departments.FirstOrDefault();
+                                    TimeSpan setupTimeMinutes = TimeSpan.Parse(onestepmach.SetupTime);
+                                    TimeSpan floorToFloorTimeMinutes = TimeSpan.Parse(onestepmach.FloorToFloorTime);
+                                    int noOfShifts = department.NoOfShifts;
+                                    int calcWOQty = item.CalcWOQty;
+                                    int noOfPartsPerLoading = onestepmach.NoOfPartsPerLoading;
+
+                                    if (noOfPartsPerLoading == 0)
+                                    {
+                                        // throw new DivideByZeroException("NoOfPartsPerLoading cannot be zero.");
+                                        noOfPartsPerLoading = 1;
+                                    }
+                                    double totalPlanTime = setupTimeMinutes.TotalMinutes + ((floorToFloorTimeMinutes.TotalMinutes) * (calcWOQty - 1)) / noOfPartsPerLoading;//+ noOfShifts
+                                    int totalPlanTimeInHoursRounded = (int)Math.Round(totalPlanTime / 60.0, MidpointRounding.AwayFromZero);
+                                    Console.WriteLine($"Total Plan Time (Minutes): {totalPlanTime}");
+                                    Console.WriteLine($"Total Plan Time (Rounded Hours): {totalPlanTimeInHoursRounded}");
+
+                                    McTimeListVM mcTimeList = new McTimeListVM()
+                                    {
+                                        WoId = item.WoId,
+                                        Routing_StepId = oneroutingstep.StepId,
+                                        CompanyId = Convert.ToInt64(oneroutingstep.StepLocation),
+                                        MachineId = onestepmach.MachineType,
+                                        MachineTypeId = onestepmach.MachineType,
+                                        PlanQnty = item.CalcWOQty,
+                                        TotalPlanTime = totalPlanTimeInHoursRounded,
+                                        McPlanStartTime = mcplanstartdt,
+                                        McPlanEndTime = (DateTime)item.PlanCompletionDate,
+                                    };
+                                    mcTimeListVMs.Add(mcTimeList);
+                                }
+                            }
+                        }
+                    }
+                    if (listprocplan.Any())
+                    {
+                        var result = await _woService.ProcPlanPost(listprocplan);
+
+                        //List<ProcPlanPartPurChaseRelVM> purcList = new List<ProcPlanPartPurChaseRelVM>();
+                        //foreach (var item in result)
+                        //{
+                        //    var submfpdList = await _masterService.PartPurchasesFor((int)item.PartId);
+                        //    foreach (var pur in submfpdList)
+                        //    {
+                        //        ProcPlanPartPurChaseRelVM subcwo = new ProcPlanPartPurChaseRelVM()
+                        //        {
+                        //            ProcPlanId = item.ProcPlanId,
+                        //            PartPurchaseId = pur.PartPurchaseId,
+                        //            LeadTime = pur.LeadTimeInDays.ToString(),
+                        //            Active = 1
+                        //        };
+                        //        purcList.Add(subcwo);
+                        //    }
+                        //}
+                        //if (purcList.Any())
+                        //{
+                        //    var bomresult = await _woService.ProcPurchasePost(purcList);
+                        //}
+
+                    }
+                    if (listbom.Any())
+                    {
+                        var bomresult = await _woService.BomListPost(listbom);
+                    }
+                    //var childworels = await _woService.PostChildWoRel(childWoRels);
+                    // var machinetimepost = await _woService.PostMcTimeList(mcTimeListVMs);
+                    var postinputreservelist = await _woService.PostInputReservelist(inpputreservelist);
+                    var childproductionwopost = await _woService.ProductionPlanWoPost(childwos);
+
+                    //try
+                    //{
+                    if (childproductionwopost.Any())
+                    {
+
+                        await ProcessSubChildWO(childproductionwopost);
+                        //}
+                        //catch (Exception ex)
+                        //{
+                        //   // throw;
+                        //}
+                    }
+                    //}
+                    //catch (Exception ex)
+                    //{
+                    //  //  throw;
+                    //}
+
+                }
+            }
+            catch (Exception ex)
+            {
+                // throw;
+            }
+            await Consolidate();
+            await ConsolidateRMBOF();
+
 
 
 
@@ -10989,7 +12826,7 @@ namespace CWB.App.Controllers
 
             //first fetch the Delete api list
 
-           // await _woService.de
+            // await _woService.de
 
 
 
@@ -11987,6 +13824,7 @@ namespace CWB.App.Controllers
 
         public async Task<ActionResult> DownloadMaterialProcPlanGridData()
         {
+            var companies = await _masterService.GetCompanies();
             var resultList = await _woService.GetAllProcPlan();
             foreach (ProcPlanVM item in resultList)
             {
@@ -12000,18 +13838,22 @@ namespace CWB.App.Controllers
                         item.UomName = uom.Name;
                     }
                 }
-
-                foreach (var purs in mfpdList)
+                var supplier = companies.Where(x => x.CompanyId == item.SupplierId).FirstOrDefault();
+                if(supplier!=null)
                 {
-                    if (item.PartId == purs.PPartId)
-                    {
-                        item.Supplier = purs.PSupplier;
-                        int subtotalLeadTime = mfpdList.Sum(x => x.LeadTimeInDays);
-                        item.LeadTimeInDays = subtotalLeadTime;
-                        int MOQ = mfpdList.Sum(x => x.MinimumOrderQuantity);
-                        item.Moq = MOQ;
-                    }
+                    item.Supplier = supplier.CompanyName;
                 }
+                //foreach (var purs in mfpdList)
+                //{
+                //    if (item.PartId == purs.PPartId)
+                //    {
+                //        item.Supplier = purs.PSupplier;
+                //        int subtotalLeadTime = mfpdList.Sum(x => x.LeadTimeInDays);
+                //        item.LeadTimeInDays = subtotalLeadTime;
+                //        int MOQ = mfpdList.Sum(x => x.MinimumOrderQuantity);
+                //        item.Moq = MOQ;
+                //    }
+                //}
                 item.PartNo = mp.PartNo;
                 item.PartDesc = mp.PartDescription;
             }
@@ -12019,7 +13861,7 @@ namespace CWB.App.Controllers
             csv += "Part No / Desc,Part Type,Supplier,PO Ref,Calculated Requirement,UOM,Qnty on Hand,Planned Purchase Qnty,MOQ,Date Reqd,Lead Time Days,Calculated Receipt Date\r\n";
             foreach (var item in resultList)
             {
-                csv += $"{item.PartNo}/{item.PartDesc},{item.PartType},{item.Supplier},{""},{item.Calc_Proc_Qnty},{item.UomName},{item.OtyOnHand},{item.Plan_Proc_Qnty},{item.Moq},{""},{item.LeadTimeInDays},{item.CalcReceiptDateStr}\r\n";
+                csv += $"{item.PartNo}/{item.PartDesc},{item.PartType},{item.Supplier},{""},{item.Calc_Proc_Qnty},{item.UomName},{item.OtyOnHand},{item.Plan_Proc_Qnty},{item.MinimumOrderQuantity},{""},{item.LeadTimeInDays},{item.CalcReceiptDateStr}\r\n";
             }
 
             return File(Encoding.UTF8.GetBytes(csv), "text/csv", "MaterialProcPlanData.csv");
@@ -16404,6 +18246,458 @@ namespace CWB.App.Controllers
             var result = await _woService.GetAllNC_Decision_Log();
             return Ok(result);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllShopNCDisposalList()
+        {
+            var result = await _woService.GetAllNcDisposalList();
+            var nclog = await _woService.GetAllNcLog();
+            var machines = await _machineService.GetMachinesList();
+            var users = await _masterService.AllUsers();
+            var companies = await _masterService.GetCompanies();
+            var inwardheaders = await _woService.GetAllInw_Recpt_Header();
+            var poheaders = await _woService.GetAllPoheaders();
+            List<NC_Disposal_ListVM> listnc = new List<NC_Disposal_ListVM>();
+            var masterparts = await _masterService.MasterPartList();
+            var loc = await _departmentService.GetDepartments(1);
+            // var rcclog = await _woService.GetAllCont_RCA_CA_log();
+            // var ncdisplog = await _woService.GetAllNC_Decision_Log();
+            var inw = await _woService.GetAllInw_Recpt_Details();
+            var uoms = await _masterService.GetUOMs();
+            var uomDict = uoms.ToDictionary(uom => uom.UOMId, uom => uom.Name);
+            var mcwaitlist = await _woService.GetAllMc_Wait_List();
+            var filterednclog = nclog.Where(x => x.NC_Log_status_Id == 2 && x.McWaitId > 0).ToList();
+            foreach(var item  in result)
+            {
+                var getnclog = filterednclog.Where(x => x.Insp_Outcome_Details_Id == item.NC_Log_Id).FirstOrDefault();
+                if(getnclog==null)
+                {
+                    continue;
+                }
+                switch (item.NC_Decision)
+                {
+                    case 1:
+                        item.decisionname = "Accepted / Bookout";
+                        break;
+                    case 2:
+                        item.decisionname = "Reinspect & Bookout";
+                        break;
+                    case 3:
+                        item.decisionname = "Concessionally Accepted & Bookout";
+                        break;
+                    case 4:
+                        item.decisionname = "Rework";
+                        break;
+                    case 5:
+                        item.decisionname = "Send to Supplier for Rework";
+                        break;
+                    case 6:
+                        item.decisionname = "Rework on behalf of Supplier";
+                        break;
+                    case 7:
+                        item.decisionname = "Scrap & dispose";
+                        break;
+                    case 8:
+                        item.decisionname = "Scrap & Convert to new part";
+                        break;
+                    case 9:
+                        item.decisionname = "Scrap & Salvage Child Parts";
+                        break;
+                    default:
+                        item.decisionname = "-";
+                        break;
+                }
+
+
+                item.NcDateStr= getnclog.NC_Entry_date.ToString("dd/MM/yyyy hh:mm tt");
+                item.Balloon_No = getnclog.Balloon_No;
+                item.Feature_Descrip = getnclog.Balloon_No_Dir;
+                item.NC_Descrip = getnclog.NC_Descrip;
+                item.NC_Qnty = Math.Round(item.NC_Qnty, 2);
+                item.Rwk_Qnty_Completed = Math.Round(item.Rwk_Qnty_Completed, 2);
+
+                foreach (var m in masterparts)
+                {
+                    if (getnclog.Inw_Recpt_Part_No_Id == m.PartId)
+                    {
+                        item.Inw_Recpt_Part_No_Name = m.PartNo + " / " + m.Description;
+                        if (getnclog.Inw_Recpt_Header_Id > 0)
+                        {
+                            if (m.MasterPartType == "ManufacturedPart")
+                            {
+                                item.PartType = "SubCon";
+                            }
+                            else
+                            {
+                                item.PartType = m.MasterPartType;
+                            }
+                        }
+
+                        else if (getnclog.McWaitId > 0)
+                        {
+                            item.PartType = m.MasterPartType;
+                        }
+                    }
+                }
+                if (item.PartType == "SubCon" || item.PartType == "ManufacturedPart")
+                {
+                    var manufacturedpart = await _masterService.GetManufPart((int)getnclog.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(manufacturedpart.UOMId, out var uommf);
+                    if (manufacturedpart != null)
+                    {
+
+                        item.Unit = uommf;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+
+                }
+                else if (item.PartType == "BOF")
+                {
+                    var boughtoutfinishdetail = await _masterService.GetBOFPart((int)getnclog.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(boughtoutfinishdetail.UOMId, out var uombof);
+                    if (boughtoutfinishdetail != null)
+                    {
+
+                        item.Unit = uombof;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+                }
+                else if (item.PartType == "RawMaterial")
+                {
+                    var rawmaterial = await _masterService.GetRMPart((int)getnclog.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(rawmaterial.UOMId, out var uomrm);
+                    if (rawmaterial != null)
+                    {
+
+                        item.Unit = uomrm;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+                }
+
+
+                if (getnclog.McWaitId > 0)
+                {
+                    var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == getnclog.McWaitId).FirstOrDefault();
+                    var macine = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
+                    var getroutingstep = await _routingService.GetStep((int)macwait.Opr_No_Id);
+                    var getrouting = await _routingService.GetRouting((int)getroutingstep.RoutingId);
+                    item.Inw_Recpt_Part_No_Name = item.Inw_Recpt_Part_No_Name + "/" + getrouting.RoutingName + "/" + getroutingstep.StepNumber + "/" + macine.SlNo;
+                }
+                item.NcDateStr = getnclog.NC_Entry_date.ToString("dd/MM/yyyy hh:mm tt");
+
+                if (Convert.ToInt32(getnclog.Storage_Location) == 1)
+                {
+
+                    var location = loc.Where(x => x.DepartmentId == Convert.ToInt64(getnclog.Storage_Location)).FirstOrDefault();
+                    item.LocationName = location.Name;
+                }
+                else if (Convert.ToInt32(getnclog.Storage_Location) == 3)
+                {
+
+                    item.LocationName = "Customer";
+                }
+                else
+                {
+                    var location = loc.Where(x => x.DepartmentId == Convert.ToInt64(getnclog.Storage_Location)).FirstOrDefault();
+                    item.LocationName = location.Name;
+                    if (getnclog.McWaitId > 0)
+                    {
+                        var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == getnclog.McWaitId).FirstOrDefault();
+                        var macine = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
+                        item.LocationName = item.LocationName + "/" + macine.SlNo;
+                    }
+                    else
+                    {
+
+                    }
+                    DateTime today = DateTime.Today;
+                    int daysElapsed = (today - getnclog.NcDate).Days;
+                    item.NoOfDays = daysElapsed;
+
+                    
+
+                }
+
+
+
+
+
+
+
+                if (getnclog.Inw_Recpt_Header_Id > 0)
+                {
+                    var getheader = inwardheaders.Where(x => x.Inw_Recpt_HeaderId == getnclog.Inw_Recpt_Header_Id).FirstOrDefault();
+                    if (getheader != null)
+                    {
+                        var getpoheader = poheaders.Where(x => x.PoHeaderId == getheader.PoHeaderId).FirstOrDefault();
+                        if (getpoheader != null)
+                        {
+                            var getcomapny = companies.Where(x => x.CompanyId == getpoheader.SupplierId).FirstOrDefault();
+                            if (getcomapny != null)
+                            {
+                                item.suppliername = getcomapny.CompanyName;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    item.suppliername = "";
+                }
+                listnc.Add(item);
+            }
+
+
+
+          
+
+
+
+
+            return Ok(listnc);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllInwardNCDisposalList()
+        {
+            var result = await _woService.GetAllNcDisposalList();
+            var nclog = await _woService.GetAllNcLog();
+            var machines = await _machineService.GetMachinesList();
+            var users = await _masterService.AllUsers();
+            var companies = await _masterService.GetCompanies();
+            var inwardheaders = await _woService.GetAllInw_Recpt_Header();
+            var poheaders = await _woService.GetAllPoheaders();
+            List<NC_Disposal_ListVM> listnc = new List<NC_Disposal_ListVM>();
+            var masterparts = await _masterService.MasterPartList();
+            var loc = await _departmentService.GetDepartments(1);
+            // var rcclog = await _woService.GetAllCont_RCA_CA_log();
+            // var ncdisplog = await _woService.GetAllNC_Decision_Log();
+            var inw = await _woService.GetAllInw_Recpt_Details();
+            var uoms = await _masterService.GetUOMs();
+            var uomDict = uoms.ToDictionary(uom => uom.UOMId, uom => uom.Name);
+            var mcwaitlist = await _woService.GetAllMc_Wait_List();
+            var filterednclog = nclog.Where(x => x.NC_Log_status_Id == 2 && x.Inw_Recpt_Header_Id > 0).ToList();
+            foreach (var item in result)
+            {
+                var getnclog = filterednclog.Where(x => x.Insp_Outcome_Details_Id == item.NC_Log_Id).FirstOrDefault();
+                if (getnclog == null)
+                {
+                    continue;
+                }
+                switch (item.NC_Decision)
+                {
+                    case 1:
+                        item.decisionname = "Accepted / Bookout";
+                        break;
+                    case 2:
+                        item.decisionname = "Reinspect & Bookout";
+                        break;
+                    case 3:
+                        item.decisionname = "Concessionally Accepted & Bookout";
+                        break;
+                    case 4:
+                        item.decisionname = "Rework";
+                        break;
+                    case 5:
+                        item.decisionname = "Send to Supplier for Rework";
+                        break;
+                    case 6:
+                        item.decisionname = "Rework on behalf of Supplier";
+                        break;
+                    case 7:
+                        item.decisionname = "Scrap & dispose";
+                        break;
+                    case 8:
+                        item.decisionname = "Scrap & Convert to new part";
+                        break;
+                    case 9:
+                        item.decisionname = "Scrap & Salvage Child Parts";
+                        break;
+                    default:
+                        item.decisionname = "-";
+                        break;
+                }
+
+
+                item.NcDateStr = getnclog.NC_Entry_date.ToString("dd/MM/yyyy hh:mm tt");
+                item.Balloon_No = getnclog.Balloon_No;
+                item.Feature_Descrip = getnclog.Balloon_No_Dir;
+                item.NC_Descrip = getnclog.NC_Descrip;
+                item.NC_Qnty = Math.Round(item.NC_Qnty, 2);
+                item.Rwk_Qnty_Completed = Math.Round(item.Rwk_Qnty_Completed, 2);
+
+                foreach (var m in masterparts)
+                {
+                    if (getnclog.Inw_Recpt_Part_No_Id == m.PartId)
+                    {
+                        item.Inw_Recpt_Part_No_Name = m.PartNo + " / " + m.Description;
+                        if (getnclog.Inw_Recpt_Header_Id > 0)
+                        {
+                            if (m.MasterPartType == "ManufacturedPart")
+                            {
+                                item.PartType = "SubCon";
+                            }
+                            else
+                            {
+                                item.PartType = m.MasterPartType;
+                            }
+                        }
+
+                        else if (getnclog.McWaitId > 0)
+                        {
+                            item.PartType = m.MasterPartType;
+                        }
+                    }
+                }
+                if (item.PartType == "SubCon" || item.PartType == "ManufacturedPart")
+                {
+                    var manufacturedpart = await _masterService.GetManufPart((int)getnclog.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(manufacturedpart.UOMId, out var uommf);
+                    if (manufacturedpart != null)
+                    {
+
+                        item.Unit = uommf;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+
+                }
+                else if (item.PartType == "BOF")
+                {
+                    var boughtoutfinishdetail = await _masterService.GetBOFPart((int)getnclog.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(boughtoutfinishdetail.UOMId, out var uombof);
+                    if (boughtoutfinishdetail != null)
+                    {
+
+                        item.Unit = uombof;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+                }
+                else if (item.PartType == "RawMaterial")
+                {
+                    var rawmaterial = await _masterService.GetRMPart((int)getnclog.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(rawmaterial.UOMId, out var uomrm);
+                    if (rawmaterial != null)
+                    {
+
+                        item.Unit = uomrm;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+                }
+
+
+                if (getnclog.McWaitId > 0)
+                {
+                    var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == getnclog.McWaitId).FirstOrDefault();
+                    var macine = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
+                    var getroutingstep = await _routingService.GetStep((int)macwait.Opr_No_Id);
+                    var getrouting = await _routingService.GetRouting((int)getroutingstep.RoutingId);
+                    item.Inw_Recpt_Part_No_Name = item.Inw_Recpt_Part_No_Name + "/" + getrouting.RoutingName + "/" + getroutingstep.StepNumber + "/" + macine.SlNo;
+                }
+                item.NcDateStr = getnclog.NC_Entry_date.ToString("dd/MM/yyyy hh:mm tt");
+
+                if (Convert.ToInt32(getnclog.Storage_Location) == 1)
+                {
+
+                    var location = loc.Where(x => x.DepartmentId == Convert.ToInt64(getnclog.Storage_Location)).FirstOrDefault();
+                    item.LocationName = location.Name;
+                }
+                else if (Convert.ToInt32(getnclog.Storage_Location) == 3)
+                {
+
+                    item.LocationName = "Customer";
+                }
+                else
+                {
+                    var location = loc.Where(x => x.DepartmentId == Convert.ToInt64(getnclog.Storage_Location)).FirstOrDefault();
+                    item.LocationName = location.Name;
+                    if (getnclog.McWaitId > 0)
+                    {
+                        var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == getnclog.McWaitId).FirstOrDefault();
+                        var macine = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
+                        item.LocationName = item.LocationName + "/" + macine.SlNo;
+                    }
+                    else
+                    {
+
+                    }
+                    DateTime today = DateTime.Today;
+                    int daysElapsed = (today - getnclog.NcDate).Days;
+                    item.NoOfDays = daysElapsed;
+
+
+
+                }
+
+
+
+
+
+
+
+                if (getnclog.Inw_Recpt_Header_Id > 0)
+                {
+                    var getheader = inwardheaders.Where(x => x.Inw_Recpt_HeaderId == getnclog.Inw_Recpt_Header_Id).FirstOrDefault();
+                    if (getheader != null)
+                    {
+                        var getpoheader = poheaders.Where(x => x.PoHeaderId == getheader.PoHeaderId).FirstOrDefault();
+                        if (getpoheader != null)
+                        {
+                            var getcomapny = companies.Where(x => x.CompanyId == getpoheader.SupplierId).FirstOrDefault();
+                            if (getcomapny != null)
+                            {
+                                item.suppliername = getcomapny.CompanyName;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    item.suppliername = "";
+                }
+                listnc.Add(item);
+            }
+
+
+
+
+
+
+
+
+            return Ok(listnc);
+        }
+
+
         [HttpPost]
         public async Task<IActionResult> UpdateCont_RCA_CA_log(Cont_RCA_CA_LogVM masterDocListVM)
         {
@@ -16413,27 +18707,129 @@ namespace CWB.App.Controllers
             var result = await _woService.PostCont_RCA_CA_Log(cont);
             return Ok(result);
         }
+
         [HttpPost]
         public async Task<IActionResult> UpdateNclog(Insp_Outcome_DetailsVM masterDocListVM)
         {
             var find = await _woService.GetAllNcLog();
-            var cont = find.Where(c => c.Insp_Outcome_Details_Id == masterDocListVM.Insp_Outcome_Details_Id).FirstOrDefault();
-            cont.NC_Log_status_Id = masterDocListVM.NC_Log_status_Id;
+
+            var cont = find.FirstOrDefault(c =>
+                c.Insp_Outcome_Details_Id == masterDocListVM.Insp_Outcome_Details_Id);
+
+            if (cont == null)
+                return NotFound("NC Log not found.");
+
+            // Case 1: Consent NOT required
+            if (masterDocListVM.Cust_Decision_Reqd == 'N')
+            {
+                if (masterDocListVM.NC_Disp_Decision_Id <= 0 ||
+                    string.IsNullOrWhiteSpace(masterDocListVM.NC_Disp_Instruction))
+                {
+                    return BadRequest("NC Disposal Decision and Instructions are required.");
+                }
+
+                cont.Cust_Decision_Reqd = 'N';
+                cont.NC_Disp_Decision_Id = masterDocListVM.NC_Disp_Decision_Id;
+                cont.NC_Disp_Instruction = masterDocListVM.NC_Disp_Instruction;
+                cont.NC_Log_status_Id = 2;
+
+                var co = new NC_Disposal_ListVM();
+                co.NC_Disposal_List_Id = 0;
+                co.NC_Log_Id = masterDocListVM.Insp_Outcome_Details_Id;
+                co.NC_Qnty = cont.NC_Qnty;
+                co.NC_Decision = masterDocListVM.NC_Disp_Decision_Id;
+                co.Mc_Wait_List_Id = cont.McWaitId;
+                co.NC_Disp_Complete = 'N';
+                co.Scrap_Qnty = 0;
+                co.Rwk_Qnty_Completed = 0;
+                co.Scrap_Comment = "";
+                co.Rework_Comment = "";
+
+                var postncdisposal = await _woService.PostNcDisposal(co);
+
+
+
+
+
+            }
+            // Case 2: Consent required, first save (Stage 1)
+            else if (masterDocListVM.Cust_Decision_Reqd == 'Y' &&
+                     cont.Cust_Dec_Request == 0)
+            {
+                if (masterDocListVM.Cust_Dec_Request <= 0 ||
+                    masterDocListVM.Cust_Request_date == DateTime.MinValue)
+                {
+                    return BadRequest("Request to Customer and Requested Date are required.");
+                }
+
+                cont.Cust_Decision_Reqd = 'Y';
+                cont.Cust_Dec_Request = masterDocListVM.Cust_Dec_Request;
+                cont.Cust_Request_date = masterDocListVM.Cust_Request_date;
+
+                // Keep NC open
+                cont.NC_Log_status_Id = 1;
+            }
+            // Case 3: Consent required, second save (Stage 2)
+            else if (masterDocListVM.Cust_Decision_Reqd == 'Y' &&
+                     cont.Cust_Dec_Request > 0)
+            {
+                if (masterDocListVM.Cust_feedback_date == DateTime.MinValue ||
+                    masterDocListVM.Cust_feedback_Id <= 0 ||
+                    masterDocListVM.NC_Disp_Decision_Id <= 0 ||
+                    string.IsNullOrWhiteSpace(masterDocListVM.NC_Disp_Instruction))
+                {
+                    return BadRequest("Please complete Customer Feedback and NC Disposal details.");
+                }
+
+                cont.Cust_Decision_Reqd = 'Y';
+                cont.Cust_feedback_date = masterDocListVM.Cust_feedback_date;
+                cont.Cust_feedback_Id = masterDocListVM.Cust_feedback_Id;
+                cont.Cust_Feedback_Desc = masterDocListVM.Cust_Feedback_Desc;
+
+                cont.NC_Disp_Decision_Id = masterDocListVM.NC_Disp_Decision_Id;
+                cont.NC_Disp_Instruction = masterDocListVM.NC_Disp_Instruction;
+
+                // Close NC
+                cont.NC_Log_status_Id = 2;
+
+                var co = new NC_Disposal_ListVM();
+                co.NC_Disposal_List_Id = 0;
+                co.NC_Log_Id = masterDocListVM.Insp_Outcome_Details_Id;
+                co.NC_Qnty = cont.NC_Qnty;
+                co.NC_Decision = masterDocListVM.NC_Disp_Decision_Id;
+                co.Mc_Wait_List_Id = cont.McWaitId;
+                co.NC_Disp_Complete = 'N';
+                co.Scrap_Qnty = 0;
+                co.Rwk_Qnty_Completed = 0;
+                co.Scrap_Comment = "";
+                co.Rework_Comment = "";
+
+                var postncdisposal = await _woService.PostNcDisposal(co);
+
+
+
+            }
+
             var result = await _woService.PostNcLog(cont);
+
             return Ok(result);
         }
+
         [HttpPost]
         public async Task<IActionResult> CloseNCLog(long ncLogId)
         {
-             var find = await _woService.GetAllNcLog();
-            var finbyid = find.Where(x => x.Insp_Outcome_Details_Id == ncLogId).FirstOrDefault();
-            finbyid.NC_Log_status_Id = 2;
-            await _woService.PostNcLog(finbyid);
+            var find = await _woService.GetAllNcLog();
 
-            // Example:
-            // var ncLog = await _woService.GetNCLogById(ncLogId);
-            // ncLog.Status = 2;
-            // await _woService.UpdateNCLog(ncLog);
+            var finbyid = find.FirstOrDefault(x => x.Insp_Outcome_Details_Id == ncLogId);
+
+            if (finbyid == null)
+            {
+                return NotFound("NC Log not found.");
+            }
+
+            finbyid.NC_Log_status_Id = 2;
+
+            await _woService.PostNcLog(finbyid);
 
             return Ok();
         }
@@ -17397,11 +19793,17 @@ namespace CWB.App.Controllers
                     if (item.Inw_Recpt_Part_No_Id == m.PartId)
                     {
                         item.Inw_Recpt_Part_No_Name = m.PartNo + " / " + m.Description;
-                        if (m.MasterPartType == "ManufacturedPart")
+
+                        if(item.Inw_Recpt_Header_Id>0)
                         {
-                            item.PartType = "SubCon";
+                            if (m.MasterPartType == "ManufacturedPart")
+                            {
+                                item.PartType = "SubCon";
+                            }
                         }
-                        else
+
+                       
+                        else if(item.McWaitId>0)
                         {
                             item.PartType = m.MasterPartType;
                         }
@@ -17457,6 +19859,7 @@ namespace CWB.App.Controllers
                 //    }
                 //}
             }
+            listnc = listnc.Where(x => x.NC_Log_status_Id == 1).ToList();
             return Ok(listnc);
         }
         [HttpGet]
@@ -17470,14 +19873,15 @@ namespace CWB.App.Controllers
             List<Insp_Outcome_DetailsVM> listnc = new List<Insp_Outcome_DetailsVM>();
             var masterparts = await _masterService.MasterPartList();
             var loc = await _departmentService.GetDepartments(1);
-            var rcclog = await _woService.GetAllCont_RCA_CA_log();
-            var ncdisplog = await _woService.GetAllNC_Decision_Log();
+            var machines = await _machineService.GetMachinesList();
+           // var rcclog = await _woService.GetAllCont_RCA_CA_log();
+           // var ncdisplog = await _woService.GetAllNC_Decision_Log();
             var inw = await _woService.GetAllInw_Recpt_Details();
             var uoms = await _masterService.GetUOMs();
             var uomDict = uoms.ToDictionary(uom => uom.UOMId, uom => uom.Name);
             var mcwaitlist = await _woService.GetAllMc_Wait_List();
 
-            foreach (var item in result.Where(x=>x.NC_Log_status_Id==1))
+            foreach (var item in result)
             {
 
                 var getuser = users.FirstOrDefault(x => x.UserId == item.Creator);
@@ -17503,7 +19907,16 @@ namespace CWB.App.Controllers
                 {
                     item.suppliername = "";
                 }
-
+                //if(item.Cust_Decision_Reqd=='N' && item.nc)
+                //{ }
+                if(item.Cust_Decision_Reqd=='Y' && item.NC_Disp_Decision_Id>0)
+                {
+                    item.WfCustFeedBack = "N";
+                }
+                else
+                {
+                    item.WfCustFeedBack = "Y";
+                }
 
 
                 foreach (var m in masterparts)
@@ -17511,17 +19924,25 @@ namespace CWB.App.Controllers
                     if (item.Inw_Recpt_Part_No_Id == m.PartId)
                     {
                         item.Inw_Recpt_Part_No_Name = m.PartNo + " / " + m.Description;
-                        if (m.MasterPartType == "ManufacturedPart")
+                        if(item.Inw_Recpt_Header_Id>0)
                         {
-                            item.PartType = "SubCon";
+                            if (m.MasterPartType == "ManufacturedPart")
+                            {
+                                item.PartType = "SubCon";
+                            }
+                            else
+                            {
+                                item.PartType = m.MasterPartType;
+                            }
                         }
-                        else
+                        
+                        else if(item.McWaitId>0)
                         {
                             item.PartType = m.MasterPartType;
                         }
                     }
                 }
-                if (item.PartType == "SubCon")
+                if (item.PartType == "SubCon" || item.PartType == "ManufacturedPart")
                 {
                     var manufacturedpart = await _masterService.GetManufPart((int)item.Inw_Recpt_Part_No_Id);
                     uomDict.TryGetValue(manufacturedpart.UOMId, out var uommf);
@@ -17575,9 +19996,10 @@ namespace CWB.App.Controllers
                 if(item.McWaitId>0)
                 {
                     var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == item.McWaitId).FirstOrDefault();
+                    var mc = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
                     var getroutingstep = await _routingService.GetStep((int)macwait.Opr_No_Id);
                     var getrouting = await _routingService.GetRouting((int)getroutingstep.RoutingId);
-                    item.Inw_Recpt_Part_No_Name = item.Inw_Recpt_Part_No_Name + "/"+getrouting.RoutingName + "/"+getroutingstep.StepNumber;
+                    item.Inw_Recpt_Part_No_Name = item.Inw_Recpt_Part_No_Name + "/"+getrouting.RoutingName + "/"+getroutingstep.StepNumber +"/"+ mc.SlNo;
                 }
                 item.NcDateStr = item.NC_Entry_date.ToString("dd/MM/yyyy hh:mm tt");
 
@@ -17600,34 +20022,34 @@ namespace CWB.App.Controllers
                 DateTime today = DateTime.Today;
                 int daysElapsed = (today - item.NcDate).Days;
                 item.NoOfDays = daysElapsed;
-                foreach (var nc in rcclog)
-                {
-                    if (rcclog.Any(r => r.NcLogId == item.Insp_Outcome_Details_Id))
-                    {
-                        item.WfCustFeedBack = "N";
-                        item.RcaStatus = "Uploaded";
-                        foreach (var displog in ncdisplog)
-                        {
-                            if (nc.Cont_RCA_CA_Status_Id == 3 && nc.NcLogId == item.Insp_Outcome_Details_Id)
-                            {
-                                item.LvlAppro = "Y";
-                                item.Lvldesc = "Done";
-                            }
-                            else
-                            {
-                                item.LvlAppro = "-";
-                                item.Lvldesc = "Y";
-                            }
-                        }
-                    }
-                    else
-                    {
-                        item.RcaStatus = "Not Uploaded";
-                        item.WfCustFeedBack = "Y";
-                        item.LvlAppro = "-";
-                        item.Lvldesc = "-";
-                    }
-                }
+                //foreach (var nc in rcclog)
+                //{
+                //    if (rcclog.Any(r => r.NcLogId == item.Insp_Outcome_Details_Id))
+                //    {
+                //        item.WfCustFeedBack = "N";
+                //        item.RcaStatus = "Uploaded";
+                //        foreach (var displog in ncdisplog)
+                //        {
+                //            if (nc.Cont_RCA_CA_Status_Id == 3 && nc.NcLogId == item.Insp_Outcome_Details_Id)
+                //            {
+                //                item.LvlAppro = "Y";
+                //                item.Lvldesc = "Done";
+                //            }
+                //            else
+                //            {
+                //                item.LvlAppro = "-";
+                //                item.Lvldesc = "Y";
+                //            }
+                //        }
+                //    }
+                //    else
+                //    {
+                //        item.RcaStatus = "Not Uploaded";
+                //        item.WfCustFeedBack = "Y";
+                //        item.LvlAppro = "-";
+                //        item.Lvldesc = "-";
+                //    }
+                //}
                 foreach (var inward in inw)
                 {
                     if (inward.Inw_Recpt_DetailsId == item.Inw_Recpt_Header_Id && inward.Inward_Condition == 2)
@@ -17638,7 +20060,236 @@ namespace CWB.App.Controllers
             }
             return Ok(listnc);
         }
-        [HttpPost]
+        [HttpGet]
+        public async Task<IActionResult> GetAllNcLogClosed()
+        {
+            var machines = await _machineService.GetMachinesList();
+            var users = await _masterService.AllUsers();
+            var result = await _woService.GetAllNcLog();
+            var companies = await _masterService.GetCompanies();
+            var inwardheaders = await _woService.GetAllInw_Recpt_Header();
+            var poheaders = await _woService.GetAllPoheaders();
+            List<Insp_Outcome_DetailsVM> listnc = new List<Insp_Outcome_DetailsVM>();
+            var masterparts = await _masterService.MasterPartList();
+            var loc = await _departmentService.GetDepartments(1);
+            // var rcclog = await _woService.GetAllCont_RCA_CA_log();
+            // var ncdisplog = await _woService.GetAllNC_Decision_Log();
+            var inw = await _woService.GetAllInw_Recpt_Details();
+            var uoms = await _masterService.GetUOMs();
+            var uomDict = uoms.ToDictionary(uom => uom.UOMId, uom => uom.Name);
+            var mcwaitlist = await _woService.GetAllMc_Wait_List();
+
+            foreach (var item in result)
+            {
+
+                var getuser = users.FirstOrDefault(x => x.UserId == item.Creator);
+                item.EnteredUser = getuser != null ? $"{getuser.FirstName} {getuser.LastName}" : "";
+
+                if (item.Inw_Recpt_Header_Id > 0)
+                {
+                    var getheader = inwardheaders.Where(x => x.Inw_Recpt_HeaderId == item.Inw_Recpt_Header_Id).FirstOrDefault();
+                    if (getheader != null)
+                    {
+                        var getpoheader = poheaders.Where(x => x.PoHeaderId == getheader.PoHeaderId).FirstOrDefault();
+                        if (getpoheader != null)
+                        {
+                            var getcomapny = companies.Where(x => x.CompanyId == getpoheader.SupplierId).FirstOrDefault();
+                            if (getcomapny != null)
+                            {
+                                item.suppliername = getcomapny.CompanyName;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    item.suppliername = "";
+                }
+                //if(item.Cust_Decision_Reqd=='N' && item.nc)
+                //{ }
+                if (item.Cust_Decision_Reqd == 'Y' && item.NC_Disp_Decision_Id > 0)
+                {
+                    item.WfCustFeedBack = "N";
+                }
+                else
+                {
+                    item.WfCustFeedBack = "Y";
+                }
+                switch (item.Cust_feedback_Id)
+                {
+                    case 1:
+                        item.feedbackname = "Accepted as is";
+                        break;
+                    case 2:
+                        item.feedbackname = "Conditionally Accepted";
+                        break;
+                    case 3:
+                        item.feedbackname = "Rejected";
+                        break;
+
+                    default:
+                        item.feedbackname = "-";
+                        break;
+                }
+                switch (item.NC_Disp_Decision_Id)
+                {
+                    case 1:
+                        item.decisionname = "Accepted / Bookout";
+                        break;
+                    case 2:
+                        item.decisionname = "Reinspect & Bookout";
+                        break;
+                    case 3:
+                        item.decisionname = "Concessionally Accepted & Bookout";
+                        break;
+                    case 4:
+                        item.decisionname = "Rework";
+                        break;
+                    case 5:
+                        item.decisionname = "Send to Supplier for Rework";
+                        break;
+                    case 6:
+                        item.decisionname = "Rework on behalf of Supplier";
+                        break;
+                    case 7:
+                        item.decisionname = "Scrap & dispose";
+                        break;
+                    case 8:
+                        item.decisionname = "Scrap & Convert to new part";
+                        break;
+                    case 9:
+                        item.decisionname = "Scrap & Salvage Child Parts";
+                        break;
+                    default:
+                        item.decisionname = "-";
+                        break;
+                }
+                foreach (var m in masterparts)
+                {
+                    if (item.Inw_Recpt_Part_No_Id == m.PartId)
+                    {
+                        item.Inw_Recpt_Part_No_Name = m.PartNo + " / " + m.Description;
+                        if (item.Inw_Recpt_Header_Id > 0)
+                        {
+                            if (m.MasterPartType == "ManufacturedPart")
+                            {
+                                item.PartType = "SubCon";
+                            }
+                            else
+                            {
+                                item.PartType = m.MasterPartType;
+                            }
+                        }
+
+                        else if (item.McWaitId > 0)
+                        {
+                            item.PartType = m.MasterPartType;
+                        }
+                    }
+                }
+                if (item.PartType == "SubCon" || item.PartType == "ManufacturedPart")
+                {
+                    var manufacturedpart = await _masterService.GetManufPart((int)item.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(manufacturedpart.UOMId, out var uommf);
+                    if (manufacturedpart != null)
+                    {
+
+                        item.Unit = uommf;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+
+                }
+                else if (item.PartType == "BOF")
+                {
+                    var boughtoutfinishdetail = await _masterService.GetBOFPart((int)item.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(boughtoutfinishdetail.UOMId, out var uombof);
+                    if (boughtoutfinishdetail != null)
+                    {
+
+                        item.Unit = uombof;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+                }
+                else if (item.PartType == "RawMaterial")
+                {
+                    var rawmaterial = await _masterService.GetRMPart((int)item.Inw_Recpt_Part_No_Id);
+                    uomDict.TryGetValue(rawmaterial.UOMId, out var uomrm);
+                    if (rawmaterial != null)
+                    {
+
+                        item.Unit = uomrm;
+                    }
+                    else
+                    {
+
+                        item.Unit = "Nos";
+                    }
+
+                }
+
+
+                if (item.McWaitId > 0)
+                {
+                    var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == item.McWaitId).FirstOrDefault();
+                    var macine = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
+                    var getroutingstep = await _routingService.GetStep((int)macwait.Opr_No_Id);
+                    var getrouting = await _routingService.GetRouting((int)getroutingstep.RoutingId);
+                    item.Inw_Recpt_Part_No_Name = item.Inw_Recpt_Part_No_Name + "/" + getrouting.RoutingName + "/" + getroutingstep.StepNumber + "/" + macine.SlNo;
+                }
+                item.NcDateStr = item.NC_Entry_date.ToString("dd/MM/yyyy hh:mm tt");
+
+                if (Convert.ToInt32(item.Storage_Location) == 1)
+                {
+
+                    var location = loc.Where(x => x.DepartmentId == Convert.ToInt64(item.Storage_Location)).FirstOrDefault();
+                    item.LocationName = location.Name;
+                }
+                else if (Convert.ToInt32(item.Storage_Location) == 3)
+                {
+
+                    item.LocationName = "Customer";
+                }
+                else
+                {
+                    var location = loc.Where(x => x.DepartmentId == Convert.ToInt64(item.Storage_Location)).FirstOrDefault();
+                    item.LocationName = location.Name;
+                    if (item.McWaitId > 0)
+                    {
+                        var macwait = mcwaitlist.Where(x => x.Mc_Wait_ListId == item.McWaitId).FirstOrDefault();
+                        var macine = machines.Where(x => x.MachineId == macwait.Mc_Id).FirstOrDefault();
+                        item.LocationName = item.LocationName + "/" + macine.SlNo;
+                    }
+                    else
+                    {
+
+                    }
+                    DateTime today = DateTime.Today;
+                    int daysElapsed = (today - item.NcDate).Days;
+                    item.NoOfDays = daysElapsed;
+
+                    foreach (var inward in inw)
+                    {
+                        if (inward.Inw_Recpt_DetailsId == item.Inw_Recpt_Header_Id && inward.Inward_Condition == 2)
+                        {
+                        }
+                    }
+                   
+                }
+                listnc.Add(item);
+            }
+            return Ok(listnc);
+        }
+            [HttpPost]
         public async Task<IActionResult> PostInw_Recpt_Details([FromBody] Inw_Recpt_DetailsVM procPlanVMs)
         {
             var result = await _woService.PostInw_Recpt_Details(procPlanVMs);
@@ -24163,27 +26814,222 @@ namespace CWB.App.Controllers
         [HttpGet]
         public async Task<IActionResult> ClearTemp()
         {
-            var opr_Lists = await _woService.GetAllTempOpr_List();
-            foreach (var item in opr_Lists)
-            {
-                var delopr = await _woService.DeleteTempOpr_List(item.TempOpr_ListId);
-            }
+
+            List<ProductionPlan_WoVM> data = new List<ProductionPlan_WoVM>();
+            var productions = await _woService.AllProductionPlan_Wo();
+            var nonPlanList = await _woService.GetAllNon_Plan_Wk_List();
             var tempWO_Wait_Lists = await _woService.GetAllTempWo_Wait_List();
+            var opr_Lists = await _woService.GetAllTempOpr_List();
+            var tempMc_Wait_Lists = await _woService.GetAllTempMc_Wait_List();
+            var tempMC_timeslotlist = await _woService.GetAllTempMc_Timeslot_List();
+            var tempSubCon_Lists = await _woService.GetAllTempSubCon_List();
             foreach (var item in tempWO_Wait_Lists)
             {
-                var delopr = await _woService.DeleteTempWo_Wait_List(item.TempWO_Wait_ListId);
+
+                var production = productions.Where(x => x.WoId == item.Wo_Id).FirstOrDefault();
+                if(production!=null)
+                {
+                    if(production.TestData=='Y')
+                    {
+
+                        var operations = opr_Lists.Where(x => x.Wo_Id == item.Wo_Id).ToList();
+                        foreach(var opr in operations)
+                        {
+                            if(opr.RoutingStepLocation==2)
+                            {
+                                var getsubcons = tempSubCon_Lists.Where(x => x.Opr_No == opr.Opr_No && x.Wo_Id == item.Wo_Id).ToList();
+                                foreach(var subcon in getsubcons)
+                                {
+                                    var delsubcon = await _woService.DeleteTempSubCon_List(subcon.TempSubCon_ListId);
+                                }
+                            }
+                            else if(opr.RoutingStepLocation==1)
+                            {
+                                var getmcwaitlist = tempMc_Wait_Lists.Where(x => x.Opr_No_Id == opr.Opr_No && x.Wo_Id == item.Wo_Id).ToList();
+                                foreach(var mc in getmcwaitlist)
+                                {
+                                    var getmctimeslotrecord = tempMC_timeslotlist.Where(x => x.Mc_Wait_List_Id == mc.TempMc_Wait_ListId).FirstOrDefault();
+                                    if(getmctimeslotrecord!=null)
+                                    {
+                                        await _woService.DeleteTempMc_Timeslot_List(getmctimeslotrecord.TempMc_Timeslot_List_Id);
+                                    }
+                                    var deletemc = await _woService.DeleteTempMc_Wait_List(mc.TempMc_Wait_ListId);
+                                }
+                            }
+                            var delopr = await _woService.DeleteTempOpr_List(opr.TempOpr_ListId);
+
+
+                        }
+
+                        var wo = await _woService.DeleteTempWo_Wait_List(item.TempWO_Wait_ListId);
+
+                        production.Freeze = 0;
+                        data.Add(production);
+
+
+
+                    }
+                }
+
+
+                //var wo = await _woService.DeleteTempWo_Wait_List(item.TempWO_Wait_ListId);
             }
-            var tempSubCon_Lists = await _woService.GetAllTempSubCon_List();
-            foreach (var item in tempSubCon_Lists)
+
+            var productionspost = await _woService.ProductionPlanWoPost(data);
+
+            ////for non plan work 
+
+            var nonplanmcs = tempMc_Wait_Lists.Where(x => x.Non_Plan_wk_Id > 0).ToList();
+            foreach(var non in nonplanmcs)
             {
-                var delopr = await _woService.DeleteTempSubCon_List(item.TempSubCon_ListId);
+                var getnonplawork = nonPlanList.Where(x => x.Non_Plan_Wk_ListId == non.Non_Plan_wk_Id).FirstOrDefault();
+                if(getnonplawork!=null)
+                {
+                    getnonplawork.Allocated = 'N';
+                    var post = await _woService.PostNon_Plan_Wk_List(getnonplawork);
+
+
+                    var nonoplanmctimeslot = tempMC_timeslotlist.Where(x => x.Mc_Wait_List_Id == non.TempMc_Wait_ListId).FirstOrDefault();
+                    if(nonoplanmctimeslot!=null)
+                    {
+                        await _woService.DeleteTempMc_Timeslot_List(nonoplanmctimeslot.TempMc_Timeslot_List_Id);
+                    }
+                    await _woService.DeleteTempMc_Wait_List(non.TempMc_Wait_ListId);
+
+                }
             }
+
+
+
+
+
+            //foreach (var item in opr_Lists)
+            //{
+            //    var delopr = await _woService.DeleteTempOpr_List(item.TempOpr_ListId);
+            //}
+
+
+
+            //foreach (var item in tempSubCon_Lists)
+            //{
+            //    var delopr = await _woService.DeleteTempSubCon_List(item.TempSubCon_ListId);
+            //}
+
+            //foreach (var item in tempMc_Wait_Lists)
+            //{
+            //    var delopr = await _woService.DeleteTempMc_Wait_List(item.TempMc_Wait_ListId);
+            //}
+            return Ok();
+        }
+        
+        private async Task ClearTempdata()
+        {
+
+            List<ProductionPlan_WoVM> data = new List<ProductionPlan_WoVM>();
+            var productions = await _woService.AllProductionPlan_Wo();
+            var nonPlanList = await _woService.GetAllNon_Plan_Wk_List();
+            var tempWO_Wait_Lists = await _woService.GetAllTempWo_Wait_List();
+            var opr_Lists = await _woService.GetAllTempOpr_List();
             var tempMc_Wait_Lists = await _woService.GetAllTempMc_Wait_List();
-            foreach (var item in tempMc_Wait_Lists)
+            var tempMC_timeslotlist = await _woService.GetAllTempMc_Timeslot_List();
+            var tempSubCon_Lists = await _woService.GetAllTempSubCon_List();
+            foreach (var item in tempWO_Wait_Lists)
             {
-                var delopr = await _woService.DeleteTempMc_Wait_List(item.TempMc_Wait_ListId);
+
+                var production = productions.Where(x => x.WoId == item.Wo_Id).FirstOrDefault();
+                if (production != null)
+                {
+                    if (production.TestData == 'Y')
+                    {
+
+                        var operations = opr_Lists.Where(x => x.Wo_Id == item.Wo_Id).ToList();
+                        foreach (var opr in operations)
+                        {
+                            if (opr.RoutingStepLocation == 2)
+                            {
+                                var getsubcons = tempSubCon_Lists.Where(x => x.Opr_No == opr.Opr_No && x.Wo_Id == item.Wo_Id).ToList();
+                                foreach (var subcon in getsubcons)
+                                {
+                                    var delsubcon = await _woService.DeleteTempSubCon_List(subcon.TempSubCon_ListId);
+                                }
+                            }
+                            else if (opr.RoutingStepLocation == 1)
+                            {
+                                var getmcwaitlist = tempMc_Wait_Lists.Where(x => x.Opr_No_Id == opr.Opr_No && x.Wo_Id == item.Wo_Id).ToList();
+                                foreach (var mc in getmcwaitlist)
+                                {
+                                    var getmctimeslotrecord = tempMC_timeslotlist.Where(x => x.Mc_Wait_List_Id == mc.TempMc_Wait_ListId).FirstOrDefault();
+                                    if (getmctimeslotrecord != null)
+                                    {
+                                        await _woService.DeleteTempMc_Timeslot_List(getmctimeslotrecord.TempMc_Timeslot_List_Id);
+                                    }
+                                    var deletemc = await _woService.DeleteTempMc_Wait_List(mc.TempMc_Wait_ListId);
+                                }
+                            }
+                            var delopr = await _woService.DeleteTempOpr_List(opr.TempOpr_ListId);
+
+
+                        }
+
+                        var wo = await _woService.DeleteTempWo_Wait_List(item.TempWO_Wait_ListId);
+
+                        production.Freeze = 0;
+                        data.Add(production);
+
+
+
+                    }
+                }
+
+
+                //var wo = await _woService.DeleteTempWo_Wait_List(item.TempWO_Wait_ListId);
             }
-            return Ok(opr_Lists);
+
+            var productionspost = await _woService.ProductionPlanWoPost(data);
+
+            ////for non plan work 
+
+            var nonplanmcs = tempMc_Wait_Lists.Where(x => x.Non_Plan_wk_Id > 0).ToList();
+            foreach (var non in nonplanmcs)
+            {
+                var getnonplawork = nonPlanList.Where(x => x.Non_Plan_Wk_ListId == non.Non_Plan_wk_Id).FirstOrDefault();
+                if (getnonplawork != null)
+                {
+                    getnonplawork.Allocated = 'N';
+                    var post = await _woService.PostNon_Plan_Wk_List(getnonplawork);
+
+
+                    var nonoplanmctimeslot = tempMC_timeslotlist.Where(x => x.Mc_Wait_List_Id == non.TempMc_Wait_ListId).FirstOrDefault();
+                    if (nonoplanmctimeslot != null)
+                    {
+                        await _woService.DeleteTempMc_Timeslot_List(nonoplanmctimeslot.TempMc_Timeslot_List_Id);
+                    }
+                    await _woService.DeleteTempMc_Wait_List(non.TempMc_Wait_ListId);
+
+                }
+            }
+
+
+
+
+
+            //foreach (var item in opr_Lists)
+            //{
+            //    var delopr = await _woService.DeleteTempOpr_List(item.TempOpr_ListId);
+            //}
+
+
+
+            //foreach (var item in tempSubCon_Lists)
+            //{
+            //    var delopr = await _woService.DeleteTempSubCon_List(item.TempSubCon_ListId);
+            //}
+
+            //foreach (var item in tempMc_Wait_Lists)
+            //{
+            //    var delopr = await _woService.DeleteTempMc_Wait_List(item.TempMc_Wait_ListId);
+            //}
+            
         }
 
         [HttpPost]
@@ -24814,6 +27660,7 @@ namespace CWB.App.Controllers
         [HttpPost]
         public async Task<IActionResult> SimulateWO(double cushionPercent = 10)
         {
+            await ClearTempdata();
             //var machinenonavailability = await _woService.getmc
             var bomlist = await _woService.GetAllBomlist();
             var getprocplan = await _woService.GetAllProcPlan();
@@ -24830,7 +27677,22 @@ namespace CWB.App.Controllers
             var holidayList = holidays.Select(x => x.HolidayDate).ToList();
             var plants = await _plantService.GetPlants();
             //simulating  Main Steps 
-            var allactivemctimeslots = await _woService.GetAllMc_Timeslot_List();
+            //  var allactivemctimeslots = await _woService.GetAllMc_Timeslot_List();
+
+            //first get all live  tables 
+            var wowaitlist = await _woService.GetAllWO_Wait_List();
+            var operationlist = await _woService.GetAllOpr_List();
+            var mcwaitlist = await _woService.GetAllMc_Wait_List();
+            var mctimeslotlist = await _woService.GetAllMc_Timeslot_List();
+
+
+            var orderbywo = wowaitlist.OrderByDescending(x => x.Wo_Id).ToList();
+
+
+            // Re
+
+
+
 
             var nonPlanList = await _woService.GetAllNon_Plan_Wk_List();
             //simulation of Pending Non planworks
@@ -24991,1086 +27853,7 @@ namespace CWB.App.Controllers
 
 
                 //Master step1 fetch all simulation wo which has  status =10 Ready for Production  CMP and order Bysequence 
-                var readforproductionwos = productions.Where(x => x.Status == 10 && x.PartType==1 &&x.For_Ref=='N' &&x.Freeze==0).OrderBy(x=>x.Sim_Seq_No).ThenBy(x => x.Calc_Capacity_Reqd).ToList();//Ready for Production  CMP
-            //now send for simulation for this 
-            if (readforproductionwos.Any())
-            {
-                List<TempWO_Wait_ListVM> readyWOs = new List<TempWO_Wait_ListVM>();
-                var allOprswo = new List<TempOpr_ListVM>();
-                foreach (var item in readforproductionwos)
-                {
-                    var addData = new TempWO_Wait_ListVM
-                    {
-                        Wo_Id = item.WoId,
-                        Mode = 1,
-                        Allow_Routing_Chg = 'Y',
-                        Total_TPT = 0,
-                        Rework_Wo = 'N',
-                        NC_Log_Ref = 0,
-                        WO_Wait_Seq_No = 0,
-                        Plan_Start_Date = item.PlanStartDate,
-                        Plan_End_Date = (DateTime)item.PlanCompletionDate,
-                        Plan_Simul_Qnty = item.PlanWOQnty,
-                        Sim_Seq_No=item.Sim_Seq_No,
-                        WOLevel=item.WOLevel
-                    };
-
-                    var woResult = await _woService.PostTempWo_Wait_List(addData);
-                    readyWOs.Add(woResult);
-                    DateTime ? nextWorkingDate =
-                    await GetNextWorkingDate(wd, DateTime.Today, holidayList);
-
-                    #region Routing and Caculations
-
-                    
-
-                    // Load routing steps
-                    var routingSteps = (await _routingService.RoutingSteps(Convert.ToInt32(item.RoutingId)))
-                                        .OrderBy(x => x.StepSequence)
-                                        .ToList();
-
-
-                    for (int i = 0; i < routingSteps.Count; i++)
-                    {
-                        var current = routingSteps[i];
-
-                        RoutingStepVM previous = i > 0
-                            ? routingSteps[i - 1]
-                            : null;
-
-                        RoutingStepVM next = i < routingSteps.Count - 1
-                            ? routingSteps[i + 1]
-                            : null;
-
-                        bool isFirst = i == 0;
-                        bool isLast = i == routingSteps.Count - 1;
-
-                        bool isSubCon = current.StepLocation == "2";
-
-                        bool isParallel = !isSubCon &&
-                                          (current.StepNextSequence == 2 ||
-                                           current.StepNextSequence == 3);
-
-                        bool isSequential = !isSubCon &&
-                                            current.StepNextSequence == 1;
-
-                        string operationType;
-
-                        if (isSubCon)
-                        {
-                            operationType = "Subcon";
-                        }
-                        else if (isParallel)
-                        {
-                            operationType = "Parallel";
-                        }
-                        else if (isSequential)
-                        {
-                            operationType = "Sequential";
-                        }
-                        else
-                        {
-                            operationType = null;
-                        }
-
-                        // ==========================================================
-                        // CREATE OPERATION ONLY ONCE
-                        // ==========================================================
-
-                        var opr = new TempOpr_ListVM
-                        {
-                            Wo_Id = item.WoId,
-                            Opr_No = current.StepId,
-                            RoutingId = current.RoutingId,
-                            RoutingStepLocation = Convert.ToInt64(current.StepLocation),
-                            RoutingStepSequence = current.StepSequence,
-                            OprSequenceType=current.StepNextSequence,
-                            Mode = 1,
-                            Rework_Wo = 'N',
-                            NC_Log_Ref = 0,
-
-                            Act_Qnty = 0,
-                            Plan_Qnty = item.PlanWOQnty,
-
-                            No_of_Simult_Mcs = current.NumberOfSimMachines,
-
-                            Initial_Opr_TPT = 0,
-                            RequiredTimeslots = 0,
-                            OffsetMinutes = 0,
-                            ResidenceMinutes = 0,
-
-                            OperationType = operationType
-                        };
-
-                        // ==========================================================
-                        // CALCULATE OPERATION
-                        // ==========================================================
-
-                        if (!isSubCon)
-                        {
-                            var machines =
-                                await _routingService.StepMachines((int)current.StepId);
-
-                            if (!machines.Any())
-                                continue;
-
-                            double maxMinutes = 0;
-                            int maxSlots = 0;
-                            double maxOffset = 0;
-
-                            foreach (var machine in machines)
-                            {
-                                double setup =
-                                    TimeSpan.Parse(machine.SetupTime).TotalMinutes;
-
-                                double firstPiece =
-                                    TimeSpan.Parse(machine.FirstPieceProcessingTime).TotalMinutes;
-
-                                double cycle =
-                                    TimeSpan.Parse(machine.FloorToFloorTime).TotalMinutes;
-
-                                int partsPerLoading =
-                                    machine.NoOfPartsPerLoading <= 0
-                                        ? 1
-                                        : machine.NoOfPartsPerLoading;
-
-                                int simMachines =
-                                    current.NumberOfSimMachines <= 0
-                                        ? 1
-                                        : current.NumberOfSimMachines;
-
-                                double processingMinutes =
-                                    ((double)item.PlanWOQnty / simMachines)
-                                    * (cycle / partsPerLoading);
-
-                                double totalMinutes =
-                                    (setup + processingMinutes)
-                                    * (1 + cushionPercent / 100);
-
-                                int requiredSlots =
-                                    (int)Math.Ceiling(totalMinutes / 60.0);
-
-                                double offsetMinutes =
-                                    Math.Ceiling(
-                                        (setup + firstPiece) / 60.0
-                                    ) * 60;
-
-                                if (totalMinutes > maxMinutes)
-                                {
-                                    maxMinutes = totalMinutes;
-                                    maxSlots = requiredSlots;
-                                }
-
-                                if (offsetMinutes > maxOffset)
-                                {
-                                    maxOffset = offsetMinutes;
-                                }
-                            }
-
-                            opr.Initial_Opr_TPT = Convert.ToInt32(maxMinutes);
-                            opr.RequiredTimeslots = maxSlots;
-                            opr.OffsetMinutes = maxOffset;
-                        }
-                        else
-                        {
-                            var subcons =
-                                await _routingService.SubCons((int)current.StepId);
-
-                            var preferred =
-                                subcons.FirstOrDefault(x => x.PreferredSubcon == 1)
-                                ?? subcons.FirstOrDefault();
-
-                            if (preferred == null)
-                                continue;
-
-                            var ws =
-                                await _routingService.SubConWSS(
-                                    (int)current.StepId,
-                                    preferred.SubConDetailsId);
-
-                            double totalSetup = 0;
-                            double totalProcessing = 0;
-
-                            foreach (var work in ws)
-                            {
-                                double setup =
-                                    TimeSpan.Parse(work.SetupTime).TotalMinutes;
-
-                                double cycle =
-                                    TimeSpan.Parse(work.FloorToFloorTime).TotalMinutes;
-
-                                int parts =
-                                    work.NoOfPartsPerLoading <= 0
-                                        ? 1
-                                        : work.NoOfPartsPerLoading;
-
-                                totalSetup += setup;
-
-                                totalProcessing +=
-                                    ((double)item.PlanWOQnty)
-                                    * (cycle / parts);
-                            }
-
-                            int travelHours =
-                                Convert.ToInt32(preferred.TransportTime);
-
-                            double travelMinutes =
-                                travelHours * 60;
-
-                            double residenceMinutes =
-                                travelMinutes +
-                                (
-                                    (totalSetup + totalProcessing)
-                                    * (1 + cushionPercent / 100)
-                                );
-
-                            residenceMinutes =
-                                Math.Ceiling(residenceMinutes / 60.0) * 60;
-
-                            opr.Initial_Opr_TPT =
-                                Convert.ToInt32(residenceMinutes);
-
-                            opr.RequiredTimeslots =
-                                (int)Math.Ceiling(residenceMinutes / 60.0);
-
-                            opr.ResidenceMinutes =
-                                residenceMinutes;
-                        }
-
-                        // ==========================================================
-                        // POST ONLY ONCE
-                        // ==========================================================
-
-                        var oprResult =
-                            await _woService.PostTempOpr_List(opr);
-                        oprResult.OperationType = opr.OperationType;
-                        oprResult.OffsetMinutes = opr.OffsetMinutes;
-                        oprResult.ResidenceMinutes = opr.ResidenceMinutes;
-                        allOprswo.Add(oprResult);
-                    }
-
-                    #endregion
-                    #region alloacation region
-                    var operations = allOprswo.Where(x => x.Wo_Id == item.WoId).OrderBy(x => x.RoutingStepSequence).ToList();
-                    DateTime? searchStart = nextWorkingDate.Value;
-
-                    DateTime? parallelGroupEnd = null;
-
-                    DateTime? parallelParentStart = null;
-                    
-                    bool insideParallelGroup = false;
-                    List<TempSubCon_ListVM> subconoperations = new List<TempSubCon_ListVM>();
-                    foreach (var opr in operations)
-                    {
-                        await CheckPauseAsync();
-
-
-
-
-                       // var oprMachines = await _routingService.StepMachines((int)opr.Opr_No);
-                        if (opr == null) continue;
-
-                        int noOfSimultMcs = (int)opr.No_of_Simult_Mcs;
-                        if (opr.RoutingStepLocation==2) // SubCon
-                        {
-                            var subconList = await _routingService.SubCons((int)opr.Opr_No);
-                            var subtransport = subconList.FirstOrDefault(s => s.PreferredSubcon == 1) ?? subconList.FirstOrDefault();
-
-                            if (subtransport != null)
-                            {
-                                var subconwss = await _routingService.SubConWSS((int)opr.Opr_No, subtransport.SubConDetailsId);
-                                // var subconws = subconwss.FirstOrDefault();
-                                double processingMinutes = 0;
-                                //double cushionPercent = 10;
-                                var trans = TimeSpan.Parse(subtransport.TransportTime);
-                                foreach (var ws in subconwss)
-                                {
-                                    var setup = TimeSpan.Parse(ws.SetupTime);
-                                    var cycle = TimeSpan.Parse(ws.FloorToFloorTime);
-
-                                    processingMinutes +=
-                                        setup.TotalMinutes +
-                                        (
-                                            ((double)item.PlanWOQnty * cycle.TotalMinutes) /
-                                            Math.Max(ws.NoOfPartsPerLoading, 1)
-                                        );
-                                }
-
-                                processingMinutes *= (1 + cushionPercent / 100.0);
-
-                                
-                               
-
-                                  // Later read from settings
-
-                                
-
-                                
-
-                                double totalMinutes =
-                                    trans.TotalMinutes +
-                                    processingMinutes;
-
-                                // Get plant working duration per day from any machine's plant
-                                //var anyMachine = await _machineService.GetMachine(allmac.FirstOrDefault(m => m.MachineTypeId == subconws.MachineType).MachineId);
-                                var plant = await _plantService.GetPlantWD(13);
-
-                                int totalWorkingMinutes = 0;
-
-                                if (plant.NoOfShifts >= 1)
-                                    totalWorkingMinutes += (int)TimeSpan.Parse(plant.FirstShiftDuration).TotalMinutes;
-                                if (plant.NoOfShifts >= 2)
-                                    totalWorkingMinutes += (int)TimeSpan.Parse(plant.SecondShiftDuration).TotalMinutes;
-                                if (plant.NoOfShifts == 3)
-                                    totalWorkingMinutes += (int)TimeSpan.Parse(plant.ThirdShiftDuration).TotalMinutes;
-
-                                //int slotsPerDay = totalWorkingMinutes / 60;
-                                //int subconDays = (int)Math.Ceiling(totalMinutes / (totalWorkingMinutes > 0 ? totalWorkingMinutes : 1));
-                                int requiredSlots =  (int)Math.Ceiling(totalMinutes / 60.0);
-
-
-                                // Timeslot allocation logic
-                               
-                                //var futureSlots = allTimeslots
-                                //    .Where(t => t.Start_time.Date >= today)
-                                //    .OrderBy(t => t.Start_time)
-                                //    .ToList();
-                                var futureSlots = allTimeslots.Where(t =>   t.PlantId == 13 &&   t.Break_Slot != 'Y' && t.Start_time >= searchStart).
-                                    OrderBy(t => t.Start_time).ToList();
-
-                              
-
-                                while (futureSlots.Count < requiredSlots)
-                                {
-                                     
-
-                                    
-                                    var plantsubcon = plants.Where(x => x.PlantId == 13).FirstOrDefault();
-                                    DateTime lastDate =
-                                        allTimeslots
-                                        .Where(x => x.PlantId == 13)
-                                        .Max(x => x.Start_time.Date);
-
-                                    await GenerateTimeslots(
-                                        plantsubcon,
-                                        wd,
-                                        lastDate.AddDays(1),
-                                        lastDate.AddDays(5),
-                                        holidayList);
-
-                                    allTimeslots =
-                                        await _woService.GetAllTimeslot_List();
-
-                                    futureSlots =
-                                        allTimeslots
-                                        .Where(t =>
-                                            t.PlantId == 13 &&
-                                            t.Break_Slot != 'Y' &&
-                                            t.Start_time >= searchStart)
-                                        .OrderBy(t => t.Start_time)
-                                        .ToList();
-                                }
-
-                                var allocatedSlots =   futureSlots.Take(requiredSlots).ToList();
-
-
-
-
-                                //DateTime subconStartDate = futureSlots.First().Start_time.Date;
-                                //DateTime subconEndDate = subconStartDate.AddDays(subconDays - 1);
-                                long? startId = allocatedSlots.First().Timeslot_ListId;
-
-                                long? endId =   allocatedSlots.Last().Timeslot_ListId;
-                                //long? startId = futureSlots
-                                //    .FirstOrDefault(t => t.Start_time.Date == subconStartDate)?.Timeslot_ListId;
-                                //long? endId = futureSlots
-                                //    .Where(t => t.Start_time.Date == subconEndDate)
-                                //    .LastOrDefault()?.Timeslot_ListId;
-                                DateTime planDispDate;
-                                if (opr.Opr_No == item.StartingOpNo)
-                                {
-                                    // SubCon is first operation
-                                    planDispDate = searchStart.Value;
-                                }
-                                else
-                                {
-                                    // SubCon comes after in-house Opr
-                                    var currentIndex = operations.FindIndex(o => o.Opr_No == opr.Opr_No);
-                                    var prevOpr = currentIndex > 0 ? operations[currentIndex - 1] : null;
-                                    if (prevOpr != null)
-                                    {
-                                        var endTimeslot = allTimeslots.FirstOrDefault(t => t.Timeslot_ListId == prevOpr.Shop_Plan_end_time);
-                                        planDispDate = endTimeslot != null  ? endTimeslot.End_time   : searchStart.Value;
-                                    }
-                                    else
-                                    {
-                                        planDispDate = searchStart.Value;
-                                    }
-                                }
-                                var tempSubCon_List = new TempSubCon_ListVM
-                                {
-                                    TempSubCon_ListId=0,
-                                    Wo_Id = item.WoId,
-                                    Opr_No = opr.Opr_No,
-                                    ActiveId=0,
-                                    Supplier_Id = subtransport.SupplierId,
-                                    Rework_Wo = 'N',
-                                    Loaded = 'N',
-                                    Mode = 1,
-                                    Changed = 0,
-                                    Plan_Disp_date = planDispDate,
-                                    Plan_Qnty = item.CalcWOQty,
-                                    Act_Qnty = 0,
-                                    Bal_Qnty = item.CalcWOQty,
-                                    Act_Disp_date = DateTime.MinValue,
-                                    Act_Recpt_date = DateTime.MinValue,
-                                };
-                                DateTime receiptDate =  planDispDate.AddMinutes(totalMinutes);
-
-                                receiptDate =  ( await GetNextWorkingDate( wd, receiptDate, holidayList ) ).Value;
-
-                                tempSubCon_List.Plan_Recpt_date = receiptDate;
-                               
-
-
-                                // tempSubCon_List.Plan_Recpt_date =  planDispDate.AddMinutes(totalMinutes);
-                                //var stepConvTime = subconws.FloorToFloorTime; // e.g., "01:00:00"
-                                //if (TimeSpan.TryParse(stepConvTime, out TimeSpan convTime))
-                                //{
-                                //    tempSubCon_List.Plan_Recpt_date = planDispDate.Add(convTime);
-                                //}
-                                //else
-                                //{
-                                //    tempSubCon_List.Plan_Recpt_date = planDispDate;
-                                //}
-                                subconoperations.Add(tempSubCon_List);
-                                await _woService.PostTempSubCon_List(tempSubCon_List);
-                                if (startId.HasValue && endId.HasValue)
-                                {
-                                    opr.Subcon_plan_start_time = startId.Value;
-                                    opr.Subcon_plan_end_time = endId.Value;
-                                    opr.Rolledup_Opr_TPT = Convert.ToInt64(totalMinutes);
-
-                                    await _woService.PostTempOpr_List(opr);
-                                    //DateTime receiptDate =   tempSubCon_List.Plan_Recpt_date;   
-                                    searchStart = tempSubCon_List.Plan_Recpt_date;
-                                }
-                            }
-                        }
-                        else
-                        {
-                            allTimeslots = await _woService.GetAllTimeslot_List();
-                            int currentIndex = operations.IndexOf(opr);
-
-                            var next =
-                                currentIndex < operations.Count - 1
-                                    ? operations[currentIndex + 1]
-                                    : null;
-
-                            var previous =
-                                currentIndex > 0
-                                    ? operations[currentIndex - 1]
-                                    : null;
-
-
-                            // ============================================================
-                            // CASE 1
-                            // Sequential -> Sequential
-                            //
-                            // Op10 Sequential
-                            // Op20 Sequential
-                            //
-                            // Op20 must start after Op10 END.
-                            // ============================================================
-
-                            if (opr.OperationType == "Sequential" &&
-                                previous != null &&
-                                previous.OperationType == "Sequential")
-                            {
-                                var previousEndSlot = allTimeslots.First(x =>
-                                    x.Timeslot_ListId == previous.Shop_Plan_end_time);
-
-                                searchStart = previousEndSlot.End_time;
-                            }
-
-
-                            // ============================================================
-                            // CASE 2
-                            // Sequential -> Parallel
-                            //
-                            // Op10 Sequential
-                            // Op20 Parallel
-                            // Op30 Parallel
-                            //
-                            // Parallel group starts based on Op10 start + offset.
-                            // ============================================================
-
-                            //if (opr.OperationType == "Sequential" &&
-                            //    next != null &&
-                            //    next.OperationType == "Parallel")
-                            //{
-                            //    var currentStartSlot = allTimeslots.First(x =>
-                            //        x.Timeslot_ListId == opr.Shop_Plan_start_time);
-
-                            //    DateTime scurrentStart = currentStartSlot.Start_time;
-
-                            //    searchStart =
-                            //        scurrentStart.AddMinutes(opr.OffsetMinutes);
-
-                            //    parallelParentStart = scurrentStart;
-
-                            //    insideParallelGroup = true;
-                            //}
-
-
-                            // ============================================================
-                            // CASE 3
-                            // Parallel -> Parallel
-                            //
-                            // Op20 Parallel
-                            // Op30 Parallel
-                            //
-                            // Op30 starts from Op20 Start + Op20 Offset.
-                            // ============================================================
-
-                            if (opr.OperationType == "Parallel" &&
-                                previous != null &&
-                                previous.OperationType == "Parallel")
-                            {
-                                var previousStartSlot = allTimeslots.First(x =>
-                                    x.Timeslot_ListId == previous.Shop_Plan_start_time);
-
-                                DateTime previousStart =
-                                    previousStartSlot.Start_time;
-
-                                searchStart =
-                                    previousStart.AddMinutes(previous.OffsetMinutes);
-
-                                insideParallelGroup = true;
-                            }
-
-
-                            // ============================================================
-                            // CASE 4
-                            // Parallel -> Sequential
-                            //
-                            // Op20 Parallel
-                            // Op30 Parallel
-                            // Op40 Sequential
-                            //
-                            // Op40 must wait until the LATEST parallel operation ends.
-                            // ============================================================
-
-                            if (opr.OperationType == "Sequential" &&
-                                previous != null &&
-                                previous.OperationType == "Parallel" &&
-                                parallelGroupEnd != null)
-                            {
-                                searchStart = parallelGroupEnd.Value;
-                            }
-                            int noOfMcs = noOfSimultMcs;
-                            int qtyPerMc = item.CalcWOQty / (noOfMcs > 0 ? noOfMcs : 1);
-                            var machines = await _routingService.StepMachines((int)opr.Opr_No);
-                            List<TempMc_Wait_ListVM> mcWaits = new List<TempMc_Wait_ListVM>();
-                            var insttempMCTime = new TempMc_Timeslot_ListVM();
-                            List<MachineCandidate> candidates =    new List<MachineCandidate>();
-
-                            foreach (var mc in machines)
-                            {
-                                await CheckPauseAsync();
-                                var setupTime = TimeSpan.Parse(mc.SetupTime); // e.g., "00:15:00"
-                                var floorToFloorTime = TimeSpan.Parse(mc.FloorToFloorTime);
-                                // var tpt = setupTime.TotalMinutes + (floorToFloorTime.TotalMinutes * qtyPerMc); // total time in minutes
-                                //double cushionPercent = 10; // Settings later
-
-                                double processingMinutes =
-                                    ((double)item.CalcWOQty / noOfMcs) *
-                                    (floorToFloorTime.TotalMinutes /
-                                     Math.Max(mc.NoOfPartsPerLoading, 1));
-
-                                double totalMinutes =
-                                    (setupTime.TotalMinutes + processingMinutes) *
-                                    (1 + cushionPercent / 100.0);
-
-                                int slotsRequired =
-                                    (int)Math.Ceiling(totalMinutes / 60.0);
-
-                                double tpt = totalMinutes;
-                                var getmachine = await _machineService.GetMachine(mc.MachineId);
-                                var plantwd = await _plantService.GetPlantWD(getmachine.MachinePlantId);
-                                //int slotsRequired = (int)Math.Ceiling(tpt / 60);
-
-                                //var plantSlots = allTimeslots
-                                //    .Where(t => t.PlantId == getmachine.MachinePlantId && t.Break_Slot != 'Y')
-                                //    .OrderBy(t => t.Timeslot_ListId)
-                                //    .ToList();
-                                //allMcTimeslots = await _woService.GetAllTempMc_Timeslot_List();
-                                //var existingMcSlots = allMcTimeslots
-                                //    .Where(s => s.Mc_Id == mc.MachineId && s.Allocation == 2)
-                                //    .OrderByDescending(s => s.EndTimeslot_List_Id)
-                                //    .ToList();
-                                //var searchSlot = allTimeslots.Where(x => x.Start_time >= searchStart).OrderBy(x => x.Start_time).FirstOrDefault();
-
-                                //long startFromTimeslotId = searchSlot?.Timeslot_ListId ?? 0;
-                                //if (existingMcSlots.Any())
-                                //{
-                                //    startFromTimeslotId =
-                                //        Math.Max(
-                                //            startFromTimeslotId,
-                                //            existingMcSlots.First().EndTimeslot_List_Id
-                                //        );
-                                //}
-                                //var availableTimeslots = plantSlots
-                                //    .Where(t => t.Timeslot_ListId > startFromTimeslotId)//t.Timeslot_ListId > startFromTimeslotId //&& t.Start_time > DateTime.Now
-                                //    .Take(slotsRequired)
-                                //    .ToList();
-                                bool allocated = false;
-
-                                List<Timeslot_ListVM> availableTimeslots = new List<Timeslot_ListVM>();
-
-                                while (true)
-                                {
-                                    allTimeslots = await _woService.GetAllTimeslot_List();
-                                    allMcTimeslots = await _woService.GetAllTempMc_Timeslot_List();
-
-                                    var plantSlots = allTimeslots
-                                        .Where(x => x.PlantId == getmachine.MachinePlantId &&
-                                                    x.Break_Slot != 'Y' &&
-                                                    x.Start_time >= searchStart)
-                                        .OrderBy(x => x.Timeslot_ListId)
-                                        .ToList();
-
-                                    // Ensure enough slots exist
-                                    while (plantSlots.Count < slotsRequired)
-                                    {
-                                        var plant = plants.First(x => x.PlantId == getmachine.MachinePlantId);
-
-                                        DateTime lastDate;
-
-                                        if (plantSlots.Any())
-                                        {
-                                            lastDate = plantSlots.Last().Start_time.Date;
-                                        }
-                                        else
-                                        {
-                                            lastDate = allTimeslots
-                                                .Where(x => x.PlantId == getmachine.MachinePlantId)
-                                                .Max(x => x.Start_time)
-                                                .Date;
-                                        }
-
-                                        await GenerateTimeslots(
-                                            plant,
-                                            plantwd,
-                                            lastDate.AddDays(1),
-                                            lastDate.AddDays(5),
-                                            holidayList);
-
-                                        allTimeslots = await _woService.GetAllTimeslot_List();
-
-                                        plantSlots = allTimeslots
-                                            .Where(x => x.PlantId == getmachine.MachinePlantId &&
-                                                        x.Break_Slot != 'Y' &&
-                                                        x.Start_time >= searchStart)
-                                            .OrderBy(x => x.Timeslot_ListId)
-                                            .ToList();
-                                    }
-
-                                    availableTimeslots.Clear();
-                                    int consecutive = 0;
-
-                                    foreach (var slot in plantSlots)
-                                    {
-                                        bool occupied = allMcTimeslots.Any(x => x.Mc_Id == mc.MachineId && x.Allocation == 2  &&
-                                        slot.Timeslot_ListId >= x.Timeslot_List_Id && slot.Timeslot_ListId <= x.EndTimeslot_List_Id);
-                                        if (occupied)
-                                        {                    // break the sequence 
-                                            consecutive = 0;
-                                            availableTimeslots.Clear(); continue;
-                                        } // free slot 
-                                        availableTimeslots.Add(slot);
-                                        consecutive++;
-                                        if (consecutive == slotsRequired)
-                                            break;
-                                    }
-
-                                    if (availableTimeslots.Count == slotsRequired)
-                                        break;
-
-                                    // Need more slots
-                                    var plantObj = plants.First(x => x.PlantId == getmachine.MachinePlantId);
-
-                                    DateTime lastDate2;
-
-                                    if (plantSlots.Any())
-                                    {
-                                        lastDate2 = plantSlots.Last().Start_time.Date;
-                                    }
-                                    else
-                                    {
-                                        lastDate2 = allTimeslots
-                                            .Where(x => x.PlantId == getmachine.MachinePlantId)
-                                            .Max(x => x.Start_time)
-                                            .Date;
-                                    }
-
-                                    await GenerateTimeslots(
-                                        plantObj,
-                                        plantwd,
-                                        lastDate2.AddDays(1),
-                                        lastDate2.AddDays(5),
-                                        holidayList);
-                                }
-
-                                candidates.Add(new MachineCandidate
-                                {
-                                    Machine = mc,
-                                    AvailableTimeslots = availableTimeslots.ToList(),
-                                    TPT = tpt,
-                                    QtyPerMc = qtyPerMc
-                                });
-
-
-
-
-
-
-
-
-
-                                //var mcTimeslots = allMcTimeslots
-                                //    .Where(s => s.Mc_Id == mc.MachineId && s.Allocation == 1 && s.Slot_Not_Avl != 'Y')
-                                //    .OrderBy(s => s.Timeslot_List_Id) // use Timeslot_List_Id order
-                                //    .ToList();
-
-                                //var startIdx = mcTimeslots.FindIndex(s =>
-                                //{
-                                //    var slotTime = allTimeslots.FirstOrDefault(t => t.Timeslot_ListId == s.Timeslot_List_Id)?.Start_time;
-                                //    return slotTime.HasValue && slotTime.Value > DateTime.Now;
-                                //});
-
-                                //if (startIdx >= 0 && (startIdx + slotsRequired) <= mcTimeslots.Count)
-                                //{
-                                //    var availableSlots = mcTimeslots.Skip(startIdx).Take(slotsRequired).ToList();
-
-                                //var mcWait = new TempMc_Wait_ListVM
-                                //{
-                                //    Wo_Id = item.WoId,
-                                //    Opr_No_Id = opr.Opr_No,
-                                //    Mc_Id = mc.MachineId,
-                                //    Wait_Seq_No = await CalculateNextTempWaitSeqNo(mc.MachineId),
-                                //    Plan_start_time_Id = availableTimeslots.First().Timeslot_ListId,
-                                //    Plan_end_time_Id = availableTimeslots.Last().Timeslot_ListId,
-                                //    Mc_TPT = Convert.ToDecimal(tpt),
-                                //    Mode = 1,
-                                //    Plan_Qnty = qtyPerMc
-                                //};
-
-                                //mcWait = await _woService.PostTempMc_Wait_List(mcWait);
-
-                                ////foreach (var slot in availableSlots)
-                                ////{
-                                //await CheckPauseAsync();
-                                //var newMcSlot = new TempMc_Timeslot_ListVM
-                                //{
-                                //    Mc_Id = mc.MachineId,
-                                //    Timeslot_List_Id = availableTimeslots.First().Timeslot_ListId,
-                                //    EndTimeslot_List_Id = availableTimeslots.Last().Timeslot_ListId, // if applicable
-                                //    Mc_Wait_List_Id = mcWait.TempMc_Wait_ListId, // Will set after mcWait is created
-                                //    Allocation = 2,
-                                //    Slot_Not_Avl = 'N',
-                                //    Not_Avl_reason = 0// set appropriately
-                                //};
-                                //insttempMCTime = await _woService.PostTempMc_Timeslot_List(newMcSlot);
-                                ////}
-
-                                //mcWaits.Add(mcWait);
-                                //}
-                            }
-                            //var selectedMachines =   candidates   .OrderBy(x => x.AvailableTimeslots.First().Start_time)   .Take(noOfMcs)  .ToList();
-                            //var selectedMachine = selectedMachines.First();
-                            // Select the required number of machines based on earliest availability
-                            var selectedMachines = candidates
-                                .Where(x => x.AvailableTimeslots != null &&
-                                            x.AvailableTimeslots.Any())
-                                .OrderBy(x => x.AvailableTimeslots.First().Start_time)
-                                .Take(noOfMcs)
-                                .ToList();
-
-                            // We must have enough machines
-                            if (selectedMachines.Count < noOfMcs)
-                            {
-                                // Not enough machines available for simultaneous execution
-                                continue;
-                            }
-                            //int totalQty = item.PlanWOQnty;
-                            //int baseQty = totalQty / selectedMachines.Count;
-                            //int remainder = totalQty % selectedMachines.Count;
-
-                            //var mcWaitnew = new TempMc_Wait_ListVM()
-                            //{
-                            //    Wo_Id = item.WoId,
-                            //    Opr_No_Id = opr.Opr_No,
-                            //    Mc_Id = selectedMachine.Machine.MachineId,
-                            //    Wait_Seq_No = await CalculateNextTempWaitSeqNo(selectedMachine.Machine.MachineId),
-                            //    Plan_start_time_Id = selectedMachine.AvailableTimeslots.First().Timeslot_ListId,
-                            //    Plan_end_time_Id = selectedMachine.AvailableTimeslots.Last().Timeslot_ListId,
-                            //    Mc_TPT = Convert.ToDecimal(selectedMachine.TPT),
-                            //    Mode = 1,
-                            //    Plan_Qnty = selectedMachine.QtyPerMc
-                            //};
-
-                            //mcWaitnew = await _woService.PostTempMc_Wait_List(mcWaitnew);
-                            //var newMcSlot = new TempMc_Timeslot_ListVM()
-                            //{
-                            //    Mc_Id = selectedMachine.Machine.MachineId,
-                            //    Timeslot_List_Id = selectedMachine.AvailableTimeslots.First().Timeslot_ListId,
-                            //    EndTimeslot_List_Id = selectedMachine.AvailableTimeslots.Last().Timeslot_ListId,
-                            //    Mc_Wait_List_Id = mcWaitnew.TempMc_Wait_ListId,
-                            //    Allocation = 2,
-                            //    Slot_Not_Avl = 'N',
-                            //    Not_Avl_reason = 0
-                            //};
-
-                            //insttempMCTime =
-                            //    await _woService.PostTempMc_Timeslot_List(newMcSlot);
-                            //mcWaits.Add(mcWaitnew);
-                            int totalQty = item.CalcWOQty;
-                            int baseQty = totalQty / selectedMachines.Count;
-                            int remainder = totalQty % selectedMachines.Count;
-
-                            int machineIndex = 0;
-
-                            foreach (var selectedMachine in selectedMachines)
-                            {
-                                await CheckPauseAsync();
-
-                                // -----------------------------------------
-                                // Quantity for this machine
-                                // -----------------------------------------
-                                int machineQty = baseQty;
-
-                                if (machineIndex < remainder)
-                                {
-                                    machineQty++;
-                                }
-
-                                // -----------------------------------------
-                                // Create Machine Wait
-                                // -----------------------------------------
-                                var mcWaitnew = new TempMc_Wait_ListVM
-                                {
-                                    Wo_Id = item.WoId,
-                                    Opr_No_Id = opr.Opr_No,
-
-                                    Mc_Id = selectedMachine.Machine.MachineId,
-
-                                    Wait_Seq_No =  await CalculateNextTempWaitSeqNo( selectedMachine.Machine.MachineId),
-
-                                    Plan_start_time_Id =  selectedMachine.AvailableTimeslots.First().Timeslot_ListId,
-
-                                    Plan_end_time_Id = selectedMachine.AvailableTimeslots.Last().Timeslot_ListId,
-
-                                    Mc_TPT = Convert.ToDecimal(selectedMachine.TPT),
-
-                                    Mode = 1,
-
-                                    Plan_Qnty = machineQty
-                                };
-
-                                mcWaitnew =    await _woService.PostTempMc_Wait_List(mcWaitnew);
-
-                                // -----------------------------------------
-                                // Allocate machine timeslot
-                                // -----------------------------------------
-                                var newMcSlot = new TempMc_Timeslot_ListVM
-                                {
-                                    Mc_Id = selectedMachine.Machine.MachineId,
-
-                                    Timeslot_List_Id =   selectedMachine.AvailableTimeslots .First().Timeslot_ListId,
-
-                                    EndTimeslot_List_Id =  selectedMachine.AvailableTimeslots.Last().Timeslot_ListId,
-
-                                    Mc_Wait_List_Id =  mcWaitnew.TempMc_Wait_ListId,
-
-                                    Allocation = 2,
-
-                                    Slot_Not_Avl = 'N',
-
-                                    Not_Avl_reason = 0
-                                };
-
-                                await _woService.PostTempMc_Timeslot_List(newMcSlot);
-
-                                // Keep it for Opr_List aggregation
-                                mcWaits.Add(mcWaitnew);
-
-                                machineIndex++;
-                            }
-
-                            // Update Opr_List with aggregated info
-                            // Update Opr_List with aggregated info
-                            if (!mcWaits.Any())
-                                continue;
-                            opr.Shop_Plan_start_time = mcWaits.Min(mw => mw.Plan_start_time_Id);
-                            opr.Shop_Plan_end_time = mcWaits.Max(mw => mw.Plan_end_time_Id);
-                             opr.Rolledup_Opr_TPT = mcWaits.Sum(mw => Convert.ToInt64(mw.Mc_TPT));
-                            await _woService.PostTempOpr_List(opr);
-                            allTimeslots = await _woService.GetAllTimeslot_List();
-                            var startSlot = allTimeslots.First(x =>x.Timeslot_ListId == opr.Shop_Plan_start_time);
-
-                            var endSlot = allTimeslots.First(x =>
-                                x.Timeslot_ListId == opr.Shop_Plan_end_time);
-
-                            DateTime currentStart = startSlot.Start_time;
-
-                            DateTime currentEnd = endSlot.End_time;
-                            if (opr.OperationType == "Sequential" &&
-    next != null &&
-    next.OperationType == "Parallel")
-                            {
-                                searchStart =
-                                    currentStart.AddMinutes(opr.OffsetMinutes);
-
-                                parallelParentStart = currentStart;
-
-                                insideParallelGroup = true;
-                            }
-                            // ============================================================
-                            // Track latest END of parallel group
-                            // ============================================================
-
-                            if (opr.OperationType == "Parallel")
-                            {
-                                if (parallelGroupEnd == null ||
-                                    currentEnd > parallelGroupEnd.Value)
-                                {
-                                    parallelGroupEnd = currentEnd;
-                                }
-                            }
-                            // ============================================================
-                            // Finish Parallel Group
-                            // ============================================================
-
-                            if (opr.OperationType == "Sequential" &&
-                                previous != null &&
-                                previous.OperationType == "Parallel" &&
-                                parallelGroupEnd != null)
-                            {
-                                searchStart = parallelGroupEnd.Value;
-
-                                parallelParentStart = null;
-                                parallelGroupEnd = null;
-                                insideParallelGroup = false;
-                            }
-
-
-
-
-
-
-
-
-
-
-
-                            // Calculate Mc_Wait_List.Next_Opr_Start_time_ID
-                            foreach (var mcWait in mcWaits)
-                            {
-                                var startSlots = insttempMCTime;
-                                var startTime = allTimeslots.FirstOrDefault(t => t.Timeslot_ListId == startSlots.Timeslot_List_Id)?.Start_time ?? DateTime.Now;
-
-                                // Find the corresponding machine again
-                                var mc = machines.First(m => m.MachineId == mcWait.Mc_Id);
-
-                                var setupTime = TimeSpan.Parse(mc.SetupTime);
-                                var partTime = TimeSpan.FromMinutes(TimeSpan.Parse(mc.FloorToFloorTime).TotalMinutes * Math.Min(qtyPerMc, 1));
-                                var requiredTime = setupTime + partTime;
-
-                                var nextSlotTime = startTime.Add(requiredTime);
-                                var nextSlot = allTimeslots.FirstOrDefault(t => t.Start_time >= nextSlotTime);
-
-                                mcWait.Next_Opr_Start_time_Id = nextSlot?.Timeslot_ListId ?? mcWait.Plan_end_time_Id;
-                                await _woService.PostTempMc_Wait_List(mcWait);
-                            }
-
-                        }
-                    }
-                   
-                    // Update final WO Start & End Date
-                    var firstOperation = operations.First();
-                    var lastOperation = operations.Last();
-                    var wo = readyWOs.Where(x => x.Wo_Id == item.WoId).FirstOrDefault();
-                    if (firstOperation.RoutingStepLocation == 2)
-                    {
-                        var ts = allTimeslots.First(x =>
-                            x.Timeslot_ListId == firstOperation.Subcon_plan_start_time);
-
-                        wo.Plan_Start_Date = ts.Start_time;
-                    }
-                    else
-                    {
-                        var ts = allTimeslots.First(x =>
-                            x.Timeslot_ListId == firstOperation.Shop_Plan_start_time);
-
-                        wo.Plan_Start_Date = ts.Start_time;
-                    }
-                    if (lastOperation.RoutingStepLocation == 2)
-                    {
-                        var lastSubcon = subconoperations.FirstOrDefault(x =>
-        x.Wo_Id == item.WoId &&
-        x.Opr_No == lastOperation.Opr_No);
-
-
-
-                        wo.Plan_End_Date = lastSubcon.Plan_Recpt_date;
-                    }
-                    else
-                    {
-                        var ts = allTimeslots.First(x =>
-                            x.Timeslot_ListId == lastOperation.Shop_Plan_end_time);
-
-                        wo.Plan_End_Date = ts.End_time;
-                    }
-                    wo.NoOfSimulation = wo.NoOfSimulation + 1;
-                    await _woService.PostTempWo_Wait_List(wo);
-
-
-
-                   // allMcTimeslots = await _woService.GetAllTempMc_Timeslot_List();
-                   // var startMcSlotId = operations.First().Shop_Plan_start_time;
-                   // var endMcSlotId = operations.Last().Shop_Plan_end_time;
-                   // var startMcSlot = allMcTimeslots.FirstOrDefault(ts => ts.Timeslot_List_Id == startMcSlotId);
-                   // var endMcSlot = allMcTimeslots.FirstOrDefault(ts => ts.EndTimeslot_List_Id == endMcSlotId);
-                   // var startTs = allTimeslots.FirstOrDefault(ts => ts.Timeslot_ListId == startMcSlot?.Timeslot_List_Id);
-                   // var endTs = allTimeslots.FirstOrDefault(ts => ts.Timeslot_ListId == endMcSlot?.EndTimeslot_List_Id);
-                   //// var wo = readyWOs.Where(x => x.Wo_Id == item.WoId).FirstOrDefault();
-                   // if (startTs?.Start_time != null && endTs?.End_time != null)
-                   // {
-                   //     wo.Plan_Start_Date = startTs.Start_time;
-                   //     wo.Plan_End_Date = endTs.End_time;
-                   //     wo.NoOfSimulation = wo.NoOfSimulation + 1;
-                   //     await _woService.PostTempWo_Wait_List(wo);
-                   // }
-
-                    #endregion
-
-
-
-
-                }
-                foreach (var wo in readyWOs)
-                {
-                    var oprs = allOprs.Where(o => o.Wo_Id == wo.Wo_Id).OrderBy(o => o.Opr_No).ToList();
-                    double totalTPT = oprs.Sum(o => o.Initial_Opr_TPT);
-                    wo.Total_TPT = Convert.ToInt32(totalTPT);
-                    await _woService.PostTempWo_Wait_List(wo);
-                }
-                //this is for only to keep a track whether a workorder is simulated or not 
-                var poductionplanfreeze = await _woService.ProductionPlanWoPostFreeze(readforproductionwos);
-
-
-            }
+   
 
 
 
@@ -26930,12 +28713,15 @@ namespace CWB.App.Controllers
                                 searchStart = parallelGroupEnd.Value;
                             }
                             int noOfMcs = noOfSimultMcs;
-                            int qtyPerMc = item.CalcWOQty / (noOfMcs > 0 ? noOfMcs : 1);
+                            int qtyPerMc = item.PlanWOQnty / (noOfMcs > 0 ? noOfMcs : 1);
                             var machines = await _routingService.StepMachines((int)opr.Opr_No);
                             List<TempMc_Wait_ListVM> mcWaits = new List<TempMc_Wait_ListVM>();
                             var insttempMCTime = new TempMc_Timeslot_ListVM();
                             List<MachineCandidate> candidates = new List<MachineCandidate>();
-
+                            if (noOfMcs == 1)
+                            {
+                                machines = machines.OrderByDescending(x => x.PreferredMachine).Take(1).ToList();
+                            }
                             foreach (var mc in machines)
                             {
                                 await CheckPauseAsync();
@@ -26945,7 +28731,7 @@ namespace CWB.App.Controllers
                                 //double cushionPercent = 10; // Settings later
 
                                 double processingMinutes =
-                                    ((double)item.CalcWOQty / noOfMcs) *
+                                    ((double)item.PlanWOQnty / noOfMcs) *
                                     (floorToFloorTime.TotalMinutes /
                                      Math.Max(mc.NoOfPartsPerLoading, 1));
 
@@ -28457,7 +30243,10 @@ namespace CWB.App.Controllers
                             List<TempMc_Wait_ListVM> mcWaits = new List<TempMc_Wait_ListVM>();
                             var insttempMCTime = new TempMc_Timeslot_ListVM();
                             List<MachineCandidate> candidates = new List<MachineCandidate>();
-
+                            if (noOfMcs == 1)
+                            {
+                                machines = machines.OrderByDescending(x => x.PreferredMachine).Take(1).ToList();
+                            }
                             foreach (var mc in machines)
                             {
                                 await CheckPauseAsync();
@@ -28467,7 +30256,7 @@ namespace CWB.App.Controllers
                                 //double cushionPercent = 10; // Settings later
 
                                 double processingMinutes =
-                                    ((double)item.CalcWOQty / noOfMcs) *
+                                    ((double)item.PlanWOQnty / noOfMcs) *
                                     (floorToFloorTime.TotalMinutes /
                                      Math.Max(mc.NoOfPartsPerLoading, 1));
 
@@ -30226,12 +32015,15 @@ namespace CWB.App.Controllers
                                 searchStart = parallelGroupEnd.Value;
                             }
                             int noOfMcs = noOfSimultMcs;
-                            int qtyPerMc = item.CalcWOQty / (noOfMcs > 0 ? noOfMcs : 1);
+                            int qtyPerMc = item.PlanWOQnty / (noOfMcs > 0 ? noOfMcs : 1);
                             var machines = await _routingService.StepMachines((int)opr.Opr_No);
                             List<TempMc_Wait_ListVM> mcWaits = new List<TempMc_Wait_ListVM>();
                             var insttempMCTime = new TempMc_Timeslot_ListVM();
                             List<MachineCandidate> candidates = new List<MachineCandidate>();
-
+                            if (noOfMcs == 1)
+                            {
+                                machines = machines.OrderByDescending(x => x.PreferredMachine).Take(1).ToList();
+                            }
                             foreach (var mc in machines)
                             {
                                 await CheckPauseAsync();
@@ -30241,7 +32033,7 @@ namespace CWB.App.Controllers
                                 //double cushionPercent = 10; // Settings later
 
                                 double processingMinutes =
-                                    ((double)item.CalcWOQty / noOfMcs) *
+                                    ((double)item.PlanWOQnty / noOfMcs) *
                                     (floorToFloorTime.TotalMinutes /
                                      Math.Max(mc.NoOfPartsPerLoading, 1));
 
@@ -31979,12 +33771,15 @@ namespace CWB.App.Controllers
                                 searchStart = parallelGroupEnd.Value;
                             }
                             int noOfMcs = noOfSimultMcs;
-                            int qtyPerMc = item.CalcWOQty / (noOfMcs > 0 ? noOfMcs : 1);
+                            int qtyPerMc = item.PlanWOQnty / (noOfMcs > 0 ? noOfMcs : 1);
                             var machines = await _routingService.StepMachines((int)opr.Opr_No);
                             List<TempMc_Wait_ListVM> mcWaits = new List<TempMc_Wait_ListVM>();
                             var insttempMCTime = new TempMc_Timeslot_ListVM();
                             List<MachineCandidate> candidates = new List<MachineCandidate>();
-
+                            if (noOfMcs == 1)
+                            {
+                                machines = machines.OrderByDescending(x => x.PreferredMachine).Take(1).ToList();
+                            }
                             foreach (var mc in machines)
                             {
                                 await CheckPauseAsync();
@@ -31994,7 +33789,7 @@ namespace CWB.App.Controllers
                                 //double cushionPercent = 10; // Settings later
 
                                 double processingMinutes =
-                                    ((double)item.CalcWOQty / noOfMcs) *
+                                    ((double)item.PlanWOQnty / noOfMcs) *
                                     (floorToFloorTime.TotalMinutes /
                                      Math.Max(mc.NoOfPartsPerLoading, 1));
 

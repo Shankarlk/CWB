@@ -194,22 +194,45 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="text-center btn btn-outline-info w-100 mb-2 mt-2">
-                                            <a href="#">
-                                                <h6>NC Work Completion Status</h6>
-                                            </a>
+                                    @*<div class="col-md-6">
+            <div class="text-center btn btn-outline-info w-100 mb-2 mt-2">
+                <a href="#">
+                    <h6>NC Work Completion Status</h6>
+                </a>
+            </div>
+        </div>*@
+                                    @if (permissionResult != null)
+                                    {
+                                        @if (permissionResult.Any(r => r.Menu4 == "NC Work Completion Status"))
+                                        {
+                                            <div class="col-md-6">
+                                                <div class="text-center btn btn-outline-info w-100 mb-2 mt-2">
+                                                    <a asp-controller="WorkOrder" asp-action="NCWorkCompletion">
+                                                        <h6>NC Work Completion Status</h6>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="col-md-6">
+                                            <div class="text-center btn btn-outline-info w-100 mb-2 mt-2">
+                                                <a asp-controller="WorkOrder" asp-action="NCWorkCompletion">
+                                                    <h6>NC Work Completion Status</h6>
+                                                </a>
+                                            </div>
                                         </div>
-                                    </div>
+                                    }
                                     <div class="col-md-6">
                                         <div class="table-responsive">
                                             <table class="table table-sm table-bordered mb-3 text-center tableFixHead w-100">
                                                 <tbody>
                                                     <tr><td style="border: 1px solid black;">Customer</td><td style="border: 1px solid black;">0</td></tr>
-                                                    <tr><td style="border: 1px solid black;">Inhouse</td><td style="border: 1px solid black;">0</td></tr>
-                                                    <tr><td style="border: 1px solid black;">Sub Con</td><td style="border: 1px solid black;">0</td></tr>
-                                                    <tr><td style="border: 1px solid black;">Raw Matl</td><td style="border: 1px solid black;">0</td></tr>
-                                                    <tr><td style="border: 1px solid black;">BOF</td><td style="border: 1px solid black;">0</td></tr>
+                                                    <tr><td style="border: 1px solid black;">Inhouse</td><td style="border: 1px solid black;"  id="ncworkInhouse">0</td></tr>
+                                                    <tr><td style="border: 1px solid black;">Sub Con</td><td style="border: 1px solid black;"  id="ncworkSubCon">0</td></tr>
+                                                    <tr><td style="border: 1px solid black;">Raw Matl</td><td style="border: 1px solid black;"  id="ncworkRm">0</td></tr>
+                                                    <tr><td style="border: 1px solid black;">BOF</td><td style="border: 1px solid black;" id="ncworkBof">0</td></tr>
                                                 </tbody>
                                             </table>
                                         </div>

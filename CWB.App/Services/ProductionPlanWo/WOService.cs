@@ -312,6 +312,36 @@ namespace CWB.App.Services.ProductionPlanWo
             var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
             return await RestHelper<bool>.GetAsync(uri, headers);
         }
+        public async Task<bool> DeleteBom(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/delbom/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
+        public async Task<bool> DeleteConsolidatedprocPlan(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/delconsolidatedprocplan/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
+        public async Task<bool> DeleteProductionWO(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/delproductionwo/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
+        public async Task<bool> DeleteProductionConsolidationReference(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/delproductionconsolidationreference/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
+        public async Task<bool> DeleteCombinedWO(long doctypeId)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/Delcombinedwo/{doctypeId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<bool>.GetAsync(uri, headers);
+        }
         public async Task<bool> DeleteWo(long doctypeId)
         {
             var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/deletewo/{doctypeId}");
@@ -423,6 +453,18 @@ namespace CWB.App.Services.ProductionPlanWo
             childWoRels.TenantId = tenantId;
             return await RestHelper<Insp_Outcome_DetailsVM>.PostAsync(uri, childWoRels, headers);
         }
+
+        public async Task<NC_Disposal_ListVM> PostNcDisposal(NC_Disposal_ListVM childWoRels)
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/postncdisposal");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            childWoRels.TenantId = tenantId;
+            return await RestHelper<NC_Disposal_ListVM>.PostAsync(uri, childWoRels, headers);
+        }
+
+
+
+
         public async Task<Inw_Recpt_Part_NoVM> PostInw_Recpt_Part_No(Inw_Recpt_Part_NoVM childWoRels)
         {
             var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/postinwrecptpartno");
@@ -689,6 +731,18 @@ namespace CWB.App.Services.ProductionPlanWo
             var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
             return await RestHelper<List<Insp_Outcome_DetailsVM>>.GetAsync(uri, headers);
         }
+
+        public async Task<IEnumerable<NC_Disposal_ListVM>> GetAllNcDisposalList()
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/getallncdisposal/{tenantId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<List<NC_Disposal_ListVM>>.GetAsync(uri, headers);
+        }
+
+
+
+
+
         public async Task<RcCaDocTypeVM> PostRcaCaDocList(RcCaDocTypeVM purchaseDetailVM)
         {
             var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/postrccadoc");

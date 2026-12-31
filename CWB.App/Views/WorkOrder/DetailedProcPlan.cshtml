@@ -467,7 +467,7 @@
                                             <button class="btn btn-sm btn-primary" title="" id="SimulationMenu">
                                                 Go to Simulation Menu
                                             </button>
-                                            <button class="btn btn-sm btn-primary" title="" id="RedoDetailedPlanning">
+                                            <button class="btn btn-sm btn-primary" title="" id="RedoDetailedPlanning" onclick="showLoadingScreen()">
                                                 Redo Detailed Planning
                                             </button>
                                             <!-- =============================  -->
@@ -2788,7 +2788,7 @@
                             if (pr.PermissionId >= 3)
                             {
                                 <a href="javascript:void(0);"
-                                   class="dropdown-item" onclick="EditWo(this)"
+                                   class="dropdown-item editwo" onclick="EditWo(this)"
                                    data-ppid={productionPlanId}
                                    data-workorderid={woId}
                                    data-woidstr={woIdStr}
@@ -2820,7 +2820,7 @@
                     else
                     {
                         <a href="javascript:void(0);"
-                           class="dropdown-item" onclick="EditWo(this)"
+                           class="dropdown-item editwo" onclick="EditWo(this)"
                            data-ppid={productionPlanId}
                            data-workorderid={woId}
                             data-woidstr={woIdStr}
@@ -2967,7 +2967,7 @@
         <td>{partNo} / {partDesc}</td>
         <td>{child_Part_No_Type}</td>
         <td>{woNumber}</td>
-        <td>{calc_Qnty}</td>
+        <td>{plan_Qnty}</td>
         @*<td>{calcReceiptDateStr}</td>*@
        
         @*<td>{criticalPart}</td>*@

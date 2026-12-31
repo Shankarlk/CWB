@@ -43,6 +43,16 @@ namespace CWB.ProductionPlanWO.Domain
         public string Containment_Action { get; set; }
         public string Team_members { get; set; }
         public string Input_Finish { get; set; }
+
+        public char Cust_Decision_Reqd { get; set; }
+        public long Cust_Dec_Request { get; set; }
+        public DateTime Cust_Request_date { get; set; }
+        public DateTime Cust_feedback_date { get; set; }
+        public long Cust_feedback_Id { get; set; }
+        public string Cust_Feedback_Desc { get; set; }
+
+        public long NC_Disp_Decision_Id { get; set; }
+        public string NC_Disp_Instruction { get; set; }
         public long TenantId { get; set; }
     }
 }

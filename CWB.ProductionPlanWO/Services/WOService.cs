@@ -90,6 +90,7 @@ namespace CWB.ProductionPlanWO.Services
         private readonly IInv_Trans_ListRepository _Inv_Trans_ListRepository;
         private readonly IInput_Resrv_ListRepository _Input_Resrv_ListRepository;
         private readonly IProcPlanConsolidationMappingRepository _ProcplanConsolidationRepository;
+        private readonly INC_Disposal_ListRepository _nC_Disposal_ListRepository;
         public WOService(
             ILoggerManager logger, IMapper mapper, IUnitOfWork unitOfWork
             , IWorkOrderRepository workOrderRepository , IPOLogRepository pOLogRepository
@@ -110,7 +111,7 @@ namespace CWB.ProductionPlanWO.Services
             IMc_Timeslot_ListRepository Mc_Timeslot_ListRepository,ITempMc_Timeslot_ListRepository TempMc_Timeslot_ListRepository,
             INon_Plan_Wk_ListRepository Non_Plan_Wk_ListRepository,IWO_Wait_ListRepository WO_Wait_ListRepository,ITempWO_Wait_ListRepository TempWO_Wait_ListRepository,IWO_Bookout_LogRepository WO_Bookout_LogRepository,ITimeslot_SettingRepository Timeslot_SettingRepository,ITimeslot_ListRepository Timeslot_ListRepository,IRwk_ListRepository Rwk_ListRepository,IOpr_ListRepository Opr_ListRepository,ITempOpr_ListRepository TempOpr_ListRepository,IShop_Insp_LogRepository Shop_Insp_LogRepository,ISubCon_ListRepository SubCon_ListRepository,ITempSubCon_ListRepository TempSubCon_ListRepository, IMc_Wait_ListRepository Mc_Wait_ListRepository,IMatl_Issue_SettingsRepository Matl_Issue_SettingsRepository,IMatl_Issue_ListRepository Matl_Issue_ListRepository,
             ITempMc_Wait_ListRepository TempMc_Wait_ListRepository, INon_Plan_Wk_type_ListRepository Non_Plan_Wk_type_ListRepository, ITime_Slot_AllocationRepository Time_Slot_AllocationRepository,IConsolidatedWoMappingRepository consolidatedWoMappingRepository, IInv_Trans_ListRepository Inv_Trans_ListRepository,
-            IInput_Resrv_ListRepository Input_Resrv_ListRepository,IProcPlanConsolidationMappingRepository ProcplanConsolidationRepository)
+            IInput_Resrv_ListRepository Input_Resrv_ListRepository,IProcPlanConsolidationMappingRepository ProcplanConsolidationRepository, INC_Disposal_ListRepository nC_Disposal_ListRepository)
         {
             _logger = logger;
             _mapper = mapper;
@@ -189,6 +190,7 @@ namespace CWB.ProductionPlanWO.Services
             _Inv_Trans_ListRepository = Inv_Trans_ListRepository;
             _Input_Resrv_ListRepository = Input_Resrv_ListRepository;
             _ProcplanConsolidationRepository = ProcplanConsolidationRepository;
+            _nC_Disposal_ListRepository = nC_Disposal_ListRepository;
         }
 
         public string HelloWorld()
@@ -718,6 +720,81 @@ namespace CWB.ProductionPlanWO.Services
             }
             return false;
         }
+        public async Task<bool> DeleteBom(long Id)
+        {
+            var co = await _bOMListRepository.SingleOrDefaultAsync(m => m.Id == Id);
+            if (co != null)
+            {
+                try
+                {
+                    _bOMListRepository.Remove(co);
+                    await _unitOfWork.CommitAsync();
+                    return true;
+                }
+                catch (Exception ex) { }
+            }
+            return false;
+        }
+        public async Task<bool> DeleteProduionPlanWO(long Id)
+        {
+            var co = await _productionPlan_WORepository.SingleOrDefaultAsync(m => m.Id == Id);
+            if (co != null)
+            {
+                try
+                {
+                    _productionPlan_WORepository.Remove(co);
+                    await _unitOfWork.CommitAsync();
+                    return true;
+                }
+                catch (Exception ex) { }
+            }
+            return false;
+        }
+        public async Task<bool> DeleteProductionConsolidationReference(long Id)
+        {
+            var co = await _COnsolidatedWomappingRepository.SingleOrDefaultAsync(m => m.WoId == Id);
+            if (co != null)
+            {
+                try
+                {
+                    _COnsolidatedWomappingRepository.Remove(co);
+                    await _unitOfWork.CommitAsync();
+                    return true;
+                }
+                catch (Exception ex) { }
+            }
+            return false;
+        }
+        public async Task<bool> DeleteCombinedwo(long Id)
+        {
+            var co = await _COnsolidatedWomappingRepository.SingleOrDefaultAsync(m => m.CombinedWoId == Id);
+            if (co != null)
+            {
+                try
+                {
+                    _COnsolidatedWomappingRepository.Remove(co);
+                    await _unitOfWork.CommitAsync();
+                    return true;
+                }
+                catch (Exception ex) { }
+            }
+            return false;
+        }
+        public async Task<bool> DeleteConsolidatedProcplan(long Id)
+        {
+            var co = await _ProcplanConsolidationRepository.SingleOrDefaultAsync(m => m.ProcPlanId == Id);
+            if (co != null)
+            {
+                try
+                {
+                    _ProcplanConsolidationRepository.Remove(co);
+                    await _unitOfWork.CommitAsync();
+                    return true;
+                }
+                catch (Exception ex) { }
+            }
+            return false;
+        }
         public async Task<bool> DeleteWo(long Id)
         {
             var co = await _workOrderRepository.SingleOrDefaultAsync(m => m.Id == Id);
@@ -730,12 +807,15 @@ namespace CWB.ProductionPlanWO.Services
 
                     var rootWoId = co.Id;
                     var allWos = await _productionPlan_WORepository.GetAllAsync();
-
+                    var procplan = await _procPlanRepository.GetAllAsync();
+                    var consolidatedrmbof = await _ProcplanConsolidationRepository.GetAllAsync();
+                    var alainputreservelist = await _Input_Resrv_ListRepository.GetAllAsync();
+                    var consolidatedwomapping = await _COnsolidatedWomappingRepository.GetAllAsync();
                     List<long> woIds = new List<long>();
 
                     void Collect(long parent)
                     {
-                        var children = allWos.Where(x => x.ParentWoId == parent).ToList();
+                        var children = allWos.Where(x => x.ParentWoId == parent &&x.SplitParentWoId==0).ToList();
 
                         foreach (var child in children)
                         {
@@ -747,65 +827,206 @@ namespace CWB.ProductionPlanWO.Services
                     // include root
                     woIds.Add(rootWoId);
                     Collect(rootWoId);
+                    var bomtemp = await _bOMTempRepository.AwaitGetRangeAsync(p => p.WorkOrderId == co.Id);
+                    foreach (var item in bomtemp)
+                    {
+                        _bOMTempRepository.Remove(item);
+                    }
+                    var woso = await _wosoRepository.AwaitGetRangeAsync(p => p.WorkOrderId == co.Id);
+                    foreach (var item in woso)
+                    {
+                        _wosoRepository.Remove(item);
 
+                    }
 
-                    //var pwo = await _productionPlan_WORepository.AwaitGetRangeAsync(p=>p.WoId == co.Id);
-                    //foreach (var item in pwo)
-                    //{
-                    //    _productionPlan_WORepository.Remove(item);
-                    //    await _unitOfWork.CommitAsync();
-                    //}
-                    //var cworel =await _childWoRelRepository.AwaitGetRangeAsync(p => p.WoId == co.Id);
-                    //foreach (var item in cworel)
-                    //{
-                    //    _childWoRelRepository.Remove(item);
-                    //    await _unitOfWork.CommitAsync();
-                    //}
-                    //var mcTime =await _mcTimeListRepository.AwaitGetRangeAsync(p => p.WoId == co.Id);
-                    //foreach (var item in mcTime)
-                    //{
-                    //    _mcTimeListRepository.Remove(item);
-                    //    await _unitOfWork.CommitAsync();
-                    //}
-                    //var bom =await _bOMListRepository.AwaitGetRangeAsync(p => p.ParentWoId == co.Id);
-                    //foreach (var item in bom)
-                    //{
-                    //    _bOMListRepository.Remove(item);
-                    //    await _unitOfWork.CommitAsync();
-                    //}
                     var bom = await _bOMListRepository.AwaitGetRangeAsync(p => woIds.Contains(p.ParentWoId));
                     foreach (var item in bom)
                     {
                         _bOMListRepository.Remove(item);
                     }
-                       
 
-                    var mcTime = await _mcTimeListRepository.AwaitGetRangeAsync(p => woIds.Contains(p.WoId));
-                    foreach (var item in mcTime)
-                    {
-                        _mcTimeListRepository.Remove(item);
-                    }
-                       
 
-                    var childRel = await _childWoRelRepository.AwaitGetRangeAsync(p => woIds.Contains(p.WoId));
-                    foreach (var item in childRel)
+                    //var mcTime = await _mcTimeListRepository.AwaitGetRangeAsync(p => woIds.Contains(p.WoId));
+                    //foreach (var item in mcTime)
+                    //{
+                    //    _mcTimeListRepository.Remove(item);
+                    //}
+
+
+                    //var childRel = await _childWoRelRepository.AwaitGetRangeAsync(p => woIds.Contains(p.WoId));
+                    //foreach (var item in childRel)
+                    //{
+                    //    _childWoRelRepository.Remove(item);
+                    //}
+                    var procPlans = await _procPlanRepository.AwaitGetRangeAsync(p => woIds.Contains(p.WorkOrderId));
+                    foreach (var item in procPlans)
                     {
-                        _childWoRelRepository.Remove(item);
+                        var checkrefrence = consolidatedrmbof.Where(x => x.ProcPlanId == item.Id).FirstOrDefault();
+                        if (checkrefrence != null)
+                        {
+                            _ProcplanConsolidationRepository.Remove(checkrefrence);
+                        }
+
+                        var getsplitted = procplan.Where(x => x.ParentProcplanId == item.Id).ToList();
+                        foreach (var splititem in getsplitted)
+                        {
+                            _procPlanRepository.Remove(splititem);
+                        }
+                        _procPlanRepository.Remove(item);
                     }
-                        
 
                     var prodWos = await _productionPlan_WORepository.AwaitGetRangeAsync(p => woIds.Contains(p.WoId));
                     foreach (var item in prodWos)
                     {
+
+                        if (item.For_Ref == 'N')
+                        {
+                            //normal wo delete 
+                            var allocation = alainputreservelist.Where(x => x.WO_Id == item.WoId).ToList();
+                            foreach(var alloc in allocation)
+                            {
+                                _Input_Resrv_ListRepository.Remove(alloc);
+                            }
+                        }
+                        else
+                        {
+                            var combined = consolidatedwomapping.Where(x => x.WoId == item.WoId).FirstOrDefault();
+                            if (combined != null)
+                            {
+                                var getcombinedrecord = allWos.Where(x => x.WoId == combined.CombinedWoId).FirstOrDefault();
+                                if (getcombinedrecord != null)
+                                {
+                                    if (getcombinedrecord.For_Ref == 'N')
+                                    {
+                                        // do not delete combinedwo allocation
+                                    }
+                                    else
+                                    {
+                                        // do not delete combinedsplitw wo allocation
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                //normal splitted recods 
+                                var getsplittedrecords = allWos.Where(x => x.SplitParentWoId == item.WoId).ToList();
+                                foreach (var split in getsplittedrecords)
+                                {
+
+                                    var allocation = alainputreservelist.Where(x => x.WO_Id == split.WoId).ToList();
+                                    foreach (var alloc in allocation)
+                                    {
+                                        _Input_Resrv_ListRepository.Remove(alloc);
+                                    }
+                                }
+                            }
+                        }
+
+
+
+
+
+
+                        var checkreference = consolidatedwomapping.Where(x => x.WoId == item.WoId).FirstOrDefault();
+                        if (checkreference != null)
+                        {
+                             _COnsolidatedWomappingRepository.Remove(checkreference);
+                        }
+
+
+
+
+
+                        var getsplittedworkorders = allWos.Where(x => x.SplitParentWoId == item.WoId).ToList();
+                        foreach(var splititem in getsplittedworkorders)
+                        {
+                            _productionPlan_WORepository.Remove(splititem);
+                        }
                         _productionPlan_WORepository.Remove(item);
                     }
-                       
-                    var woso =await _wosoRepository.AwaitGetRangeAsync(p => p.WorkOrderId == co.Id);
-                    foreach (var item in woso)
+                    consolidatedrmbof = await _ProcplanConsolidationRepository.GetAllAsync();
+                    consolidatedwomapping = await _COnsolidatedWomappingRepository.GetAllAsync();
+
+                    var combinedprocplanrecords = procplan.Where(x => x.Combined == 'Y' && x.ParentProcplanId == 0).ToList();
+                    foreach (var con in combinedprocplanrecords)
                     {
-                        _wosoRepository.Remove(item);
-                      
+                        var checforreference = consolidatedrmbof.Where(x => x.ConsolidatedProcPlanId == con.Id).ToList();
+                        if (checforreference.Any())
+                        {
+
+                        }
+                        else
+                        {
+                            if (con.For_Ref == 0)
+                            {
+                                _procPlanRepository.Remove(con);
+                            }
+                            else
+                            {
+                                var getsplitted = procplan.Where(x => x.ParentProcplanId == con.Id).ToList();
+                                if (getsplitted.Any())
+                                {
+                                    foreach (var split in getsplitted)
+                                    {
+                                        _procPlanRepository.Remove(split);
+                                    }
+                                    _procPlanRepository.Remove(con);
+                                }
+                            }
+                        }
+                        // var getrefprocplans
                     }
+                    var combinedrecords = allWos.Where(x => x.Combined_WO == 'Y').ToList();
+                    foreach (var comb in combinedrecords)
+                    {
+                        if (comb.For_Ref == 'N')
+                        {
+                            //first check for  in consolidation table 
+                            var data = consolidatedwomapping.Where(x => x.CombinedWoId == comb.WoId).ToList();
+                            if (data.Any())
+                            {
+
+                            }
+                            else
+                            {
+                                var allocation = alainputreservelist.Where(x => x.WO_Id == comb.WoId).ToList();
+                                foreach (var alloc in allocation)
+                                {
+                                    _Input_Resrv_ListRepository.Remove(alloc);
+                                }
+
+                                _productionPlan_WORepository.Remove(comb);
+                                // await _woService.de
+                            }
+
+                        }
+                        else
+                        {
+                            // combined splitted records 
+                            var data = consolidatedwomapping.Where(x => x.CombinedWoId == comb.WoId).ToList();
+                            if (data.Any())
+                            {
+
+                            }
+                            else
+                            {
+                                //first get splitted records 
+                                var getcobinedsplittedrecords = allWos.Where(x => x.SplitParentWoId == comb.WoId).ToList();
+                                foreach (var splitdata in getcobinedsplittedrecords)
+                                {
+                                    var allocation = alainputreservelist.Where(x => x.WO_Id == splitdata.WoId).ToList();
+                                    foreach (var alloc in allocation)
+                                    {
+                                        _Input_Resrv_ListRepository.Remove(alloc);
+                                    }
+                                    _productionPlan_WORepository.Remove(splitdata);
+                                }
+                                _productionPlan_WORepository.Remove(comb);
+                                // await _woService.de
+                            }
+                        }
+                    }
+
                     //var procplan =await _procPlanRepository.AwaitGetRangeAsync(p => p.WorkOrderId == co.Id);
                     //foreach (var item in procplan)
                     //{
@@ -830,7 +1051,7 @@ namespace CWB.ProductionPlanWO.Services
                     //    }
                     //    await _unitOfWork.CommitAsync();
                     //}
-                    var procPlans = await _procPlanRepository.AwaitGetRangeAsync(p => woIds.Contains(p.WorkOrderId));
+
                     var procPlanIds = procPlans.Select(p => p.Id).ToList();
 
                     var poDetails = await _poDetailsRepository.AwaitGetRangeAsync(p => procPlanIds.Contains(p.ProcPlanId));
@@ -850,23 +1071,16 @@ namespace CWB.ProductionPlanWO.Services
                     }
                         
 
-                    var purchaseRel = await _IProcPlanPartPurChaseRelRepository.AwaitGetRangeAsync(p => procPlanIds.Contains(p.ProcPlanId));
+                    //var purchaseRel = await _IProcPlanPartPurChaseRelRepository.AwaitGetRangeAsync(p => procPlanIds.Contains(p.ProcPlanId));
 
-                    foreach (var item in purchaseRel)
-                    {
-                        _IProcPlanPartPurChaseRelRepository.Remove(item);
-                    }
+                    //foreach (var item in purchaseRel)
+                    //{
+                    //    _IProcPlanPartPurChaseRelRepository.Remove(item);
+                    //}
                         
 
-                    foreach (var item in procPlans)
-                    {
-                        _procPlanRepository.Remove(item);
-                    }
-                    var bomtemp =await _bOMTempRepository.AwaitGetRangeAsync(p => p.WorkOrderId == co.Id);
-                    foreach(var item  in bomtemp)
-                    {
-                        _bOMTempRepository.Remove(item);
-                    }
+                    
+                    
                     await _unitOfWork.CommitAsync();
                     return true;
                 }
@@ -1023,8 +1237,9 @@ namespace CWB.ProductionPlanWO.Services
                         {
                             return productions;
                         }
-                        
-                        
+                        bool routingChanged = upp.RoutingId != pp.RoutingId;
+                        bool inputPartChanged = upp.Input_Part_No != pp.Input_Part_No;
+
                         upp.For_Ref = pp.For_Ref;
                         upp.CalcWOQty = pp.CalcWOQty;
                         upp.PlanCompletionDate = pp.PlanCompletionDate;
@@ -1038,8 +1253,7 @@ namespace CWB.ProductionPlanWO.Services
                         upp.ReloadOption = pp.ReloadOption;
                         upp.AddnOtyUser = pp.AddnOtyUser;
                         upp.Active = pp.Active;
-                        bool routingChanged = upp.RoutingId != pp.RoutingId;
-                        bool inputPartChanged = upp.Input_Part_No != pp.Input_Part_No;
+                        upp.Freeze = pp.Freeze;
 
                         if (pp.AddnOtyUser > 0 || (routingChanged && inputPartChanged))
                         {
@@ -1763,6 +1977,8 @@ namespace CWB.ProductionPlanWO.Services
             {
                 var wkord = await _iInsp_Outcome_DetailsRepository.SingleOrDefaultAsync(x => x.Id == wo.Id);
                 wo.NC_Tracking_No = wkord.NC_Tracking_No;
+                
+
                 if (wkord == null)
                 {
                     return workOrdersVM;
@@ -5631,5 +5847,51 @@ namespace CWB.ProductionPlanWO.Services
 
             return finalResult;
         }
+
+
+        public async Task<IEnumerable<NC_Disposal_ListVM>> GetAllNCDisposalList (long tenantId)
+        {
+            var allDocuType = _nC_Disposal_ListRepository.GetRangeAsync(c => c.TenantId == tenantId);
+            return _mapper.Map<IEnumerable<NC_Disposal_ListVM>>(allDocuType);
+        }
+        public async Task<NC_Disposal_ListVM> PostNcDisposal(NC_Disposal_ListVM itemMasterDocList)
+        {
+            var itemMaster = _mapper.Map<NC_Disposal_List>(itemMasterDocList);
+            if (itemMaster.Id == 0)
+            {
+                try
+                {
+                    await _nC_Disposal_ListRepository.AddAsync(itemMaster);
+                }
+                catch (Exception ex)
+                {
+                    Exception exa = ex.InnerException;
+                    string msg = ex.Message;
+                }
+            }
+            else
+            {
+                var itemMasterDoc = await _nC_Disposal_ListRepository.SingleOrDefaultAsync(x => x.Id == itemMaster.Id);
+                if (itemMasterDoc == null)
+                {
+                    return itemMasterDocList;
+                }
+                itemMaster = await _nC_Disposal_ListRepository.UpdateAsync(itemMasterDoc.Id, itemMaster);
+            }
+            try
+            {
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                Exception exa = ex.InnerException;
+                string msg = ex.Message;
+            }
+            itemMasterDocList.NC_Disposal_List_Id = itemMaster.Id;
+            return itemMasterDocList;
+        }
+
+
+
     }
 }

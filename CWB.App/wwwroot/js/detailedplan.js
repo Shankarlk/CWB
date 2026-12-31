@@ -57,11 +57,35 @@ function loadWO() {
                 </tr>`;
             $(tablebody).append(noRecordsRow);
         }
+        var disableButtons = false;
         for (i = 0; i < data.length; i++) {
             butcount = 1;
+            const testData = data[i].testData;
+            const split = data[i].splitParentWoId;
+
+
+            let row = AppUtil.ProcessTemplateData("detailedPlanWoRow", data[i]);
+            let $row = $(row);
+            if (testData === "N" || split>0) {
+                $row.find(".editwo").hide();
+            } else {
+                $row.find(".editwo").show();
+            }
+            if (testData === "Y" && data[i].redoDetailedPlanning == 1) {
+                disableButtons = true;
+            }
+
             //data[i].strStatus = WoOrdStatus[data[i].status];
             //data[i].woType = "";
-            $(tablebody).append(AppUtil.ProcessTemplateData("detailedPlanWoRow", data[i]));
+            $(tablebody).append($row);
+        }
+        if (disableButtons) {
+            $("#SimulationMenu").prop("disabled", true);
+            $("#RedoDetailedPlanning").prop("disabled", false);
+        }
+        else {
+            $("#SimulationMenu").prop("disabled", false);
+            $("#RedoDetailedPlanning").prop("disabled", true);
         }
         const customerChildParts = data.filter((workOrder) => workOrder.partType === 1);
         const count = customerChildParts.length;
@@ -1239,7 +1263,15 @@ $(document).ready(function () {
         $(tablebody).html("");
         loadWO();
     });
-
+    $('#popup6').on('hidden.bs.modal', function (event) {
+        var $modal = $(this);
+        $modal.find('input[type=radio][name=popup6Radiobtn]').unbind('change');
+        $modal.find('button[id=popup6CreateWO]').unbind('click');
+        $('input[type=radio][name=popup6Radiobtn]').prop('checked', false);
+        var tablebody = $("#Popup6Grid tbody");
+        $(tablebody).html("");
+        loadWO();
+    });
     $('#popup4').on('shown.bs.modal', function (event) {
         var showpopup5 = false;
         var planwoqty = $('#popup4CalcWoQnty').val();
@@ -5285,3 +5317,19 @@ $('#popup5Routing').on('change', (e) => {
 
         });
 });
+
+
+
+function showLoadingScreen() {
+    document.getElementById('preloader').style.display = 'block';
+    document.getElementById('status').style.display = 'block';
+    $.ajax({
+        type: "POST",
+        url: '/WorkOrder/RedoDetailedPlanning',
+        success: function (data) {
+            document.getElementById('preloader').style.display = 'none';
+            document.getElementById('status').style.display = 'none';
+            window.location.href = '/D%231@122P%20I%255$3T%20I';
+        }
+    });
+}

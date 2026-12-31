@@ -71,6 +71,11 @@ namespace CWB.ProductionPlanWO.Utils
             public const string AllProductionPlanWo = Base + "/allproductionplanwo/{tenantId}";
             public const string DeleteSubCon = Base + "/delwosubcon/{Id}";
             public const string Deleteprocplan = Base + "/delprocplan/{Id}";
+            public const string DeleteBom = Base + "/delbom/{Id}";
+            public const string DeleteConsolidatedProcplan = Base + "/delconsolidatedprocplan/{Id}";
+            public const string DeleteProduionPlanWO = Base + "/delproductionwo/{Id}";
+            public const string DeleteProductionConsolidationReference = Base + "/delproductionconsolidationreference/{Id}";
+            public const string DeleteCombinedwo = Base + "/Delcombinedwo/{Id}";
             public const string DeleteWo = Base + "/deletewo/{Id}";
             public const string DeleteSoWoRel = Base + "/deletesoworel/{Id}";
             public const string DeleteProductionplansplitwo = Base + "/deleteproductionplansplitwo/{Id}";
@@ -237,6 +242,8 @@ namespace CWB.ProductionPlanWO.Utils
             public const string PostConsolidationProcplan = Base + "/postconsolidationprocplan";
             public const string GetallconsolidationProcplan = Base + "/getallconsolidationprocplan/{tenantId}";
             public const string UpdateProductionPlan_WoForReference = Base + "/updateproductionwoforreference";
+            public const string PostNcDisposal = Base + "/postncdisposal";
+            public const string GetAllNCDisposalList = Base + "/getallncdisposal/{tenantId}";
         }
     }
 }

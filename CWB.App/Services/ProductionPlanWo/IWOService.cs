@@ -54,6 +54,11 @@ namespace CWB.App.Services.ProductionPlanWo
 
         Task<bool> DeleteSubCon(long doctypeId);
         Task<bool> DeleteProcplan(long doctypeId);
+        Task<bool> DeleteBom(long doctypeId);
+        Task<bool> DeleteConsolidatedprocPlan(long doctypeId);
+        Task<bool> DeleteProductionConsolidationReference(long doctypeId);
+        Task<bool> DeleteCombinedWO(long doctypeId);
+        Task<bool> DeleteProductionWO(long doctypeId);
         Task<bool> DeleteWo(long doctypeId);
         Task<bool> DeleteWoSoRel(long doctypeId);
         Task<bool> Deleteproductionplansplitwo(long doctypeId);
@@ -65,6 +70,7 @@ namespace CWB.App.Services.ProductionPlanWo
         Task<SetupVariationReasonVM> PostSetupVariationReason(SetupVariationReasonVM childWoRels);
         Task<Inw_Recpt_DetailsVM> PostInw_Recpt_Details(Inw_Recpt_DetailsVM childWoRels);
         Task<Insp_Outcome_DetailsVM> PostNcLog(Insp_Outcome_DetailsVM childWoRels);
+        Task<NC_Disposal_ListVM> PostNcDisposal(NC_Disposal_ListVM childWoRels);
 
         Task<IEnumerable<InwardDocTypeVM>> GetAllInWardDocList();
         Task<Inw_Recpt_Part_NoVM> PostInw_Recpt_Part_No(Inw_Recpt_Part_NoVM inwardDocTypeVM);
@@ -105,6 +111,8 @@ namespace CWB.App.Services.ProductionPlanWo
         Task<IEnumerable<Inward_Condn_listVM>> GetAllInward_Condn_list();
         Task<IEnumerable<SetupVariationReasonVM>> GetAllSetupVariationReason();
         Task<IEnumerable<Cust_NC_DecisionVM>> GetAllCust_NC_Decision();
+        Task<IEnumerable<NC_Disposal_ListVM>> GetAllNcDisposalList();
+
         Task<IEnumerable<Inw_Recpt_DetailsVM>> GetAllInw_Recpt_Details();
         Task<IEnumerable<Insp_Outcome_DetailsVM>> GetAllNcLog();
         Task<RcCaDocTypeVM> PostRcaCaDocList(RcCaDocTypeVM RcaCaDocTypeVM);

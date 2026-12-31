@@ -44,6 +44,11 @@ namespace CWB.ProductionPlanWO.Services
         Task<WOStatusVM> GetWOStatus(long Id);
         Task<bool> DeleteSubCon(long Id);
         Task<bool> Deleteprocplan(long Id);
+        Task<bool> DeleteBom(long Id);
+        Task<bool> DeleteProduionPlanWO(long Id);
+        Task<bool> DeleteProductionConsolidationReference(long Id);
+        Task<bool> DeleteCombinedwo(long Id);
+        Task<bool> DeleteConsolidatedProcplan(long Id);
         Task<bool> DeleteWo(long Id);
         Task<bool> DeleteSoWoRel(long Id);
         Task<bool> DeleteProductionplansplitwo(long Id);
@@ -236,6 +241,10 @@ namespace CWB.ProductionPlanWO.Services
 
         Task<IEnumerable<ProcPlanConsolidationMappingVM>> GetallconsolidationProcplan(long tenantId);
         Task<List<ProcPlanConsolidationMappingVM>> PostConsolidationProcplan(List<ProcPlanConsolidationMappingVM> productions);
+
+
+        Task<IEnumerable<NC_Disposal_ListVM>> GetAllNCDisposalList(long tenantId);
+        Task<NC_Disposal_ListVM> PostNcDisposal(NC_Disposal_ListVM itemMasterDocList);
 
         string HelloWorld();
     }

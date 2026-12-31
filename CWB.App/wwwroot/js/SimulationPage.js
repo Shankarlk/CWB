@@ -281,6 +281,7 @@ async function showPopup10() {
     }
 }
 $(document).ready(function () {
+    loadWO();
     loadProcPlan();
     landingPage();
     $("#UpdateSimulaion").on("click", function () {
@@ -317,7 +318,7 @@ $(document).ready(function () {
             cushionPercent = parseFloat(value);
 
             if (isNaN(cushionPercent) || cushionPercent < 0 || cushionPercent > 50) {
-                alert("Cushion Time should be between 0 and 25%.");
+                alert("Cushion Time should be between 0 and 50%.");
                 cushionPercent = 10.0;
                 $("#txtCushionTime").val(10);
                 return;
@@ -6977,3 +6978,35 @@ function loadSplitWOs(parentWoId, popup) {
 
 
 }
+function loadWO() {
+    api.getbulk("/WorkOrder/AllProductionWo").then((data) => {
+
+        data = data.filter(item => item.testData === "Y");
+        var disableButtons = false;
+        for (i = 0; i < data.length; i++) {
+
+            const testData = data[i].testData;
+            
+
+
+
+
+            if (testData === "Y" && data[i].redoDetailedPlanning == 1) {
+                disableButtons = true;
+            }
+
+
+        }
+        if (disableButtons) {
+            $("#simulate").prop("disabled", true);
+            $("#FreezeBtn").prop("disabled", true);
+        }
+        else {
+            $("#simulate").prop("disabled", false);
+            $("#FreezeBtn").prop("disabled", false);
+        }
+
+    }).catch((error) => {
+    });
+}
+
