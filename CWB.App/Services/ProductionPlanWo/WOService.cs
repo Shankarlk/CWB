@@ -731,6 +731,18 @@ namespace CWB.App.Services.ProductionPlanWo
             var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
             return await RestHelper<List<Insp_Outcome_DetailsVM>>.GetAsync(uri, headers);
         }
+
+        public async Task<IEnumerable<NC_Disposal_ListVM>> GetAllNcDisposalList()
+        {
+            var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/getallncdisposal/{tenantId}");
+            var headers = await AppUtil.GetAuthToken(_httpContextAccessor.HttpContext);
+            return await RestHelper<List<NC_Disposal_ListVM>>.GetAsync(uri, headers);
+        }
+
+
+
+
+
         public async Task<RcCaDocTypeVM> PostRcaCaDocList(RcCaDocTypeVM purchaseDetailVM)
         {
             var uri = new Uri(_apiUrls.Gateway + $"/cwbpwo/postrccadoc");

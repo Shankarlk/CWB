@@ -166,6 +166,17 @@ $(function () {
         });
         $("#OperationListDocumentId").val(0);
     });
+    $("#ChkIsMultipleSubCon").change(function () {
+        if ($(this).prop('checked')) {
+            $("#ChkIsSubcon").prop('checked', false);
+        }
+    });
+
+    $("#ChkIsSubcon").change(function () {
+        if ($(this).prop('checked')) {
+            $("#ChkIsMultipleSubCon").prop('checked', false);
+        }
+    });
     $("#btnOperationSubmit").secureClick(function () {
         var did = $("#Operation").val();
         if (did.length == 0) {
@@ -176,18 +187,23 @@ $(function () {
             var newNamevalidate = document.getElementById('Operation');
             newNamevalidate.style.border = '';
         }
-        var subcon = 0;
-        var inhouse = 0;
-        if ($("#ChkIsMultipleSubCon").prop('checked')) {
-            inhouse = 1;
-        }
-        if ($("#ChkIsSubcon").prop('checked')) {
-            document.forms["frmOperationlist"]["Subcon"].value = 1;
-        } else {
-            document.forms["frmOperationlist"]["Subcon"].value = 0;
-        }
+        //var subcon = 0;
+        //var inhouse = 0;
+        //if ($("#ChkIsMultipleSubCon").prop('checked')) {
+        //    inhouse = 1;
+        //}
+        //if ($("#ChkIsSubcon").prop('checked')) {
+        //    document.forms["frmOperationlist"]["Subcon"].value = 1;
+        //} else {
+        //    document.forms["frmOperationlist"]["Subcon"].value = 0;
+        //}
+        //$("#IsMultipleSubCon").val(inhouse);
+        ////$("IsSubCon").val(subcon);
+        var inhouse = $("#ChkIsMultipleSubCon").prop('checked') ? 1 : 0;
+        var subcon = $("#ChkIsSubcon").prop('checked') ? 1 : 0;
+
         $("#IsMultipleSubCon").val(inhouse);
-        //$("IsSubCon").val(subcon);
+        $("#IsSubCon").val(subcon);
         if ($("#frmOperationlist").valid()) {
             var formData = AppUtil.GetFormData("frmOperationlist");
             return api.post("/operationlist/Operation", formData).then((data) => {

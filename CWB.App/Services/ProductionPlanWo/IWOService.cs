@@ -111,6 +111,8 @@ namespace CWB.App.Services.ProductionPlanWo
         Task<IEnumerable<Inward_Condn_listVM>> GetAllInward_Condn_list();
         Task<IEnumerable<SetupVariationReasonVM>> GetAllSetupVariationReason();
         Task<IEnumerable<Cust_NC_DecisionVM>> GetAllCust_NC_Decision();
+        Task<IEnumerable<NC_Disposal_ListVM>> GetAllNcDisposalList();
+
         Task<IEnumerable<Inw_Recpt_DetailsVM>> GetAllInw_Recpt_Details();
         Task<IEnumerable<Insp_Outcome_DetailsVM>> GetAllNcLog();
         Task<RcCaDocTypeVM> PostRcaCaDocList(RcCaDocTypeVM RcaCaDocTypeVM);

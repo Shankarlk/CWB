@@ -103,11 +103,14 @@ function loadNCLog() {
         data = data.filter(x => x.nC_Log_status_Id === 1);
         for (let i = 0; i < data.length; i++) {
             if (data[i].partType === "SubCon") {
-                totalSubCon++; 
+                totalSubCon++;
             } else if (data[i].partType === "RawMaterial") {
                 totalRawMaterial++;
             } else if (data[i].partType === "BOF") {
                 totalBOF++;
+            }
+            else if (data[i].partType === "ManufacturedPart" || data[i].partType === "Assembly") {
+                totalInhouse++;
             }
         }
         $("#ncInhouse").text(totalInhouse);
@@ -289,6 +292,8 @@ $(document).ready(function () {
     loadMisCount();
     loadNonWrkList();
     setup();
+    loadNCshopdisposal();
+    loadNCinwarddisposal();
     $("#CustomerSel").on("change", function () {
         var selval = $(this).val().toLowerCase();
         LoadPOLines(selval);
@@ -623,3 +628,85 @@ api.getbulk('/WorkOrder/GetSetupSummaryByShop')
 
 }
 
+function loadNCinwarddisposal() {
+
+    $("#preloaderblurred").show();
+    var tablebody = $("#NcGridInward tbody");
+    $(tablebody).html("");//empty tbody
+    api.getbulk("/workOrder/GetAllInwardNCDisposalList").then((data) => {
+        data = data.filter(item => item.nC_Disp_Complete === "N");
+        if (data.length === 0) {
+            // 2. Insert the "No Records Found" row
+            // We assume a standard table has a 6-column span (adjust 'colspan' as needed for your table)
+            const noRecordsRow = `
+                <tr>
+                    <td colspan="20" style="text-align: center; color: #888;">
+                        <strong>No Records Found</strong>
+                    </td>
+                </tr>`;
+            $(tablebody).append(noRecordsRow);
+        }  
+        let totalSubCon = 0;
+        let totalRawMaterial = 0;
+        let totalBOF = 0;
+        
+        for (let i = 0; i < data.length; i++) {
+            if (data[i].partType === "SubCon") {
+                totalSubCon++;
+            } else if (data[i].partType === "RawMaterial") {
+                totalRawMaterial++;
+            } else if (data[i].partType === "BOF") {
+                totalBOF++;
+            }
+           
+        }
+        $("#ncworkSubCon").text(totalSubCon);
+        $("#ncworkRm").text(totalRawMaterial);
+        $("#ncworkBof").text(totalBOF);
+
+
+        $("#preloaderblurred").hide();
+        //loadSelectNCDispDecision();
+    }).catch((error) => {
+        console.error("NC Log fetch error:", error);
+        $("#preloaderblurred").hide();
+    });
+
+
+
+}
+
+function loadNCshopdisposal() {
+
+    $("#preloaderblurred").show();
+    var tablebody = $("#NcGridShop tbody");
+    $(tablebody).html("");//empty tbody
+    api.getbulk("/workOrder/GetAllShopNCDisposalList").then((data) => {
+        data = data.filter(item => item.nC_Disp_Complete === "N");
+        if (data.length === 0) {
+            // 2. Insert the "No Records Found" row
+            // We assume a standard table has a 6-column span (adjust 'colspan' as needed for your table)
+            const noRecordsRow = `
+                <tr>
+                    <td colspan="20" style="text-align: center; color: #888;">
+                        <strong>No Records Found</strong>
+                    </td>
+                </tr>`;
+            $(tablebody).append(noRecordsRow);
+        }
+        let totalinhouse = 0;
+        for (let i = 0; i < data.length; i++) {
+            totalinhouse++;
+
+        }
+        $("#ncworkInhouse").text(totalinhouse);
+        $("#preloaderblurred").hide();
+        //loadSelectNCDispDecision();
+    }).catch((error) => {
+        console.error("NC Log fetch error:", error);
+        $("#preloaderblurred").hide();
+    });
+
+
+
+}

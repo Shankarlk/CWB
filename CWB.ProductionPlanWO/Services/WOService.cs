@@ -1253,7 +1253,7 @@ namespace CWB.ProductionPlanWO.Services
                         upp.ReloadOption = pp.ReloadOption;
                         upp.AddnOtyUser = pp.AddnOtyUser;
                         upp.Active = pp.Active;
-                     
+                        upp.Freeze = pp.Freeze;
 
                         if (pp.AddnOtyUser > 0 || (routingChanged && inputPartChanged))
                         {

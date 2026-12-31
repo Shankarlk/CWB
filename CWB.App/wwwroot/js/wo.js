@@ -493,12 +493,12 @@ $(document).ready(function () {
                     //--
                     window.locationre = result.url;
                     loadWO();
-                    loadSO();
+                   
                 }, error: function (result) {
                     $("#preloaderblurred").hide();
                 }
             });
-
+            loadSO();
             //api.post("/businessaquisition/MultipleWOPost", Js).then((data) => {
             //api.post("/businessaquisition/MultipleWOPost?listworkOrdersVM="+ JSON.stringify(selectedRowsData)).then((data) => {
             // Handle success if needed

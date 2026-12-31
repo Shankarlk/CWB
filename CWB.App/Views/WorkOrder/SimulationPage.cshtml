@@ -707,14 +707,7 @@
                             {
                                 <button class="btn btn-primary ms-4" data-bs-target="#Popup27" data-bs-toggle="modal">Material Issue / Movement  List</button>
                             }
-                            @if (permissionResult.Any(r => r.Menu4 == "Re-Simulate"))
-                            {
-                                <button class="btn btn-primary ms-4" id="ReSimulateBtn">Re-Simulate</button>
-                            }
-                            @if (permissionResult.Any(r => r.Menu4 == "Freeze"))
-                            {
-                                <button class="btn btn-primary ms-4" id="FreezeBtn">Freeze</button>
-                            }
+                            
                         }
                         else
                         {
@@ -727,11 +720,7 @@
                             <button class="btn btn-primary ms-4" data-bs-toggle="modal" data-bs-target="#matlPop" id="MatlBtn">
                                 Material Proc Plan
                             </button>
-                            <button class="btn btn-primary ms-4" title="" id="RedoDetailedPlanning">
-                                Redo Detailed Planning
-                            </button>
-                            <button class="btn btn-primary ms-4" id="ReSimulateBtn">Re-Simulate</button>
-                            <button class="btn btn-primary ms-4" id="FreezeBtn">Freeze</button>
+                            
                         }
 
 

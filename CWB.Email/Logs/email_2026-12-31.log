@@ -1,0 +1,55 @@
+2026-12-31 05:04:19.7091 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 05:04:20.3694 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 05:04:20.7292 INFO Hosting environment: Production
+2026-12-31 05:04:21.0537 INFO Content root path: /app
+2026-12-31 05:04:37.8496 ERROR Consume exception
+2026-12-31 05:33:39.9919 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 05:33:40.4977 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 05:33:40.9687 INFO Hosting environment: Production
+2026-12-31 05:33:41.1345 INFO Content root path: /app
+2026-12-31 05:33:41.3178 ERROR Consume exception
+2026-12-31 05:54:50.7675 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 05:54:51.1874 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 05:54:51.2037 INFO Hosting environment: Production
+2026-12-31 05:54:51.2964 INFO Content root path: /app
+2026-12-31 05:54:52.1168 ERROR Consume exception
+2026-12-31 06:00:27.2701 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 06:00:27.5288 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 06:00:28.0490 INFO Hosting environment: Production
+2026-12-31 06:00:28.0892 INFO Content root path: /app
+2026-12-31 06:00:28.3895 ERROR Consume exception
+2026-12-31 06:10:30.4522 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 06:10:30.6011 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 06:10:30.9790 INFO Hosting environment: Production
+2026-12-31 06:10:31.1666 INFO Content root path: /app
+2026-12-31 06:10:31.2849 ERROR Consume exception
+2026-12-31 06:15:07.0001 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 06:15:07.6912 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 06:15:08.0370 INFO Hosting environment: Production
+2026-12-31 06:15:08.2120 INFO Content root path: /app
+2026-12-31 06:15:08.3732 ERROR Consume exception
+2026-12-31 08:03:23.1024 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 08:03:23.4008 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 08:03:23.5089 INFO Hosting environment: Production
+2026-12-31 08:03:23.5879 INFO Content root path: /app
+2026-12-31 08:03:24.9397 ERROR Consume exception
+2026-12-31 08:14:35.1745 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 08:14:35.4491 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 08:14:36.1854 INFO Hosting environment: Production
+2026-12-31 08:14:36.2450 INFO Content root path: /app
+2026-12-31 08:14:36.5744 ERROR Consume exception
+2026-12-31 09:15:12.0368 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 09:15:12.4728 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 09:15:13.1207 INFO Hosting environment: Production
+2026-12-31 09:15:13.4569 INFO Content root path: /app
+2026-12-31 09:15:13.4905 ERROR Consume exception
+2026-12-31 09:25:51.2449 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 09:25:52.0350 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 09:25:52.0884 INFO Hosting environment: Production
+2026-12-31 09:25:53.4256 INFO Content root path: /app
+2026-12-31 09:25:53.7933 ERROR Consume exception
+2026-12-31 09:42:19.2979 INFO Kafka Consumer started. Bootstrap=kafka:9092 GroupId=email-consumer-group Topic=email-events
+2026-12-31 09:42:19.8408 INFO Application started. Press Ctrl+C to shut down.
+2026-12-31 09:42:20.4901 INFO Hosting environment: Production
+2026-12-31 09:42:20.6186 INFO Content root path: /app
+2026-12-31 09:42:21.3199 ERROR Consume exception
